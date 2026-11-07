@@ -147,7 +147,9 @@ export default function AdminDashboardClient() {
   const [copied, setCopied] = useState(false);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
-  // Load leads & plans from localStorage
+  const [isCloudSync, setIsCloudSync] = useState(false);
+
+  // Load leads & plans from localStorage and Supabase Cloud
   useEffect(() => {
     try {
       const storedLeads = localStorage.getItem("southdv_admin_leads_v2");
@@ -162,6 +164,21 @@ export default function AdminDashboardClient() {
       console.error("Failed to load local admin data", e);
     }
     setIsLoaded(true);
+
+    fetch("/api/admin/leads")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.isCloud) {
+          setIsCloudSync(true);
+          if (Array.isArray(data.leads) && data.leads.length > 0) {
+            setLeads(data.leads);
+          }
+          if (data.plans) {
+            setPlanCounts(data.plans);
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Fetch Projects from API
@@ -180,20 +197,19 @@ export default function AdminDashboardClient() {
     loadProjects();
   }, []);
 
-  // Save leads & plans to localStorage
+  // Save leads & plans to localStorage and Supabase Cloud
   useEffect(() => {
     if (!isLoaded) return;
     try {
       localStorage.setItem("southdv_admin_leads_v2", JSON.stringify(leads));
-    } catch {}
-  }, [leads, isLoaded]);
-
-  useEffect(() => {
-    if (!isLoaded) return;
-    try {
       localStorage.setItem("southdv_admin_plans_v2", JSON.stringify(planCounts));
+      fetch("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ leads, plans: planCounts }),
+      }).catch(() => {});
     } catch {}
-  }, [planCounts, isLoaded]);
+  }, [leads, planCounts, isLoaded]);
 
   // Fetch setup info for 2FA tab
   useEffect(() => {
@@ -628,6 +644,15 @@ export default function AdminDashboardClient() {
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               2FA Attivo
             </span>
+            {isCloudSync ? (
+              <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 border border-sky-300">
+                ☁️ Supabase Sincronizzato
+              </span>
+            ) : (
+              <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 bg-zinc-100 px-2 py-0.5 border border-zinc-300">
+                💾 Modalità Offline
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
