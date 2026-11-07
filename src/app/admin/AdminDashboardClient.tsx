@@ -54,6 +54,7 @@ export interface ProjectItem {
   description: string;
   tags: string[];
   featuredInHome?: boolean;
+  link?: string;
 }
 
 const AVAILABLE_PLANS = [
@@ -107,6 +108,7 @@ export default function AdminDashboardClient() {
     description: string;
     tags: string;
     featuredInHome: boolean;
+    link: string;
   }>({
     client: "",
     category: "Local Business",
@@ -115,6 +117,7 @@ export default function AdminDashboardClient() {
     description: "",
     tags: "",
     featuredInHome: true,
+    link: "",
   });
 
   // Search & Filter state for Leads
@@ -283,6 +286,7 @@ export default function AdminDashboardClient() {
       description: "",
       tags: "Next.js, Vetrina Pro, Mobile 0.3s",
       featuredInHome: true,
+      link: "",
     });
     setIsProjectModalOpen(true);
   };
@@ -298,6 +302,7 @@ export default function AdminDashboardClient() {
       description: proj.description,
       tags: proj.tags.join(", "),
       featuredInHome: proj.featuredInHome !== false,
+      link: proj.link || "",
     });
     setIsProjectModalOpen(true);
   };
@@ -333,6 +338,8 @@ export default function AdminDashboardClient() {
         ? "bg-[#f4212e] text-white"
         : "bg-[#1c9cf0] text-white";
 
+    const customLink = projectFormData.link.trim() || undefined;
+
     if (projectModalMode === "add") {
       const newProj: ProjectItem = {
         id: "proj-" + Date.now(),
@@ -344,6 +351,7 @@ export default function AdminDashboardClient() {
         description: projectFormData.description.trim(),
         tags: tagsArray.length > 0 ? tagsArray : ["Next.js", "Design Moderno"],
         featuredInHome: projectFormData.featuredInHome,
+        link: customLink,
       };
       persistProjects([newProj, ...projects]);
     } else if (projectModalMode === "edit" && editingProjectId) {
@@ -359,6 +367,7 @@ export default function AdminDashboardClient() {
               description: projectFormData.description.trim(),
               tags: tagsArray.length > 0 ? tagsArray : p.tags,
               featuredInHome: projectFormData.featuredInHome,
+              link: customLink,
             }
           : p
       );
@@ -382,6 +391,7 @@ export default function AdminDashboardClient() {
             "Sito portfolio e vetrina professionale per software engineer e consulente IT. Architettura headless ultra-veloce, visualizzazione progetti e contatto diretto.",
           tags: ["Personal Portfolio", "Next.js", "Ultra-Fast 0.3s"],
           featuredInHome: true,
+          link: "https://iacolareandrea.eu",
         },
         {
           id: "fotoextracolor",
@@ -394,6 +404,7 @@ export default function AdminDashboardClient() {
             "Piattaforma digitale per laboratorio fotografico e stampe d'autore. Presentazione servizi per matrimoni ed eventi, catalogo fotolibri e contatto rapido via email.",
           tags: ["Studio Fotografico", "Stampa Professionale", "Contatto Rapido"],
           featuredInHome: true,
+          link: "/portfolio/fotoextracolor",
         },
         {
           id: "osteria-del-mare",
@@ -962,6 +973,21 @@ export default function AdminDashboardClient() {
                         <p className="mt-2 text-xs text-zinc-600 line-clamp-3 leading-relaxed">
                           {p.description}
                         </p>
+
+                        {/* Project Link if present */}
+                        {p.link && (
+                          <div className="mt-3">
+                            <a
+                              href={p.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1c9cf0] hover:underline break-all"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate max-w-[240px]">{p.link}</span>
+                            </a>
+                          </div>
+                        )}
 
                         {/* Tag Chips */}
                         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -1772,6 +1798,24 @@ export default function AdminDashboardClient() {
                     value={projectFormData.description}
                     onChange={(e) =>
                       setProjectFormData({ ...projectFormData, description: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-black uppercase mb-1 text-black flex items-center justify-between">
+                    <span>Link / URL Sito Web (Opzionale)</span>
+                    <span className="text-zinc-500 font-normal text-[10px]">
+                      es. https://iacolareandrea.eu oppure lascia vuoto per scheda interna
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="https://nome-sito.it oppure /portfolio/nome-progetto"
+                    value={projectFormData.link}
+                    onChange={(e) =>
+                      setProjectFormData({ ...projectFormData, link: e.target.value })
                     }
                     className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
                   />

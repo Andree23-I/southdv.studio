@@ -14,10 +14,14 @@ CREATE TABLE IF NOT EXISTS public.projects (
   description TEXT NOT NULL,
   tags TEXT[] DEFAULT '{}',
   featured_in_home BOOLEAN DEFAULT true,
+  link TEXT,
   order_index INTEGER DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
+
+-- Se la tabella era già creata, aggiungi la colonna link:
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS link TEXT;
 
 -- Abilita Row Level Security (RLS) e policy pubbliche in lettura/scrittura con anon key
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;

@@ -12,7 +12,8 @@
       "Next.js",
       "Ultra-Fast 0.3s"
     ],
-    "featuredInHome": true
+    "featuredInHome": true,
+    "link": "https://iacolareandrea.eu"
   },
   {
     "id": "fotoextracolor",
@@ -27,7 +28,8 @@
       "Stampa Professionale",
       "Contatto Rapido"
     ],
-    "featuredInHome": true
+    "featuredInHome": true,
+    "link": "/portfolio/fotoextracolor"
   },
   {
     "id": "ceramiche-vietri",
@@ -42,7 +44,8 @@
       "Apple Pay & Stripe",
       "Gestione Magazzino"
     ],
-    "featuredInHome": false
+    "featuredInHome": false,
+    "link": "/portfolio/ceramiche-vietri"
   },
   {
     "id": "clinica-dentale",
@@ -57,6 +60,7 @@
       "Recensioni Certificate",
       "Layout Medico"
     ],
-    "featuredInHome": false
+    "featuredInHome": false,
+    "link": "/portfolio/clinica-dentale"
   }
 ]
