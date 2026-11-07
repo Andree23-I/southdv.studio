@@ -12,7 +12,6 @@ import {
   Tag,
   ArrowUpRight,
   Mail,
-  Sparkles,
 } from "lucide-react";
 
 const navItems = [
@@ -201,79 +200,64 @@ export default function Navbar() {
       </header>
 
       {/* =========================================================================
-          WASIFGEE0012 SOCIAL-LINKS INSPIRED MOBILE LATERAL FLOATING DOCK
+          MOBILE FLOATING BOTTOM NAV BAR (@ARUNACHALAM SIGNATURE MOBILE BAR)
          ========================================================================= */}
-      <div className="md:hidden fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 z-50 pointer-events-none">
-        <nav className="pointer-events-auto flex flex-col items-center gap-1.5 p-1.5 rounded-2xl border-2 border-black bg-white/95 backdrop-blur-2xl shadow-[5px_5px_0px_0px_#000000]">
-          {/* Navigation Links with Floating Lateral Tooltip Badges */}
-          <div className="flex flex-col items-center gap-1">
+      <div className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[95%]">
+        <nav className="flex items-center p-1.5 rounded-full border-2 border-black bg-white/95 backdrop-blur-2xl shadow-[6px_6px_0px_0px_#000000]">
+          <div className="flex items-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
 
               return (
-                <div key={item.id} className="relative flex items-center">
-                  {/* Floating Tooltip to the Left with Pointer Arrow (Wasifgee0012 style) */}
-                  <AnimatePresence>
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setActiveTab(item.id)}
+                  className="relative flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-mono font-bold tracking-wider outline-none select-none"
+                >
+                  {/* Active Indicator on Mobile */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-mobile-indicator"
+                      className="absolute inset-0 bg-[#1c9cf0] border-2 border-black rounded-full shadow-[2px_2px_0px_0px_#000000]"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 30,
+                      }}
+                    />
+                  )}
+
+                  <span
+                    className={`relative z-10 transition-colors ${
+                      isActive ? "text-white" : "text-zinc-600"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 stroke-[2.2]" />
+                  </span>
+
+                  {/* Dynamic label expansion */}
+                  <AnimatePresence initial={false}>
                     {isActive && (
-                      <motion.div
-                        initial={{ opacity: 0, x: 12, scale: 0.8 }}
-                        animate={{ opacity: 1, x: 0, scale: 1 }}
-                        exit={{ opacity: 0, x: 12, scale: 0.8 }}
+                      <motion.span
+                        initial={{ opacity: 0, width: 0 }}
+                        animate={{ opacity: 1, width: "auto" }}
+                        exit={{ opacity: 0, width: 0 }}
                         transition={{
                           type: "spring",
-                          stiffness: 500,
-                          damping: 28,
+                          stiffness: 450,
+                          damping: 32,
                         }}
-                        className="absolute right-full mr-2.5 top-1/2 -translate-y-1/2 pointer-events-none z-30 flex items-center"
+                        className="relative z-10 overflow-hidden whitespace-nowrap uppercase text-[10px] font-black text-black"
                       >
-                        <div className="px-2.5 py-1 bg-black text-white font-mono text-[10px] font-black uppercase tracking-wider border border-black shadow-[2px_2px_0px_0px_#1c9cf0] whitespace-nowrap rounded-md">
-                          {item.label}
-                        </div>
-                        {/* Rightward Arrow pointing to the active icon */}
-                        <div className="w-0 h-0 border-y-4 border-y-transparent border-l-4 border-l-black -ml-[1px]" />
-                      </motion.div>
+                        {item.label}
+                      </motion.span>
                     )}
                   </AnimatePresence>
-
-                  {/* Squircle Icon Button */}
-                  <Link
-                    href={item.href}
-                    onClick={() => setActiveTab(item.id)}
-                    className="relative block"
-                  >
-                    <motion.div
-                      whileHover={{ scale: 1.12, x: -2 }}
-                      whileTap={{ scale: 0.88, x: 1 }}
-                      transition={{ type: "spring", stiffness: 450, damping: 25 }}
-                      className={`relative flex items-center justify-center w-10 h-10 rounded-xl border-2 transition-all ${
-                        isActive
-                          ? "bg-[#1c9cf0] border-black text-white shadow-[2px_2px_0px_0px_#000000]"
-                          : "bg-zinc-50 hover:bg-zinc-100 border-black/80 text-zinc-700 shadow-[1px_1px_0px_0px_#000000]"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 stroke-[2.3]" />
-                    </motion.div>
-                  </Link>
-                </div>
+                </Link>
               );
             })}
-          </div>
-
-          {/* Horizontal Divider */}
-          <div className="w-5 h-[2px] bg-black/20 my-0.5 rounded-full" />
-
-          {/* Quick Action CTA Button (Bozza) */}
-          <div className="relative flex items-center">
-            <motion.a
-              href={contactUrl}
-              whileHover={{ scale: 1.12, x: -2 }}
-              whileTap={{ scale: 0.88 }}
-              className="flex items-center justify-center w-10 h-10 rounded-xl bg-black hover:bg-[#1c9cf0] text-white border-2 border-black shadow-[2px_2px_0px_0px_#1c9cf0] transition-all"
-              title="Richiedi Bozza Gratuita"
-            >
-              <Sparkles className="w-4 h-4 text-amber-400 fill-amber-400 animate-pulse" />
-            </motion.a>
           </div>
         </nav>
       </div>
