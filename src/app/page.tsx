@@ -1,0 +1,460 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import ParallaxScrollSection from "@/components/ParallaxScrollSection";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Mail,
+  Check,
+} from "lucide-react";
+
+const CONTACT_EMAIL =
+  "mailto:info@southdv.studio?subject=Richiesta%20Bozza%20Sito%20Web%20-%20southdv.studio";
+
+const marqueeItems = [
+  "NEXT.JS 15",
+  "ZERO ANTICIPO",
+  "HOSTING CLOUD INCLUSO",
+  "DOMINIO & SSL",
+  "CONSEGNA IN 7 GIORNI",
+  "ASSISTENZA CONTINUA",
+  "E-COMMERCE SENZA COMMISSIONI",
+  "CARICAMENTO ISTANTANEO",
+  "STUDIO SALERNO",
+];
+
+const services = [
+  {
+    num: "01",
+    title: "Vetrina Smart",
+    price: "59,99€",
+    period: "/ al mese",
+    tagColor: "bg-[#1c9cf0]",
+    tagline: "Per ristoranti, bar, attività locali e freelance",
+    description:
+      "Sito moderno da 1 a 3 pagine o One-Page fluida. Form contatti rapido, mappa interattiva e caricamento istantaneo.",
+    features: [
+      "Zero anticipo: vedi prima la bozza online",
+      "Hosting Cloud ultra-veloce e dominio inclusi",
+      "Certificato di sicurezza HTTPS / SSL",
+      "1 sessione di modifiche mensili inclusa",
+    ],
+    href: "/prezzi",
+  },
+  {
+    num: "02",
+    title: "Vetrina Pro",
+    price: "79,99€",
+    period: "/ al mese",
+    highlight: true,
+    tagColor: "bg-[#1c9cf0]",
+    tagline: "Per studi legali, medici, consulenti e PMI",
+    description:
+      "Fino a 7-8 pagine strutturate con servizi, chi siamo, casi studio, recensioni Google certificate e ottimizzazione SEO locale.",
+    features: [
+      "Tutto ciò che include Vetrina Smart",
+      "Fino a 7-8 pagine con sezione Blog/News",
+      "SEO Locale per Google Maps & Search Console",
+      "2 ore di modifiche incluse ogni mese",
+    ],
+    href: "/prezzi",
+  },
+  {
+    num: "03",
+    title: "E-Commerce",
+    price: "109,99€",
+    period: "/ al mese",
+    tagColor: "bg-[#f4212e]",
+    tagline: "Per negozi e brand che vogliono vendere online",
+    description:
+      "Piattaforma e-commerce completa con carrello rapido 1-step, pagamenti Apple Pay / carte via Stripe e zero commissioni sul fatturato.",
+    features: [
+      "Tutto ciò che include Vetrina Pro",
+      "Catalogo prodotti e categorie illimitato",
+      "Zero commissioni sulle vendite",
+      "Notifiche ordini automatiche via Email",
+    ],
+    href: "/prezzi",
+  },
+];
+
+const featuredProjects = [
+  {
+    id: "iacolareandrea",
+    title: "iacolareandrea.eu",
+    category: "Personal Portfolio & Dev",
+    categoryBadgeColor: "bg-[#1c9cf0] text-white",
+    image: "/images/iacolareandrea_showcase.jpg",
+    description:
+      "Sito portfolio e vetrina professionale per software engineer. Architettura moderna, showcase progetti e navigazione ad alte prestazioni.",
+  },
+  {
+    id: "fotoextracolor",
+    title: "Foto Extracolor",
+    category: "Studio Fotografico & Stampa",
+    categoryBadgeColor: "bg-[#1c9cf0] text-white",
+    image: "/images/fotoextracolor_showcase.jpg",
+    description:
+      "Piattaforma digitale per laboratorio fotografico e stampe d'autore. Presentazione servizi per eventi, shooting e contatto rapido via email.",
+  },
+  {
+    id: "bistrot-vesuvio",
+    title: "Bistrot & Lounge Salerno",
+    category: "Ristorazione & Food",
+    categoryBadgeColor: "bg-[#f4212e] text-white",
+    image: "/images/demo_food_restaurant.jpg",
+    description:
+      "Menu digitale con QR Code dinamico, prenotazione tavoli rapida e visualizzazione istantanea da smartphone.",
+  },
+];
+
+const processSteps = [
+  {
+    num: "01",
+    title: "Consulenza e zero anticipo",
+    desc: "Ci racconti la tua attività via email o per telefono. Ci invii il logo e qualche foto: non ti chiediamo nessun anticipo per iniziare.",
+    shadowColor: "shadow-[4px_4px_0px_0px_#1c9cf0]",
+  },
+  {
+    num: "02",
+    title: "Bozza reale in 7 giorni",
+    desc: "Ti inviamo un link privato da aprire direttamente dal tuo cellulare. Navighi sul tuo nuovo sito, lo provi e ci dici cosa perfezionare.",
+    shadowColor: "shadow-[4px_4px_0px_0px_#1c9cf0]",
+  },
+  {
+    num: "03",
+    title: "Pubblicazione e gestione continua",
+    desc: "Se il risultato ti convince, colleghiamo il tuo dominio. Il canone mensile copre server, sicurezza e tutte le modifiche che ti serviranno.",
+    shadowColor: "shadow-[4px_4px_0px_0px_#f4212e]",
+  },
+];
+
+export default function HomePage() {
+  const [homeProjects, setHomeProjects] = useState(featuredProjects);
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const featured = data.filter((p: any) => p.featuredInHome !== false);
+          if (featured.length > 0) {
+            setHomeProjects(
+              featured.slice(0, 6).map((p: any) => ({
+                id: p.id,
+                title: p.client || p.title,
+                category: p.category,
+                categoryBadgeColor: p.categoryBadge || "bg-[#1c9cf0] text-white",
+                image: p.image,
+                description: p.description,
+              }))
+            );
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div className="relative bg-transparent text-black">
+      {/* =========================================================================
+          HERO SECTION (NEO-BRUTALISM THEME BY @SERAFIMCLOUD)
+         ========================================================================= */}
+      <section className="relative pt-20 pb-20 sm:pt-28 sm:pb-28 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl">
+            {/* Tag Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-black bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000] mb-8">
+              <span>✦ Sviluppo Web ad Abbonamento · Salerno & Remoto</span>
+            </div>
+
+            {/* Main Headline */}
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
+              Il tuo nuovo sito web. <br />
+              <span className="bg-[#1c9cf0] text-white px-2 py-0.5 inline-block my-1 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
+                Da 59,99€ al mese.
+              </span> <br />
+              <span className="text-[#1c9cf0]">Zero anticipo.</span>
+            </h1>
+
+            {/* Lead text */}
+            <p className="mt-8 text-base sm:text-xl text-zinc-700 font-mono max-w-2xl leading-relaxed">
+              Dimentica i vecchi preventivi da 3.000€ e le brutte sorprese.
+              Progettiamo, ospitiamo e gestiamo il sito della tua attività con
+              tecnologia moderna e canone fisso trasparente.
+            </p>
+
+            {/* Action Buttons */}
+            <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <a
+                href={CONTACT_EMAIL}
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-sm font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+              >
+                <Mail className="w-4 h-4" />
+                <span>Richiedi Bozza Gratuita</span>
+                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+              </a>
+
+              <Link
+                href="/portfolio"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-black font-mono text-sm font-bold uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-zinc-100 transition-all"
+              >
+                <span>Esplora i Lavori</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Metric Boxes */}
+          <div className="mt-16 pt-10 border-t-2 border-zinc-200 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono">
+            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+              <div className="text-3xl sm:text-4xl font-black text-black">0€</div>
+              <div className="text-xs text-[#1c9cf0] mt-1 font-bold uppercase tracking-wider">
+                Anticipo Iniziale
+              </div>
+            </div>
+            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+              <div className="text-3xl sm:text-4xl font-black text-black">7 Giorni</div>
+              <div className="text-xs text-[#1c9cf0] mt-1 font-bold uppercase tracking-wider">
+                Consegna Media
+              </div>
+            </div>
+            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#f4212e] transition-all">
+              <div className="text-3xl sm:text-4xl font-black text-black">100%</div>
+              <div className="text-xs text-[#f4212e] mt-1 font-bold uppercase tracking-wider">
+                Gestito & Protetto
+              </div>
+            </div>
+            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+              <div className="text-3xl sm:text-4xl font-black text-black">&lt;0.5s</div>
+              <div className="text-xs text-zinc-600 mt-1 font-bold uppercase tracking-wider">
+                Velocità Mobile
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          NEO-BRUTALIST MARQUEE RIBBON
+         ========================================================================= */}
+      <div className="border-b-2 border-black bg-[#1c9cf0] text-white py-3 overflow-hidden font-mono font-black text-sm tracking-widest uppercase">
+        <div className="marquee-container animate-marquee flex items-center gap-8 whitespace-nowrap">
+          <div className="marquee-content flex items-center gap-8">
+            {marqueeItems.map((item, idx) => (
+              <span key={idx} className="flex items-center gap-8">
+                <span>{item}</span>
+                <span className="text-white/60">■</span>
+              </span>
+            ))}
+          </div>
+          <div className="marquee-content flex items-center gap-8">
+            {marqueeItems.map((item, idx) => (
+              <span key={`dup-${idx}`} className="flex items-center gap-8">
+                <span>{item}</span>
+                <span className="text-white/60">■</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* =========================================================================
+          SERVICES SECTION (NEO-BRUTALIST CARDS)
+         ========================================================================= */}
+      <section id="servizi" className="py-20 sm:py-28 scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+            <div>
+              <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+                ✦ Piani All-Inclusive
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
+                I Nostri Servizi
+              </h2>
+            </div>
+            <p className="text-zinc-600 font-mono text-sm max-w-md">
+              Sviluppo moderno con Next.js, hosting cloud e manutenzione mensile
+              inclusa senza costi a sorpresa.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {services.map((svc) => (
+              <div
+                key={svc.num}
+                className={`p-8 border-2 border-black bg-white flex flex-col justify-between transition-all ${
+                  svc.highlight
+                    ? "shadow-[6px_6px_0px_0px_#1c9cf0] hover:shadow-[8px_8px_0px_0px_#1c9cf0]"
+                    : "shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0]"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-sm font-bold text-zinc-400">
+                      /{svc.num}
+                    </span>
+                    {svc.highlight && (
+                      <span className="px-2.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+                        Più Richiesto
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-2xl font-black text-black mb-2">
+                    {svc.title}
+                  </h3>
+
+                  <div className="flex items-baseline gap-1.5 font-mono mb-4 py-3 border-y-2 border-zinc-200">
+                    <span className="text-4xl font-black text-black">
+                      {svc.price}
+                    </span>
+                    <span className="text-xs text-zinc-500">{svc.period}</span>
+                  </div>
+
+                  <p className="font-mono text-xs text-[#1c9cf0] font-bold mb-3">
+                    {svc.tagline}
+                  </p>
+                  <p className="text-sm text-zinc-700 font-mono leading-relaxed mb-6">
+                    {svc.description}
+                  </p>
+
+                  <ul className="space-y-2.5 text-xs text-zinc-700 font-mono mb-8 border-t-2 border-zinc-200 pt-4">
+                    {svc.features.map((feat, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="w-4 h-4 text-[#1c9cf0] shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  href={svc.href}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 bg-black text-white hover:bg-[#1c9cf0] hover:text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] transition-all"
+                >
+                  <span>Dettagli Piano</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          OSMO SUPPLY PARALLAX SCROLLING TEXT (BETWEEN SERVIZI & PROCESSO)
+         ========================================================================= */}
+      <ParallaxScrollSection />
+
+      {/* =========================================================================
+          FEATURED PROJECTS (NEO-BRUTALIST GALLERY)
+         ========================================================================= */}
+      <section className="py-20 border-t-2 border-black bg-white/70 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+            <div>
+              <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#f4212e] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+                ✦ Casi Studio & Concept
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
+                Ultimi Lavori
+              </h2>
+            </div>
+            <Link
+              href="/portfolio"
+              className="inline-flex items-center gap-2 text-sm font-mono font-bold text-black hover:text-[#1c9cf0] transition-colors"
+            >
+              <span>Vedi tutti i progetti</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {homeProjects.map((p) => (
+              <div
+                key={p.id}
+                className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0] transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative aspect-[16/10] overflow-hidden bg-zinc-100 border-b-2 border-black">
+                    <Image
+                      src={p.image}
+                      alt={p.title}
+                      fill
+                      unoptimized
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 left-3">
+                      <span className={`font-mono text-[10px] font-black uppercase px-2.5 py-1 border border-black shadow-[2px_2px_0px_0px_#000000] ${p.categoryBadgeColor}`}>
+                        {p.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-6">
+                    <h3 className="text-xl font-black text-black">
+                      {p.title}
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm text-zinc-700 font-mono leading-relaxed">
+                      {p.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-6 pt-0">
+                  <a
+                    href={`mailto:info@southdv.studio?subject=Richiesta%20Demo%20Simile%20a%20${encodeURIComponent(
+                      p.title
+                    )}`}
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-[#1c9cf0] text-black hover:text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] transition-all"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Richiedi Bozza Simile</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          WORK PROCESS (3 STEPS)
+         ========================================================================= */}
+      <section id="processo" className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t-2 border-black scroll-mt-24">
+        <div className="max-w-2xl mb-16">
+          <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+            ✦ Come Lavoriamo
+          </span>
+          <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
+            Online in 3 Semplici Passaggi
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {processSteps.map((step) => (
+            <div
+              key={step.num}
+              className="p-8 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[6px_6px_0px_0px_#1c9cf0] transition-all"
+            >
+              <div className="font-mono text-4xl font-black text-[#1c9cf0] mb-4">
+                /{step.num}
+              </div>
+              <h3 className="text-xl font-black text-black mb-3">
+                {step.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-700 font-mono leading-relaxed">
+                {step.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

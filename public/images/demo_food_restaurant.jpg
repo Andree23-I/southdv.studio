@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0b0f19"/>
+  <circle cx="250" cy="220" r="150" fill="#f59e0b" fill-opacity="0.12" filter="blur(60px)"/>
+  <rect x="60" y="50" width="680" height="400" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+  <circle cx="90" cy="78" r="6" fill="#ef4444"/>
+  <circle cx="110" cy="78" r="6" fill="#f59e0b"/>
+  <circle cx="130" cy="78" r="6" fill="#10b981"/>
+  <!-- Food Mockup UI -->
+  <rect x="90" y="120" width="280" height="36" rx="6" fill="#f59e0b" fill-opacity="0.5"/>
+  <rect x="90" y="170" width="220" height="14" rx="4" fill="#334155"/>
+  <rect x="90" y="220" width="140" height="40" rx="20" fill="#d97706"/>
+  <!-- Food Dishes grid -->
+  <rect x="420" y="110" width="130" height="140" rx="12" fill="#1e293b" stroke="#334155"/>
+  <circle cx="485" cy="165" r="32" fill="#f59e0b" fill-opacity="0.2"/>
+  <rect x="570" y="110" width="130" height="140" rx="12" fill="#1e293b" stroke="#334155"/>
+  <circle cx="635" cy="165" r="32" fill="#ef4444" fill-opacity="0.2"/>
+  <rect x="420" y="270" width="280" height="130" rx="12" fill="#1e293b"/>
+  <text x="400" y="475" fill="#64748b" font-family="sans-serif" font-size="14" text-anchor="middle">southdv.studio • demo_food_restaurant.jpg placeholder</text>
+</svg>

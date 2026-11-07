@@ -1,0 +1,1946 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  ShieldCheck,
+  LogOut,
+  Mail,
+  Smartphone,
+  CreditCard,
+  Users,
+  CheckCircle2,
+  RefreshCw,
+  QrCode,
+  KeyRound,
+  ExternalLink,
+  Copy,
+  Check,
+  Plus,
+  Trash2,
+  Edit3,
+  Search,
+  X,
+  Sparkles,
+  Phone,
+  SlidersHorizontal,
+  FolderGit2,
+  Star,
+  Eye,
+  ImageIcon,
+} from "lucide-react";
+
+export interface Lead {
+  id: string;
+  name: string;
+  business: string;
+  email: string;
+  phone?: string;
+  plan: string;
+  date: string;
+  status: "Nuovo" | "In Lavorazione" | "Bozza Pronta" | "Completato";
+  notes?: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  client: string;
+  category: "Local Business" | "E-Commerce" | "Ristorazione" | "Professionisti";
+  categoryBadge?: string;
+  image: string;
+  plan: string;
+  description: string;
+  tags: string[];
+  featuredInHome?: boolean;
+}
+
+const AVAILABLE_PLANS = [
+  "Vetrina Smart (59,99€)",
+  "Vetrina Pro (79,99€)",
+  "E-Commerce (109,99€)",
+];
+
+const PROJECT_CATEGORIES = [
+  "Local Business",
+  "Ristorazione",
+  "Professionisti",
+  "E-Commerce",
+] as const;
+
+const IMAGE_PRESETS = [
+  { label: "Studio Foto (Extracolor)", url: "/images/fotoextracolor_showcase.jpg" },
+  { label: "Portfolio Dev (Engineer)", url: "/images/iacolareandrea_showcase.jpg" },
+  { label: "Ristorante (Bistrot)", url: "/images/demo_food_restaurant.jpg" },
+  { label: "E-Commerce (Ceramiche)", url: "/images/demo_ecommerce.jpg" },
+  { label: "Multi-Device Mockup", url: "/images/hero_showcase_devices.jpg" },
+];
+
+const INITIAL_EMPTY_LEADS: Lead[] = [];
+
+export default function AdminDashboardClient() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<"leads" | "projects" | "plans" | "security">("leads");
+
+  // State with LocalStorage Persistence
+  const [leads, setLeads] = useState<Lead[]>(INITIAL_EMPTY_LEADS);
+  const [planCounts, setPlanCounts] = useState<{ smart: number; pro: number; ecom: number }>({
+    smart: 0,
+    pro: 0,
+    ecom: 0,
+  });
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Projects State
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [projectCategoryFilter, setProjectCategoryFilter] = useState<string>("ALL");
+  const [projectSearchQuery, setProjectSearchQuery] = useState("");
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const [projectModalMode, setProjectModalMode] = useState<"add" | "edit">("add");
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [projectFormData, setProjectFormData] = useState<{
+    client: string;
+    category: ProjectItem["category"];
+    plan: string;
+    image: string;
+    description: string;
+    tags: string;
+    featuredInHome: boolean;
+  }>({
+    client: "",
+    category: "Local Business",
+    plan: "Vetrina Smart (59,99€)",
+    image: "/images/fotoextracolor_showcase.jpg",
+    description: "",
+    tags: "",
+    featuredInHome: true,
+  });
+
+  // Search & Filter state for Leads
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | Lead["status"]>("ALL");
+
+  // Modal State for Add / Edit Lead
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"add" | "edit">("add");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    business: "",
+    email: "",
+    phone: "",
+    plan: "Vetrina Smart (59,99€)",
+    status: "Nuovo" as Lead["status"],
+    notes: "",
+  });
+
+  // Logout & TOTP State
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState(30);
+  const [setupInfo, setSetupInfo] = useState<{
+    secret: string;
+    uri: string;
+    account: string;
+    issuer: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
+
+  // Load leads & plans from localStorage
+  useEffect(() => {
+    try {
+      const storedLeads = localStorage.getItem("southdv_admin_leads_v2");
+      if (storedLeads) {
+        setLeads(JSON.parse(storedLeads));
+      }
+      const storedPlans = localStorage.getItem("southdv_admin_plans_v2");
+      if (storedPlans) {
+        setPlanCounts(JSON.parse(storedPlans));
+      }
+    } catch (e) {
+      console.error("Failed to load local admin data", e);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  // Fetch Projects from API
+  const loadProjects = () => {
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setProjects(data);
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadProjects();
+  }, []);
+
+  // Save leads & plans to localStorage
+  useEffect(() => {
+    if (!isLoaded) return;
+    try {
+      localStorage.setItem("southdv_admin_leads_v2", JSON.stringify(leads));
+    } catch {}
+  }, [leads, isLoaded]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    try {
+      localStorage.setItem("southdv_admin_plans_v2", JSON.stringify(planCounts));
+    } catch {}
+  }, [planCounts, isLoaded]);
+
+  // Fetch setup info for 2FA tab
+  useEffect(() => {
+    fetch("/api/admin/setup")
+      .then((res) => res.json())
+      .then((data) => setSetupInfo(data))
+      .catch(() => {});
+  }, []);
+
+  // TOTP live 30s countdown
+  useEffect(() => {
+    const tick = () => {
+      const now = Math.floor(Date.now() / 1000);
+      setTimeRemaining(30 - (now % 30));
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const copySecret = () => {
+    if (setupInfo?.secret) {
+      navigator.clipboard.writeText(setupInfo.secret);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const showToast = (msg: string) => {
+    setSaveSuccessMsg(msg);
+    setTimeout(() => setSaveSuccessMsg(null), 3000);
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+      router.push("/admin/login");
+    } catch {
+      router.push("/admin/login");
+    }
+  };
+
+  // ==========================================
+  // PROJECTS MANAGEMENT FUNCTIONS
+  // ==========================================
+  const persistProjects = async (updated: ProjectItem[]) => {
+    setProjects(updated);
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated),
+      });
+      if (res.ok) {
+        showToast("Lavori e Portfolio sincronizzati con successo!");
+      }
+    } catch (e) {
+      console.error("Failed to save projects to API", e);
+    }
+  };
+
+  const openAddProjectModal = () => {
+    setProjectModalMode("add");
+    setEditingProjectId(null);
+    setProjectFormData({
+      client: "",
+      category: "Local Business",
+      plan: "Vetrina Pro (79,99€)",
+      image: "/images/fotoextracolor_showcase.jpg",
+      description: "",
+      tags: "Next.js, Vetrina Pro, Mobile 0.3s",
+      featuredInHome: true,
+    });
+    setIsProjectModalOpen(true);
+  };
+
+  const openEditProjectModal = (proj: ProjectItem) => {
+    setProjectModalMode("edit");
+    setEditingProjectId(proj.id);
+    setProjectFormData({
+      client: proj.client,
+      category: proj.category,
+      plan: proj.plan,
+      image: proj.image,
+      description: proj.description,
+      tags: proj.tags.join(", "),
+      featuredInHome: proj.featuredInHome !== false,
+    });
+    setIsProjectModalOpen(true);
+  };
+
+  const deleteProject = (id: string) => {
+    if (confirm("Vuoi davvero rimuovere questo progetto dagli ultimi lavori?")) {
+      const updated = projects.filter((p) => p.id !== id);
+      persistProjects(updated);
+    }
+  };
+
+  const toggleFeaturedInHome = (id: string) => {
+    const updated = projects.map((p) =>
+      p.id === id ? { ...p, featuredInHome: !p.featuredInHome } : p
+    );
+    persistProjects(updated);
+  };
+
+  const handleSaveProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!projectFormData.client.trim() || !projectFormData.description.trim()) {
+      alert("Inserisci almeno il Nome Cliente e la Descrizione.");
+      return;
+    }
+
+    const tagsArray = projectFormData.tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+
+    const badgeColor =
+      projectFormData.category === "Ristorazione"
+        ? "bg-[#f4212e] text-white"
+        : "bg-[#1c9cf0] text-white";
+
+    if (projectModalMode === "add") {
+      const newProj: ProjectItem = {
+        id: "proj-" + Date.now(),
+        client: projectFormData.client.trim(),
+        category: projectFormData.category,
+        categoryBadge: badgeColor,
+        image: projectFormData.image.trim() || "/images/fotoextracolor_showcase.jpg",
+        plan: projectFormData.plan,
+        description: projectFormData.description.trim(),
+        tags: tagsArray.length > 0 ? tagsArray : ["Next.js", "Design Moderno"],
+        featuredInHome: projectFormData.featuredInHome,
+      };
+      persistProjects([newProj, ...projects]);
+    } else if (projectModalMode === "edit" && editingProjectId) {
+      const updated = projects.map((p) =>
+        p.id === editingProjectId
+          ? {
+              ...p,
+              client: projectFormData.client.trim(),
+              category: projectFormData.category,
+              categoryBadge: badgeColor,
+              image: projectFormData.image.trim() || p.image,
+              plan: projectFormData.plan,
+              description: projectFormData.description.trim(),
+              tags: tagsArray.length > 0 ? tagsArray : p.tags,
+              featuredInHome: projectFormData.featuredInHome,
+            }
+          : p
+      );
+      persistProjects(updated);
+    }
+
+    setIsProjectModalOpen(false);
+  };
+
+  const resetDefaultProjects = async () => {
+    if (confirm("Ripristinare i 6 progetti demo originali?")) {
+      const defaults: ProjectItem[] = [
+        {
+          id: "iacolareandrea",
+          client: "iacolareandrea.eu",
+          category: "Professionisti",
+          categoryBadge: "bg-[#1c9cf0] text-white",
+          image: "/images/iacolareandrea_showcase.jpg",
+          plan: "Vetrina Pro (79,99€)",
+          description:
+            "Sito portfolio e vetrina professionale per software engineer e consulente IT. Architettura headless ultra-veloce, visualizzazione progetti e contatto diretto.",
+          tags: ["Personal Portfolio", "Next.js", "Ultra-Fast 0.3s"],
+          featuredInHome: true,
+        },
+        {
+          id: "fotoextracolor",
+          client: "Foto Extracolor",
+          category: "Local Business",
+          categoryBadge: "bg-[#1c9cf0] text-white",
+          image: "/images/fotoextracolor_showcase.jpg",
+          plan: "Vetrina Pro (79,99€)",
+          description:
+            "Piattaforma digitale per laboratorio fotografico e stampe d'autore. Presentazione servizi per matrimoni ed eventi, catalogo fotolibri e contatto rapido via email.",
+          tags: ["Studio Fotografico", "Stampa Professionale", "Contatto Rapido"],
+          featuredInHome: true,
+        },
+        {
+          id: "osteria-del-mare",
+          client: "Bistrot & Lounge Salerno",
+          category: "Ristorazione",
+          categoryBadge: "bg-[#f4212e] text-white",
+          image: "/images/demo_food_restaurant.jpg",
+          plan: "Vetrina Smart (59,99€)",
+          description:
+            "Esperienza culinaria moderna: menu serale dinamico tramite QR Code, prenotazione rapida e galleria fotografica ad alta fedeltà.",
+          tags: ["Menu QR Smart", "Prenotazione Rapida", "Mobile 0.3s"],
+          featuredInHome: true,
+        },
+        {
+          id: "studio-legale",
+          client: "Apex Studio Legale Associato",
+          category: "Professionisti",
+          categoryBadge: "bg-[#1c9cf0] text-white",
+          image: "/images/hero_showcase_devices.jpg",
+          plan: "Vetrina Pro (79,99€)",
+          description:
+            "Sito istituzionale con prenotazione consulenze, recensioni Google certificate e posizionamento organico per il ramo civile e societario.",
+          tags: ["Form Pre-Consulenza", "Google Maps", "SEO Locale"],
+          featuredInHome: false,
+        },
+        {
+          id: "ceramiche-vietri",
+          client: "Ceramiche Artistiche Vietri",
+          category: "E-Commerce",
+          categoryBadge: "bg-[#1c9cf0] text-white",
+          image: "/images/demo_ecommerce.jpg",
+          plan: "E-Commerce (109,99€)",
+          description:
+            "Store per la vendita di ceramiche artigianali della Costiera con spedizioni tracciate in tutto il mondo e pagamenti Apple Pay / carte senza commissioni.",
+          tags: ["Zero Commissioni", "Apple Pay & Stripe", "Gestione Magazzino"],
+          featuredInHome: false,
+        },
+        {
+          id: "clinica-dentale",
+          client: "Clinica Dentale Dott. De Rosa",
+          category: "Local Business",
+          categoryBadge: "bg-[#f4212e] text-white",
+          image: "/images/hero_showcase_devices.jpg",
+          plan: "Vetrina Pro (79,99€)",
+          description:
+            "Piattaforma sanitaria orientata alla fiducia: recensioni Google verificate, presentazione del team medico e modulo per richiedere la prima visita.",
+          tags: ["Richiesta Prima Visita", "Recensioni Certificate", "Layout Medico"],
+          featuredInHome: false,
+        },
+      ];
+      persistProjects(defaults);
+    }
+  };
+
+  // Filtered Projects for Admin View
+  const filteredProjects = projects.filter((p) => {
+    const matchesCat = projectCategoryFilter === "ALL" || p.category === projectCategoryFilter;
+    const q = projectSearchQuery.toLowerCase().trim();
+    const matchesSearch =
+      !q ||
+      p.client.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q) ||
+      p.tags.some((t) => t.toLowerCase().includes(q));
+    return matchesCat && matchesSearch;
+  });
+
+  // ==========================================
+  // LEADS & PLANS FUNCTIONS
+  // ==========================================
+  const updateStatus = (id: string, newStatus: Lead["status"]) => {
+    setLeads((prev) =>
+      prev.map((lead) => (lead.id === id ? { ...lead, status: newStatus } : lead))
+    );
+  };
+
+  const deleteLead = (id: string) => {
+    if (confirm("Sei sicuro di voler eliminare questa richiesta?")) {
+      setLeads((prev) => prev.filter((lead) => lead.id !== id));
+    }
+  };
+
+  const openAddModal = () => {
+    setModalMode("add");
+    setEditingId(null);
+    setFormData({
+      name: "",
+      business: "",
+      email: "",
+      phone: "",
+      plan: "Vetrina Smart (59,99€)",
+      status: "Nuovo",
+      notes: "",
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (lead: Lead) => {
+    setModalMode("edit");
+    setEditingId(lead.id);
+    setFormData({
+      name: lead.name,
+      business: lead.business,
+      email: lead.email,
+      phone: lead.phone || "",
+      plan: lead.plan,
+      status: lead.status,
+      notes: lead.notes || "",
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleSaveModal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.email.trim()) {
+      alert("Inserisci almeno Nome e Email.");
+      return;
+    }
+
+    const todayDate = new Intl.DateTimeFormat("it-IT", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date());
+
+    if (modalMode === "add") {
+      const newLead: Lead = {
+        id: "lead-" + Date.now(),
+        name: formData.name.trim(),
+        business: formData.business.trim() || "Attività Privata",
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        plan: formData.plan,
+        date: todayDate,
+        status: formData.status,
+        notes: formData.notes.trim(),
+      };
+      setLeads((prev) => [newLead, ...prev]);
+    } else if (modalMode === "edit" && editingId) {
+      setLeads((prev) =>
+        prev.map((lead) =>
+          lead.id === editingId
+            ? {
+                ...lead,
+                name: formData.name.trim(),
+                business: formData.business.trim() || "Attività Privata",
+                email: formData.email.trim(),
+                phone: formData.phone.trim(),
+                plan: formData.plan,
+                status: formData.status,
+                notes: formData.notes.trim(),
+              }
+            : lead
+        )
+      );
+    }
+
+    setIsModalOpen(false);
+  };
+
+  const loadDemoData = () => {
+    setLeads([
+      {
+        id: "lead-1",
+        name: "Marco Ferrara",
+        business: "Trattoria del Porto",
+        email: "info@trattoriadelporto.it",
+        phone: "+39 347 1122334",
+        plan: "Vetrina Smart (59,99€)",
+        date: "Oggi, 11:42",
+        status: "Nuovo",
+        notes: "Richiesta menu QR e modulo prenotazione",
+      },
+      {
+        id: "lead-2",
+        name: "Avv. Laura Russo",
+        business: "Studio Legale Salerno Centro",
+        email: "studio.russo@legalmail.it",
+        phone: "+39 333 4455667",
+        plan: "Vetrina Pro (79,99€)",
+        date: "Ieri, 16:15",
+        status: "In Lavorazione",
+        notes: "Bozza grafica concordata per lunedì",
+      },
+    ]);
+    setPlanCounts({ smart: 1, pro: 1, ecom: 1 });
+  };
+
+  const clearAllData = () => {
+    if (confirm("Attenzione: vuoi davvero azzerare tutte le richieste e i piani attivi?")) {
+      setLeads([]);
+      setPlanCounts({ smart: 0, pro: 0, ecom: 0 });
+    }
+  };
+
+  const adjustPlan = (type: "smart" | "pro" | "ecom", delta: number) => {
+    setPlanCounts((prev) => ({
+      ...prev,
+      [type]: Math.max(0, prev[type] + delta),
+    }));
+  };
+
+  const totalLeads = leads.length;
+  const newLeadsCount = leads.filter((l) => l.status === "Nuovo").length;
+  const totalActivePlans = planCounts.smart + planCounts.pro + planCounts.ecom;
+  const totalMRR =
+    planCounts.smart * 59.99 + planCounts.pro * 79.99 + planCounts.ecom * 109.99;
+
+  const filteredLeads = leads.filter((lead) => {
+    const matchesStatus = statusFilter === "ALL" || lead.status === statusFilter;
+    const query = searchQuery.toLowerCase().trim();
+    const matchesSearch =
+      !query ||
+      lead.name.toLowerCase().includes(query) ||
+      lead.business.toLowerCase().includes(query) ||
+      lead.email.toLowerCase().includes(query) ||
+      lead.plan.toLowerCase().includes(query) ||
+      (lead.notes && lead.notes.toLowerCase().includes(query));
+    return matchesStatus && matchesSearch;
+  });
+
+  return (
+    <div className="min-h-screen bg-transparent text-black py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Top Notification Toast */}
+        {saveSuccessMsg && (
+          <div className="p-4 border-2 border-black bg-emerald-100 text-emerald-950 font-mono text-xs font-black uppercase flex items-center justify-between shadow-[4px_4px_0px_0px_#000000] animate-bounce">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+              <span>{saveSuccessMsg}</span>
+            </div>
+            <button onClick={() => setSaveSuccessMsg(null)}>
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Top Admin Navbar */}
+        <div className="p-6 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xl font-black tracking-tight text-black">
+              southdv<span className="text-[#1c9cf0]">.studio</span>
+            </span>
+            <span className="px-2.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+              Admin Panel
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 border border-emerald-300">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              2FA Attivo
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Link
+              href="/"
+              target="_blank"
+              className="font-mono text-xs font-bold text-zinc-700 hover:text-black flex items-center gap-1 transition-colors"
+            >
+              <span>Vedi Sito</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+
+            <Link
+              href="/portfolio"
+              target="_blank"
+              className="font-mono text-xs font-bold text-zinc-700 hover:text-black flex items-center gap-1 transition-colors"
+            >
+              <span>Portfolio Live</span>
+              <Eye className="w-3.5 h-3.5" />
+            </Link>
+
+            <button
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white hover:bg-[#f4212e] font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>{loggingOut ? "Uscita..." : "Disconnetti"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="p-6 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000]">
+            <div className="flex items-center justify-between text-zinc-500 mb-2 font-mono text-xs uppercase font-bold">
+              <span>Richieste Bozze</span>
+              <Mail className="w-4 h-4 text-[#1c9cf0]" />
+            </div>
+            <div className="text-3xl font-black text-black font-mono">{totalLeads}</div>
+            <div className="text-[11px] font-mono text-zinc-500 font-bold mt-1">
+              {newLeadsCount > 0 ? (
+                <span className="text-[#1c9cf0] font-black">+{newLeadsCount} nuove in attesa</span>
+              ) : (
+                "Nessuna nuova richiesta"
+              )}
+            </div>
+          </div>
+
+          <div className="p-6 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000]">
+            <div className="flex items-center justify-between text-zinc-500 mb-2 font-mono text-xs uppercase font-bold">
+              <span>Lavori Svolti</span>
+              <FolderGit2 className="w-4 h-4 text-[#1c9cf0]" />
+            </div>
+            <div className="text-3xl font-black text-black font-mono">{projects.length}</div>
+            <div className="text-[11px] font-mono text-zinc-600 mt-1">
+              {projects.filter((p) => p.featuredInHome !== false).length} in Showcase Home
+            </div>
+          </div>
+
+          <div className="p-6 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000]">
+            <div className="flex items-center justify-between text-zinc-500 mb-2 font-mono text-xs uppercase font-bold">
+              <span>Piani Attivi & MRR</span>
+              <CreditCard className="w-4 h-4 text-emerald-600" />
+            </div>
+            <div className="text-3xl font-black text-black font-mono">
+              {totalMRR.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}€
+            </div>
+            <div className="text-[11px] font-mono text-emerald-600 font-bold mt-1">
+              {totalActivePlans} abbonamenti attivi
+            </div>
+          </div>
+
+          <div className="p-6 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#1c9cf0]">
+            <div className="flex items-center justify-between text-zinc-500 mb-2 font-mono text-xs uppercase font-bold">
+              <span>Google Authenticator</span>
+              <Smartphone className="w-4 h-4 text-[#1c9cf0]" />
+            </div>
+            <div className="text-2xl font-black text-black font-mono flex items-center gap-2">
+              <span>2FA ATTIVO</span>
+            </div>
+            <div className="text-[11px] font-mono text-zinc-600 mt-1 flex items-center gap-1.5">
+              <RefreshCw className="w-3 h-3 animate-spin text-[#1c9cf0]" />
+              <span>Nuovo codice in {timeRemaining}s</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Dashboard Navigation Tabs */}
+        <div className="flex flex-wrap gap-3 border-b-2 border-black pb-4 font-mono text-xs">
+          <button
+            onClick={() => setActiveTab("leads")}
+            className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
+              activeTab === "leads"
+                ? "bg-[#1c9cf0] text-white shadow-[3px_3px_0px_0px_#000000]"
+                : "bg-white text-black shadow-[3px_3px_0px_0px_#e5e7eb] hover:shadow-[3px_3px_0px_0px_#000000]"
+            }`}
+          >
+            📋 Richieste Bozze & Clienti ({leads.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab("projects")}
+            className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
+              activeTab === "projects"
+                ? "bg-[#1c9cf0] text-white shadow-[3px_3px_0px_0px_#000000]"
+                : "bg-white text-black shadow-[3px_3px_0px_0px_#e5e7eb] hover:shadow-[3px_3px_0px_0px_#000000]"
+            }`}
+          >
+            🎨 Ultimi Lavori Svolti ({projects.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab("plans")}
+            className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
+              activeTab === "plans"
+                ? "bg-[#1c9cf0] text-white shadow-[3px_3px_0px_0px_#000000]"
+                : "bg-white text-black shadow-[3px_3px_0px_0px_#e5e7eb] hover:shadow-[3px_3px_0px_0px_#000000]"
+            }`}
+          >
+            💰 Piani & Listino Prezzi ({totalActivePlans} Attivi)
+          </button>
+
+          <button
+            onClick={() => setActiveTab("security")}
+            className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
+              activeTab === "security"
+                ? "bg-[#1c9cf0] text-white shadow-[3px_3px_0px_0px_#000000]"
+                : "bg-white text-black shadow-[3px_3px_0px_0px_#e5e7eb] hover:shadow-[3px_3px_0px_0px_#000000]"
+            }`}
+          >
+            🛡️ Sicurezza & 2FA TOTP
+          </button>
+        </div>
+
+        {/* =========================================================================
+            TAB 2: GESTIONE ULTIMI LAVORI SVOLTI & PORTFOLIO
+           ========================================================================= */}
+        {activeTab === "projects" && (
+          <div className="space-y-6">
+            {/* Header Toolbar */}
+            <div className="p-6 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-black text-black font-mono uppercase flex items-center gap-2">
+                  <FolderGit2 className="w-5 h-5 text-[#1c9cf0]" />
+                  Gestione Ultimi Lavori & Portfolio
+                </h2>
+                <p className="text-xs text-zinc-600 font-mono mt-1">
+                  Aggiungi, modifica o rimuovi i progetti mostrati nella sezione <strong>Ultimi Lavori</strong> in Homepage e nella pagina <strong>Portfolio</strong>.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={openAddProjectModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                >
+                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <span>Nuovo Lavoro</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={resetDefaultProjects}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-black font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] transition-all"
+                  title="Ripristina i 6 lavori predefiniti"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Ripristina Default</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Filter Pills & Search for Projects */}
+            <div className="p-4 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-zinc-500 font-bold uppercase text-[10px] mr-1 flex items-center gap-1">
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Categoria:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setProjectCategoryFilter("ALL")}
+                  className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                    projectCategoryFilter === "ALL"
+                      ? "bg-black text-white shadow-[2px_2px_0px_0px_#000000]"
+                      : "bg-zinc-50 hover:bg-zinc-100 text-black"
+                  }`}
+                >
+                  Tutti ({projects.length})
+                </button>
+                {PROJECT_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setProjectCategoryFilter(cat)}
+                    className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                      projectCategoryFilter === cat
+                        ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000]"
+                        : "bg-zinc-50 hover:bg-zinc-100 text-black"
+                    }`}
+                  >
+                    {cat} ({projects.filter((p) => p.category === cat).length})
+                  </button>
+                ))}
+              </div>
+
+              {/* Search Box */}
+              <div className="relative min-w-[240px]">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Cerca per titolo, tag o descrizione..."
+                  value={projectSearchQuery}
+                  onChange={(e) => setProjectSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-8 py-1.5 border-2 border-black bg-zinc-50 font-mono text-xs focus:bg-white focus:outline-none focus:border-[#1c9cf0]"
+                />
+                {projectSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setProjectSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Projects Grid Cards */}
+            {filteredProjects.length === 0 ? (
+              <div className="p-16 text-center font-mono border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000]">
+                <div className="inline-flex p-3 border-2 border-black bg-zinc-100 shadow-[3px_3px_0px_0px_#000000] mb-4">
+                  <FolderGit2 className="w-6 h-6 text-zinc-400" />
+                </div>
+                <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                  Nessun lavoro trovato
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1.5 max-w-md mx-auto leading-relaxed">
+                  Non ci sono progetti corrispondenti ai filtri. Clicca &quot;Nuovo Lavoro&quot; per aggiungerne uno o ripristina quelli predefiniti.
+                </p>
+                <div className="mt-5 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={openAddProjectModal}
+                    className="px-4 py-2 bg-[#1c9cf0] text-white border-2 border-black font-black uppercase text-xs shadow-[3px_3px_0px_0px_#000000]"
+                  >
+                    + Aggiungi Nuovo Lavoro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetDefaultProjects}
+                    className="px-4 py-2 bg-zinc-100 text-black border-2 border-black font-bold uppercase text-xs shadow-[2px_2px_0px_0px_#000000]"
+                  >
+                    Ripristina Default
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProjects.map((p) => (
+                  <div
+                    key={p.id}
+                    className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* Thumbnail & Badges */}
+                      <div className="relative aspect-[16/10] overflow-hidden bg-zinc-100 border-b-2 border-black">
+                        <img
+                          src={p.image}
+                          alt={p.client}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                          <span className={`font-mono text-[10px] font-black uppercase px-2 py-0.5 border border-black shadow-[2px_2px_0px_0px_#000000] ${
+                            p.category === "Ristorazione" ? "bg-[#f4212e] text-white" : "bg-[#1c9cf0] text-white"
+                          }`}>
+                            {p.category}
+                          </span>
+                        </div>
+
+                        {p.featuredInHome !== false ? (
+                          <div className="absolute top-2.5 right-2.5">
+                            <span className="font-mono text-[10px] font-black uppercase px-2 py-0.5 border border-black bg-amber-300 text-black shadow-[2px_2px_0px_0px_#000000] flex items-center gap-1">
+                              <Star className="w-3 h-3 fill-amber-500 text-black" />
+                              <span>In Home</span>
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="absolute top-2.5 right-2.5">
+                            <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-black bg-zinc-200 text-zinc-700 shadow-[2px_2px_0px_0px_#000000]">
+                              Solo Portfolio
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Info & Content */}
+                      <div className="p-5 font-mono">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-lg font-black text-black">{p.client}</h3>
+                          <span className="px-2 py-0.5 border border-black bg-zinc-100 text-[10px] font-bold shrink-0">
+                            {p.plan}
+                          </span>
+                        </div>
+
+                        <p className="mt-2 text-xs text-zinc-600 line-clamp-3 leading-relaxed">
+                          {p.description}
+                        </p>
+
+                        {/* Tag Chips */}
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {p.tags.map((t, i) => (
+                            <span
+                              key={i}
+                              className="px-2 py-0.5 border border-black text-[10px] bg-zinc-50 font-bold"
+                            >
+                              #{t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Card Actions Footer */}
+                    <div className="p-4 border-t-2 border-black bg-zinc-50 flex items-center justify-between font-mono text-xs">
+                      <button
+                        type="button"
+                        onClick={() => toggleFeaturedInHome(p.id)}
+                        className={`px-2.5 py-1.5 border border-black text-[11px] font-bold uppercase transition-all flex items-center gap-1 ${
+                          p.featuredInHome !== false
+                            ? "bg-amber-100 hover:bg-amber-200 text-black shadow-[1px_1px_0px_0px_#000000]"
+                            : "bg-white hover:bg-zinc-100 text-zinc-600 shadow-[1px_1px_0px_0px_#000000]"
+                        }`}
+                        title="Attiva/disattiva presenza in Homepage"
+                      >
+                        <Star className={`w-3 h-3 ${p.featuredInHome !== false ? "fill-amber-500 text-black" : ""}`} />
+                        <span>{p.featuredInHome !== false ? "In Home" : "+ Metti in Home"}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditProjectModal(p)}
+                          className="px-3 py-1.5 bg-black hover:bg-zinc-800 text-white font-mono text-[11px] font-black uppercase border border-black shadow-[2px_2px_0px_0px_#000000] flex items-center gap-1 transition-all"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>Modifica</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => deleteProject(p.id)}
+                          className="p-1.5 bg-white hover:bg-red-50 text-[#f4212e] border border-black shadow-[2px_2px_0px_0px_#000000] transition-all"
+                          title="Elimina progetto"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 1: LEADS & REQUESTS
+           ========================================================================= */}
+        {activeTab === "leads" && (
+          <div className="space-y-6">
+            <div className="p-6 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-black text-black font-mono uppercase">
+                  Gestione Richieste Bozze & Clienti
+                </h2>
+                <p className="text-xs text-zinc-600 font-mono mt-1">
+                  Aggiungi, modifica lo stato, invia le bozze via email o gestisci i tuoi clienti.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                >
+                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <span>Nuova Richiesta</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={loadDemoData}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-black font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] transition-all"
+                  title="Carica dati demo per testare le funzioni"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Carica Demo</span>
+                </button>
+
+                {leads.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearAllData}
+                    className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-red-50 hover:bg-red-100 text-[#f4212e] font-mono text-xs font-bold uppercase border-2 border-[#f4212e] shadow-[2px_2px_0px_0px_#f4212e] transition-all"
+                    title="Azzera tutte le richieste"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Azzera Dati</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Filters & Search Toolbar */}
+            <div className="p-4 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-zinc-500 font-bold uppercase text-[10px] mr-1 flex items-center gap-1">
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Filtra:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("ALL")}
+                  className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                    statusFilter === "ALL"
+                      ? "bg-black text-white shadow-[2px_2px_0px_0px_#000000]"
+                      : "bg-zinc-50 hover:bg-zinc-100 text-black"
+                  }`}
+                >
+                  Tutti ({leads.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("Nuovo")}
+                  className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                    statusFilter === "Nuovo"
+                      ? "bg-red-500 text-white shadow-[2px_2px_0px_0px_#000000]"
+                      : "bg-red-50 hover:bg-red-100 text-red-700"
+                  }`}
+                >
+                  🔴 Nuovi ({leads.filter((l) => l.status === "Nuovo").length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("In Lavorazione")}
+                  className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                    statusFilter === "In Lavorazione"
+                      ? "bg-amber-500 text-white shadow-[2px_2px_0px_0px_#000000]"
+                      : "bg-amber-50 hover:bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  🟡 In Lavorazione ({leads.filter((l) => l.status === "In Lavorazione").length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("Bozza Pronta")}
+                  className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                    statusFilter === "Bozza Pronta"
+                      ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000]"
+                      : "bg-sky-50 hover:bg-sky-100 text-sky-800"
+                  }`}
+                >
+                  🔵 Bozza Pronta ({leads.filter((l) => l.status === "Bozza Pronta").length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("Completato")}
+                  className={`px-3 py-1.5 border border-black font-bold uppercase text-[11px] transition-all ${
+                    statusFilter === "Completato"
+                      ? "bg-emerald-600 text-white shadow-[2px_2px_0px_0px_#000000]"
+                      : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  🟢 Completati ({leads.filter((l) => l.status === "Completato").length})
+                </button>
+              </div>
+
+              <div className="relative min-w-[240px]">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Cerca cliente, email o piano..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-8 py-1.5 border-2 border-black bg-zinc-50 font-mono text-xs focus:bg-white focus:outline-none focus:border-[#1c9cf0]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Table Container */}
+            <div className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] overflow-hidden">
+              <div className="overflow-x-auto">
+                {filteredLeads.length === 0 ? (
+                  <div className="p-16 text-center font-mono">
+                    <div className="inline-flex p-3 border-2 border-black bg-zinc-100 shadow-[3px_3px_0px_0px_#000000] mb-4">
+                      <Mail className="w-6 h-6 text-zinc-400" />
+                    </div>
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                      Nessuna richiesta presente
+                    </h3>
+                    <p className="text-xs text-zinc-500 mt-1.5 max-w-md mx-auto leading-relaxed">
+                      {leads.length === 0
+                        ? "I dati sono attualmente azzerati. Usa il pulsante '+ Nuova Richiesta' in alto per registrare un nuovo cliente."
+                        : "Nessun risultato corrisponde ai filtri selezionati."}
+                    </p>
+                    <div className="mt-5 flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={openAddModal}
+                        className="px-4 py-2 bg-[#1c9cf0] text-white border-2 border-black font-black uppercase text-xs shadow-[3px_3px_0px_0px_#000000]"
+                      >
+                        + Aggiungi Nuova Richiesta
+                      </button>
+                      {leads.length === 0 && (
+                        <button
+                          type="button"
+                          onClick={loadDemoData}
+                          className="px-4 py-2 bg-zinc-100 text-black border-2 border-black font-bold uppercase text-xs shadow-[2px_2px_0px_0px_#000000]"
+                        >
+                          Carica Esempio Demo
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <table className="w-full text-left font-mono text-xs">
+                    <thead className="bg-zinc-100 border-b-2 border-black uppercase text-[11px] font-black">
+                      <tr>
+                        <th className="p-4">Cliente / Attività</th>
+                        <th className="p-4">Piano Richiesto</th>
+                        <th className="p-4">Data</th>
+                        <th className="p-4">Stato Richiesta</th>
+                        <th className="p-4">Note / Dettagli</th>
+                        <th className="p-4 text-right">Azioni Rapide</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-200">
+                      {filteredLeads.map((lead) => (
+                        <tr key={lead.id} className="hover:bg-zinc-50 transition-colors">
+                          <td className="p-4">
+                            <div className="font-black text-black">{lead.name}</div>
+                            <div className="text-zinc-600 text-[11px] font-bold">{lead.business}</div>
+                            <div className="mt-0.5 flex flex-col gap-0.5">
+                              <a
+                                href={`mailto:${lead.email}`}
+                                className="text-[#1c9cf0] hover:underline text-[11px] break-all"
+                              >
+                                {lead.email}
+                              </a>
+                              {lead.phone && (
+                                <span className="text-zinc-500 text-[10px] flex items-center gap-1">
+                                  <Phone className="w-2.5 h-2.5 text-zinc-400" />
+                                  {lead.phone}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          <td className="p-4 font-bold text-black">
+                            <span className="px-2.5 py-1 border border-black bg-zinc-100 inline-block font-black text-[11px]">
+                              {lead.plan}
+                            </span>
+                          </td>
+
+                          <td className="p-4 text-zinc-600 whitespace-nowrap">{lead.date}</td>
+
+                          <td className="p-4">
+                            <select
+                              value={lead.status}
+                              onChange={(e) =>
+                                updateStatus(lead.id, e.target.value as Lead["status"])
+                              }
+                              className={`px-2.5 py-1.5 border-2 border-black font-mono text-xs font-black uppercase transition-all cursor-pointer focus:outline-none shadow-[2px_2px_0px_0px_#000000] ${
+                                lead.status === "Nuovo"
+                                  ? "bg-red-50 text-red-700 border-red-600"
+                                  : lead.status === "In Lavorazione"
+                                  ? "bg-amber-50 text-amber-800 border-amber-600"
+                                  : lead.status === "Bozza Pronta"
+                                  ? "bg-sky-50 text-sky-800 border-sky-600"
+                                  : "bg-emerald-50 text-emerald-800 border-emerald-600"
+                              }`}
+                            >
+                              <option value="Nuovo">🔴 Nuovo</option>
+                              <option value="In Lavorazione">🟡 In Lavorazione</option>
+                              <option value="Bozza Pronta">🔵 Bozza Pronta</option>
+                              <option value="Completato">🟢 Completato</option>
+                            </select>
+                          </td>
+
+                          <td className="p-4 text-zinc-600 max-w-xs leading-relaxed text-[11px]">
+                            {lead.notes || "—"}
+                          </td>
+
+                          <td className="p-4 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <a
+                                href={`mailto:${lead.email}?subject=Bozza%20Sito%20Web%20-%20southdv.studio&body=Gentile%20${encodeURIComponent(
+                                  lead.name
+                                )},%0A%0AAbbiamo%20preparato%20la%20bozza%20del%20tuo%20nuovo%20sito%20web%20per%20${encodeURIComponent(
+                                  lead.business
+                                )}.%0A%0APuoi%20visionarla%20e%20farci%20sapere%20cosa%20ne%20pensi!%0A%0ACordiali%20saluti,%0AIacopo%20-%20southdv.studio`}
+                                title="Invia bozza via email"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-[11px] font-black uppercase border border-black shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                              >
+                                <Mail className="w-3 h-3" />
+                                <span className="hidden sm:inline">Invia Bozza</span>
+                              </a>
+
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(lead)}
+                                title="Modifica cliente"
+                                className="p-1.5 bg-zinc-100 hover:bg-zinc-200 text-black border border-black shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => deleteLead(lead.id)}
+                                title="Elimina richiesta"
+                                className="p-1.5 bg-white hover:bg-red-50 text-[#f4212e] border border-black shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 3: PLANS & PRICING
+           ========================================================================= */}
+        {activeTab === "plans" && (
+          <div className="space-y-6">
+            <div className="p-6 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-black text-black font-mono uppercase">
+                  Gestione Abbonamenti & Listino Prezzi
+                </h2>
+                <p className="text-xs text-zinc-600 font-mono mt-1">
+                  Usa i pulsanti <span className="font-bold text-black">+1</span> e <span className="font-bold text-black">-1</span> per aggiornare i clienti attivi per ciascun piano e ricalcolare l&apos;MRR.
+                </p>
+              </div>
+
+              <div className="px-4 py-2 border-2 border-black bg-emerald-50 text-emerald-900 font-mono text-xs font-black uppercase shadow-[3px_3px_0px_0px_#000000]">
+                MRR Totale: {totalMRR.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}€
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* PLAN 1: Vetrina Smart */}
+              <div className="p-8 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col justify-between">
+                <div>
+                  <div className="font-mono text-xs font-bold text-zinc-500 mb-2">/01</div>
+                  <h3 className="text-2xl font-black text-black">Vetrina Smart</h3>
+                  <div className="text-4xl font-black text-black my-4 font-mono">
+                    59,99€ <span className="text-xs text-zinc-500">/ mese</span>
+                  </div>
+                  <p className="text-xs font-mono text-zinc-600 mb-6 leading-relaxed">
+                    Fino a 3 pagine o One-Page, hosting cloud, dominio e modifiche mensili incluse.
+                  </p>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t-2 border-zinc-200">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
+                      Clienti Attivi:
+                    </span>
+                    <span className="font-mono text-lg font-black text-black">
+                      {planCounts.smart}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
+                    <span>MRR Generato:</span>
+                    <span>
+                      {(planCounts.smart * 59.99).toLocaleString("it-IT", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                      € / mese
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => adjustPlan("smart", -1)}
+                      disabled={planCounts.smart === 0}
+                      className="py-2 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
+                    >
+                      -1 Cliente
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustPlan("smart", 1)}
+                      className="py-2 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
+                    >
+                      +1 Cliente
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* PLAN 2: Vetrina Pro */}
+              <div className="p-8 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-xs font-bold text-zinc-500">/02</span>
+                    <span className="px-2 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black">
+                      Top Seller
+                    </span>
+                  </div>
+                  <h3 className="text-2xl font-black text-black">Vetrina Pro</h3>
+                  <div className="text-4xl font-black text-black my-4 font-mono">
+                    79,99€ <span className="text-xs text-zinc-500">/ mese</span>
+                  </div>
+                  <p className="text-xs font-mono text-zinc-600 mb-6 leading-relaxed">
+                    Fino a 7-8 pagine con SEO locale Google Maps, recensioni e 2h modifiche/mese.
+                  </p>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t-2 border-zinc-200">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
+                      Clienti Attivi:
+                    </span>
+                    <span className="font-mono text-lg font-black text-black">
+                      {planCounts.pro}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
+                    <span>MRR Generato:</span>
+                    <span>
+                      {(planCounts.pro * 79.99).toLocaleString("it-IT", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                      € / mese
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => adjustPlan("pro", -1)}
+                      disabled={planCounts.pro === 0}
+                      className="py-2 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
+                    >
+                      -1 Cliente
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustPlan("pro", 1)}
+                      className="py-2 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
+                    >
+                      +1 Cliente
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* PLAN 3: E-Commerce */}
+              <div className="p-8 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col justify-between">
+                <div>
+                  <div className="font-mono text-xs font-bold text-zinc-500 mb-2">/03</div>
+                  <h3 className="text-2xl font-black text-black">E-Commerce</h3>
+                  <div className="text-4xl font-black text-black my-4 font-mono">
+                    109,99€ <span className="text-xs text-zinc-500">/ mese</span>
+                  </div>
+                  <p className="text-xs font-mono text-zinc-600 mb-6 leading-relaxed">
+                    Store con pagamenti Stripe/Apple Pay, carrello 1-step e zero commissioni.
+                  </p>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t-2 border-zinc-200">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
+                      Clienti Attivi:
+                    </span>
+                    <span className="font-mono text-lg font-black text-black">
+                      {planCounts.ecom}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
+                    <span>MRR Generato:</span>
+                    <span>
+                      {(planCounts.ecom * 109.99).toLocaleString("it-IT", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                      € / mese
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => adjustPlan("ecom", -1)}
+                      disabled={planCounts.ecom === 0}
+                      className="py-2 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
+                    >
+                      -1 Cliente
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustPlan("ecom", 1)}
+                      className="py-2 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
+                    >
+                      +1 Cliente
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 4: SECURITY & 2FA
+           ========================================================================= */}
+        {activeTab === "security" && (
+          <div className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] p-8 space-y-6">
+            <div className="flex items-start justify-between border-b-2 border-black pb-6">
+              <div>
+                <h2 className="text-xl font-black text-black font-mono uppercase flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                  Impostazioni di Sicurezza & Autenticazione a Due Fattori
+                </h2>
+                <p className="text-xs text-zinc-600 font-mono mt-1">
+                  Protezione basata su standard crittografico RFC 6238 (TOTP) compatibile con Google Authenticator.
+                </p>
+              </div>
+
+              <span className="px-3 py-1 bg-emerald-100 text-emerald-800 font-mono text-xs font-black uppercase border border-emerald-400">
+                Attivo & Protetto
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-mono text-xs">
+              <div className="p-5 border-2 border-black bg-zinc-50 space-y-3">
+                <h4 className="font-black uppercase text-black flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-[#1c9cf0]" />
+                  Dispositivo Connesso & Rotazione
+                </h4>
+                <p className="text-zinc-600 leading-relaxed">
+                  L&apos;accesso al pannello richiede la generazione di un codice monouso di 6 cifre valido per 30 secondi.
+                </p>
+                <div className="p-3 bg-white border border-zinc-300 flex items-center justify-between">
+                  <div>
+                    <div className="text-zinc-500 text-[10px] uppercase">Finestra di Rotazione:</div>
+                    <div className="font-bold text-black text-sm">30 Secondi (RFC 6238)</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-zinc-500 text-[10px] uppercase">Rinnovo tra:</div>
+                    <div className="font-black text-[#1c9cf0] text-sm">{timeRemaining}s</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 border-2 border-black bg-zinc-50 space-y-3">
+                <h4 className="font-black uppercase text-black flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#1c9cf0]" />
+                  Credenziali di Accesso
+                </h4>
+                <p className="text-zinc-600 leading-relaxed">
+                  Puoi cambiare la Master Password o la Chiave TOTP definendo le variabili d&apos;ambiente nel file <code className="bg-zinc-200 px-1">.env.local</code>:
+                </p>
+                <div className="p-2 bg-zinc-900 text-white text-[11px] overflow-x-auto">
+                  <code>ADMIN_PASSWORD=southdv2026!</code><br />
+                  <code>ADMIN_TOTP_SECRET=SOUTHDVSTUDIO234567KEYAUTH234567</code>
+                </div>
+              </div>
+            </div>
+
+            {setupInfo && (
+              <div className="p-6 border-2 border-black bg-[#1c9cf0]/5">
+                <h3 className="font-mono text-sm font-black uppercase tracking-wider text-black flex items-center gap-2 mb-4">
+                  <QrCode className="w-4 h-4 text-[#1c9cf0]" />
+                  Configurazione o Nuovo Dispositivo Google Authenticator
+                </h3>
+                <div className="flex flex-col sm:flex-row items-center gap-6">
+                  <div className="p-2.5 bg-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] shrink-0">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=1&data=${encodeURIComponent(
+                        setupInfo.uri
+                      )}`}
+                      alt="QR Code TOTP 2FA"
+                      width={180}
+                      height={180}
+                      className="block"
+                    />
+                  </div>
+                  <div className="space-y-3 font-mono text-xs w-full">
+                    <p className="text-zinc-700 leading-relaxed">
+                      Se devi aggiungere un nuovo smartphone o tablet, inquadra questo QR code dall&apos;app <strong>Google Authenticator</strong> o <strong>1Password / Bitwarden</strong>.
+                    </p>
+                    <div>
+                      <div className="text-[10px] uppercase font-bold text-zinc-500 mb-1">
+                        Oppure inserisci manualmente questa Chiave Segreta (Base32):
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <code className="p-2 bg-white border-2 border-black font-mono text-xs font-black text-black select-all break-all flex-1">
+                          {setupInfo.secret}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={copySecret}
+                          className="px-3 py-2 bg-black text-white hover:bg-zinc-800 font-mono text-xs font-black uppercase border-2 border-black shrink-0 flex items-center gap-1.5 transition-colors"
+                        >
+                          {copied ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <span>Copiata</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Copia</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =========================================================================
+            MODAL: GESTIONE PROGETTO / LAVORO (ADD & EDIT)
+           ========================================================================= */}
+        {isProjectModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+            <div className="w-full max-w-xl border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] p-6 sm:p-8 relative my-8">
+              <button
+                type="button"
+                onClick={() => setIsProjectModalOpen(false)}
+                className="absolute right-4 top-4 text-zinc-500 hover:text-black p-1 border border-black bg-zinc-100 hover:bg-zinc-200 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="mb-6">
+                <span className="px-2 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black">
+                  {projectModalMode === "add" ? "Nuovo Progetto" : "Modifica Progetto"}
+                </span>
+                <h3 className="text-xl font-black text-black tracking-tight font-mono mt-2">
+                  {projectModalMode === "add" ? "Aggiungi Lavoro a Portfolio & Home" : "Modifica Dati Lavoro Svolto"}
+                </h3>
+              </div>
+
+              <form onSubmit={handleSaveProject} className="space-y-4 font-mono text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Nome Cliente / Titolo *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="es. Bistrot & Lounge Salerno"
+                      value={projectFormData.client}
+                      onChange={(e) =>
+                        setProjectFormData({ ...projectFormData, client: e.target.value })
+                      }
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Categoria
+                    </label>
+                    <select
+                      value={projectFormData.category}
+                      onChange={(e) =>
+                        setProjectFormData({
+                          ...projectFormData,
+                          category: e.target.value as ProjectItem["category"],
+                        })
+                      }
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0] font-bold"
+                    >
+                      {PROJECT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Piano Associato
+                    </label>
+                    <select
+                      value={projectFormData.plan}
+                      onChange={(e) =>
+                        setProjectFormData({ ...projectFormData, plan: e.target.value })
+                      }
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0] font-bold"
+                    >
+                      {AVAILABLE_PLANS.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Mostra in Homepage
+                    </label>
+                    <label className="flex items-center gap-2 p-2 bg-zinc-50 border-2 border-black cursor-pointer hover:bg-zinc-100">
+                      <input
+                        type="checkbox"
+                        checked={projectFormData.featuredInHome}
+                        onChange={(e) =>
+                          setProjectFormData({
+                            ...projectFormData,
+                            featuredInHome: e.target.checked,
+                          })
+                        }
+                        className="w-4 h-4 accent-[#1c9cf0]"
+                      />
+                      <span className="font-bold text-black text-[11px]">
+                        Mostra nella sezione &quot;Ultimi Lavori&quot;
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Image Selection Presets & URL */}
+                <div>
+                  <label className="block font-black uppercase mb-1 text-black flex items-center justify-between">
+                    <span>Immagine di Copertina</span>
+                    <span className="text-zinc-500 font-normal text-[10px]">
+                      Seleziona un mockup o incolla un link
+                    </span>
+                  </label>
+
+                  {/* Preset Pills */}
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {IMAGE_PRESETS.map((p) => (
+                      <button
+                        key={p.url}
+                        type="button"
+                        onClick={() =>
+                          setProjectFormData({ ...projectFormData, image: p.url })
+                        }
+                        className={`px-2 py-1 border text-[10px] font-bold uppercase transition-all ${
+                          projectFormData.image === p.url
+                            ? "bg-[#1c9cf0] text-white border-black shadow-[1px_1px_0px_0px_#000000]"
+                            : "bg-zinc-100 hover:bg-zinc-200 text-black border-zinc-400"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    placeholder="/images/nome_foto.jpg oppure https://..."
+                    value={projectFormData.image}
+                    onChange={(e) =>
+                      setProjectFormData({ ...projectFormData, image: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                  />
+
+                  {projectFormData.image && (
+                    <div className="mt-2 p-1 border border-black bg-zinc-100 inline-block">
+                      <img
+                        src={projectFormData.image}
+                        alt="Preview"
+                        className="h-16 w-28 object-cover border border-zinc-300"
+                        onError={(e) => ((e.target as HTMLElement).style.display = "none")}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block font-black uppercase mb-1 text-black">
+                    Descrizione Progetto *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Descrivi cosa è stato realizzato (es. Menu serale dinamico tramite QR Code, prenotazione rapida e galleria fotografica ad alta fedeltà)..."
+                    value={projectFormData.description}
+                    onChange={(e) =>
+                      setProjectFormData({ ...projectFormData, description: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-black uppercase mb-1 text-black">
+                    Tags & Caratteristiche (separate da virgola)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="es. Menu QR Smart, Prenotazione Rapida, Mobile 0.3s"
+                    value={projectFormData.tags}
+                    onChange={(e) =>
+                      setProjectFormData({ ...projectFormData, tags: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t-2 border-zinc-200">
+                  <button
+                    type="button"
+                    onClick={() => setIsProjectModalOpen(false)}
+                    className="px-4 py-2 border-2 border-black bg-white hover:bg-zinc-100 font-black uppercase text-xs transition-colors"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 border-2 border-black bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-black uppercase text-xs shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all flex items-center gap-1.5"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    <span>{projectModalMode === "add" ? "Salva Lavoro" : "Aggiorna Lavoro"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            MODAL: NUOVA RICHIESTA / MODIFICA CLIENTE
+           ========================================================================= */}
+        {isModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <div className="w-full max-w-lg border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] p-6 sm:p-8 relative">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="absolute right-4 top-4 text-zinc-500 hover:text-black p-1 border border-black bg-zinc-100 hover:bg-zinc-200 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="mb-6">
+                <span className="px-2 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black">
+                  {modalMode === "add" ? "Nuovo Inserimento" : "Modifica Dati"}
+                </span>
+                <h3 className="text-xl font-black text-black tracking-tight font-mono mt-2">
+                  {modalMode === "add" ? "Registra Nuova Richiesta / Cliente" : "Modifica Richiesta Cliente"}
+                </h3>
+              </div>
+
+              <form onSubmit={handleSaveModal} className="space-y-4 font-mono text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Nome & Cognome *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="es. Mario Rossi"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Attività / Business
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="es. Ristorante La Pergola"
+                      value={formData.business}
+                      onChange={(e) => setFormData({ ...formData, business: e.target.value })}
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Email *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="es. info@lapergola.it"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Telefono (Opzionale)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="es. +39 340 1234567"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Piano Scelto
+                    </label>
+                    <select
+                      value={formData.plan}
+                      onChange={(e) => setFormData({ ...formData, plan: e.target.value })}
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0] font-bold"
+                    >
+                      {AVAILABLE_PLANS.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-black uppercase mb-1 text-black">
+                      Stato Iniziale
+                    </label>
+                    <select
+                      value={formData.status}
+                      onChange={(e) =>
+                        setFormData({ ...formData, status: e.target.value as Lead["status"] })
+                      }
+                      className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0] font-bold"
+                    >
+                      <option value="Nuovo">🔴 Nuovo</option>
+                      <option value="In Lavorazione">🟡 In Lavorazione</option>
+                      <option value="Bozza Pronta">🔵 Bozza Pronta</option>
+                      <option value="Completato">🟢 Completato</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-black uppercase mb-1 text-black">
+                    Note / Richieste del Cliente
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Dettagli sulle preferenze, logo inviato, colori, scadenze..."
+                    value={formData.notes}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                    className="w-full px-3 py-2 bg-zinc-50 border-2 border-black focus:outline-none focus:bg-white focus:border-[#1c9cf0]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t-2 border-zinc-200">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-4 py-2 border-2 border-black bg-white hover:bg-zinc-100 font-black uppercase text-xs transition-colors"
+                  >
+                    Annulla
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 border-2 border-black bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-black uppercase text-xs shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all flex items-center gap-1.5"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    <span>{modalMode === "add" ? "Salva Richiesta" : "Aggiorna"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

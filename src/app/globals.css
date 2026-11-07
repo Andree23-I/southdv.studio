@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Twitter Theme by @serafimcloud (Light Mode / White Background) */
+:root {
+  --background: #ffffff;
+  --foreground: #0f1419;
+  --primary: #1c9cf0;
+  --primary-foreground: #ffffff;
+  --secondary: #0f1419;
+  --accent: #f7f9f9;
+  --muted: #f7f9f9;
+  --muted-foreground: #536471;
+  --card: #ffffff;
+  --border: #000000;
+  --ring: #1da1f2;
+  --destructive: #f4212e;
+  --radius: 1.3rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  color: var(--foreground);
+  background-color: var(--background);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Neo-Brutalist Grid Lines */
+.neo-grid {
+  background-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Neo Card with Signature Hard Shadows */
+.neo-box {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  transition: all 0.15s ease-in-out;
+}
+.neo-box:hover {
+  transform: translate(-2px, -2px);
+  border-color: #1c9cf0;
+  box-shadow: 6px 6px 0px 0px #1c9cf0;
+}
+
+/* Neo Buttons with Physical Press Interaction */
+.neo-btn {
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  transition: all 0.1s ease-in-out;
+}
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+  border-color: #1c9cf0;
+  box-shadow: 5px 5px 0px 0px #1c9cf0;
+}
+.neo-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px 0px #000000;
+}
+
+/* Marquee Scroller */
+.marquee-container {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  gap: 1.5rem;
+}
+.marquee-content {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-around;
+  min-width: 100%;
+  gap: 1.5rem;
+}
+
+/* Neo Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #ffffff;
+  border-left: 2px solid #e1e8ed;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c9cf0;
+  border: 2px solid #ffffff;
+}
+
+::selection {
+  background: #1c9cf0;
+  color: #ffffff;
+}
