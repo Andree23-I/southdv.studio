@@ -6,11 +6,14 @@ const DEFAULT_SUPABASE_ANON_KEY =
 
 export const getSupabaseConfig = () => {
   const url =
+    process.env.NEXT_SUPABASE_URL ||
     process.env.SUPABASE_URL ||
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
     DEFAULT_SUPABASE_URL;
 
   const key =
+    process.env.NEXT_SUPABASE_ANON_KEY ||
+    process.env.NEXT_SUPABASE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
