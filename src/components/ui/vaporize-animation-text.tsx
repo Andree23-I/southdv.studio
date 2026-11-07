@@ -32,7 +32,7 @@ interface Particle {
 
 export function VaporizeAnimationText({
   texts = ["southdv.studio"],
-  color = "#FFFFFF",
+  color = "#000000",
   fontFamily = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   fontSize = 68,
   fontWeight = 900,
@@ -252,8 +252,8 @@ export function VaporizeAnimationText({
               ctx.fillRect(p.x, p.y, p.size, p.size);
             }
           } else {
-            // Intact letters
-            ctx.fillStyle = "#FFFFFF";
+            // Intact letters - preserve text color on light/white background
+            ctx.fillStyle = config.color;
             ctx.globalAlpha = 1;
             ctx.fillRect(p.originalX, p.originalY, p.size, p.size);
           }
