@@ -192,6 +192,34 @@ const processSteps = [
 export default function HomePage() {
   const [homeProjects, setHomeProjects] = useState(featuredProjects);
   const [serviceTab, setServiceTab] = useState<"onetime" | "subscription">("onetime");
+  const [oneTimeList, setOneTimeList] = useState(oneTimeServices);
+  const [subscriptionList, setSubscriptionList] = useState(services);
+
+  useEffect(() => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.pricing?.oneTime) {
+          setOneTimeList((prev) =>
+            prev.map((svc, idx) => {
+              const cloudP = data.pricing.oneTime[idx];
+              return cloudP ? { ...svc, price: cloudP.price, title: cloudP.name || svc.title } : svc;
+            })
+          );
+        }
+        if (data?.pricing?.subscription) {
+          setSubscriptionList((prev) =>
+            prev.map((svc, idx) => {
+              const cloudS = data.pricing.subscription[idx];
+              return cloudS
+                ? { ...svc, price: cloudS.priceMonthly, title: cloudS.name || svc.title }
+                : svc;
+            })
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch("/api/projects")
@@ -238,7 +266,7 @@ export default function HomePage() {
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
               Il tuo nuovo sito web. <br />
               <span className="bg-[#1c9cf0] text-white px-2 py-0.5 inline-block my-1 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-                Tuo al 100%. Da 640€.
+                Tuo al 100%. Da {oneTimeList[0]?.price || "640€"}.
               </span> <br />
               <span className="text-[#1c9cf0]">Zero canoni obbligatori.</span>
             </h1>
@@ -367,7 +395,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {(serviceTab === "onetime" ? oneTimeServices : services).map((svc) => (
+            {(serviceTab === "onetime" ? oneTimeList : subscriptionList).map((svc) => (
               <div
                 key={svc.num}
                 className={`p-8 border-2 border-black bg-white flex flex-col justify-between transition-all ${

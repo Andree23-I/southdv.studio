@@ -30,7 +30,12 @@ import {
   Star,
   Eye,
   ImageIcon,
+  Save,
+  RotateCcw,
+  DollarSign,
+  Tag,
 } from "lucide-react";
+import { PricingConfig, DEFAULT_PRICING } from "@/lib/pricingTypes";
 
 export interface Lead {
   id: string;
@@ -158,6 +163,12 @@ export default function AdminDashboardClient() {
 
   const [isLoadingLeads, setIsLoadingLeads] = useState(false);
 
+  // Pricing State
+  const [pricingConfig, setPricingConfig] = useState<PricingConfig>(DEFAULT_PRICING);
+  const [isSavingPricing, setIsSavingPricing] = useState(false);
+  const [pricingSuccessMsg, setPricingSuccessMsg] = useState<string | null>(null);
+  const [isCloudPricing, setIsCloudPricing] = useState(false);
+
   // Load leads & plans from Supabase Cloud (with auto-polling every 10s)
   const loadLeads = () => {
     setIsLoadingLeads(true);
@@ -232,6 +243,75 @@ export default function AdminDashboardClient() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  // Load Pricing from API
+  const loadPricing = () => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.pricing?.oneTime && data?.pricing?.subscription) {
+          setPricingConfig(data.pricing);
+          setIsCloudPricing(Boolean(data.isCloud));
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadPricing();
+  }, []);
+
+  const handleSavePricing = async () => {
+    setIsSavingPricing(true);
+    setPricingSuccessMsg(null);
+    try {
+      const res = await fetch("/api/pricing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pricingConfig),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setPricingSuccessMsg("Prezzi salvati con successo e sincronizzati sul sito!");
+        setIsCloudPricing(Boolean(data.isCloud));
+        showToast("Listino Prezzi salvato e sincronizzato!");
+        setTimeout(() => setPricingSuccessMsg(null), 5000);
+      } else {
+        alert(data.error || "Errore nel salvataggio dei prezzi");
+      }
+    } catch (err) {
+      alert("Errore di connessione durante il salvataggio dei prezzi");
+    } finally {
+      setIsSavingPricing(false);
+    }
+  };
+
+  const handleResetPricing = () => {
+    if (confirm("Vuoi ripristinare i prezzi consigliati di fabbrica? Ricorda poi di cliccare 'Salva Modifiche Prezzi'.")) {
+      setPricingConfig(DEFAULT_PRICING);
+      showToast("Valori predefiniti ripristinati!");
+    }
+  };
+
+  const updateOneTimePrice = (index: number, newPrice: string) => {
+    setPricingConfig((prev) => {
+      const updated = [...prev.oneTime];
+      updated[index] = { ...updated[index], price: newPrice };
+      return { ...prev, oneTime: updated };
+    });
+  };
+
+  const updateSubscriptionPrice = (
+    index: number,
+    field: "priceMonthly" | "priceYearly",
+    newPrice: string
+  ) => {
+    setPricingConfig((prev) => {
+      const updated = [...prev.subscription];
+      updated[index] = { ...updated[index], [field]: newPrice };
+      return { ...prev, subscription: updated };
+    });
   };
 
   const showToast = (msg: string) => {
@@ -639,8 +719,19 @@ export default function AdminDashboardClient() {
   const totalLeads = leads.length;
   const newLeadsCount = leads.filter((l) => l.status === "Nuovo").length;
   const totalActivePlans = planCounts.smart + planCounts.pro + planCounts.ecom;
+  const parseNumPrice = (str: string | undefined, def: number) => {
+    if (!str) return def;
+    const clean = str.replace(/[^\d.,]/g, "").replace(",", ".");
+    const val = parseFloat(clean);
+    return isNaN(val) ? def : val;
+  };
+
+  const smartPrice = parseNumPrice(pricingConfig.subscription[0]?.priceMonthly, 59.99);
+  const proPrice = parseNumPrice(pricingConfig.subscription[1]?.priceMonthly, 79.99);
+  const ecomPrice = parseNumPrice(pricingConfig.subscription[2]?.priceMonthly, 109.99);
+
   const totalMRR =
-    planCounts.smart * 59.99 + planCounts.pro * 79.99 + planCounts.ecom * 109.99;
+    planCounts.smart * smartPrice + planCounts.pro * proPrice + planCounts.ecom * ecomPrice;
 
   const filteredLeads = leads.filter((lead) => {
     const matchesStatus = statusFilter === "ALL" || lead.status === statusFilter;
@@ -1371,185 +1462,318 @@ export default function AdminDashboardClient() {
             TAB 3: PLANS & PRICING
            ========================================================================= */}
         {activeTab === "plans" && (
-          <div className="space-y-6">
-            <div className="p-6 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-8">
+            {/* Top Config Header Card */}
+            <div className="p-6 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div>
-                <h2 className="text-xl font-black text-black font-mono uppercase">
-                  Gestione Abbonamenti & Listino Prezzi
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="px-2.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+                    ✦ Personalizzazione Listino
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase border border-black ${
+                      isCloudPricing
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {isCloudPricing ? "🟢 Cloud Supabase" : "🟡 Locale"}
+                  </span>
+                </div>
+                <h2 className="text-2xl font-black text-black font-mono tracking-tight">
+                  Decidi i Prezzi di Tutti i Piani
                 </h2>
-                <p className="text-xs text-zinc-600 font-mono mt-1">
-                  Usa i pulsanti <span className="font-bold text-black">+1</span> e <span className="font-bold text-black">-1</span> per aggiornare i clienti attivi per ciascun piano e ricalcolare l&apos;MRR.
+                <p className="text-xs text-zinc-600 font-mono mt-1 max-w-2xl leading-relaxed">
+                  Modifica i campi qui sotto e clicca su <strong className="text-black">Salva Modifiche Prezzi</strong>. Le nuove tariffe appariranno immediatamente nella Homepage, nella pagina Prezzi e nel modulo di Richiesta Bozza.
                 </p>
               </div>
 
-              <div className="px-4 py-2 border-2 border-black bg-emerald-50 text-emerald-900 font-mono text-xs font-black uppercase shadow-[3px_3px_0px_0px_#000000]">
-                MRR Totale: {totalMRR.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}€
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleResetPricing}
+                  className="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 border-2 border-black font-mono text-xs font-bold uppercase shadow-[2px_2px_0px_0px_#000000] transition-all flex items-center justify-center gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Ripristina</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSavePricing}
+                  disabled={isSavingPricing}
+                  className="px-6 py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isSavingPricing ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  <span>{isSavingPricing ? "Salvataggio..." : "Salva Prezzi"}</span>
+                </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* PLAN 1: Vetrina Smart */}
-              <div className="p-8 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col justify-between">
-                <div>
-                  <div className="font-mono text-xs font-bold text-zinc-500 mb-2">/01</div>
-                  <h3 className="text-2xl font-black text-black">Vetrina Smart</h3>
-                  <div className="text-4xl font-black text-black my-4 font-mono">
-                    59,99€ <span className="text-xs text-zinc-500">/ mese</span>
-                  </div>
-                  <p className="text-xs font-mono text-zinc-600 mb-6 leading-relaxed">
-                    Fino a 3 pagine o One-Page, hosting cloud, dominio e modifiche mensili incluse.
-                  </p>
+            {/* Success Alert */}
+            {pricingSuccessMsg && (
+              <div className="p-4 border-2 border-black bg-emerald-100 text-emerald-950 font-mono text-xs font-bold shadow-[4px_4px_0px_0px_#000000] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                  <span>{pricingSuccessMsg}</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setPricingSuccessMsg(null)}
+                  className="text-emerald-900 hover:text-black font-black"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
 
-                <div className="space-y-4 pt-4 border-t-2 border-zinc-200">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
-                      Clienti Attivi:
-                    </span>
-                    <span className="font-mono text-lg font-black text-black">
-                      {planCounts.smart}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
-                    <span>MRR Generato:</span>
-                    <span>
-                      {(planCounts.smart * 59.99).toLocaleString("it-IT", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                      € / mese
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => adjustPlan("smart", -1)}
-                      disabled={planCounts.smart === 0}
-                      className="py-2 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
-                    >
-                      -1 Cliente
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => adjustPlan("smart", 1)}
-                      className="py-2 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
-                    >
-                      +1 Cliente
-                    </button>
-                  </div>
+            {/* =========================================================================
+                SECTION 1: ONETIME PLANS (IN PRIMO PIANO)
+               ========================================================================= */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b-2 border-black pb-2">
+                <div className="flex items-center gap-3">
+                  <span className="px-2.5 py-1 text-xs font-mono font-black uppercase bg-black text-white shadow-[2px_2px_0px_0px_#1c9cf0]">
+                    ✦ Piani Una Tantum (In Evidenza)
+                  </span>
+                  <span className="text-xs font-mono text-zinc-600 hidden sm:inline">
+                    Codice proprietario 100% senza abbonamento obbligatorio
+                  </span>
                 </div>
               </div>
 
-              {/* PLAN 2: Vetrina Pro */}
-              <div className="p-8 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-xs font-bold text-zinc-500">/02</span>
-                    <span className="px-2 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black">
-                      Top Seller
-                    </span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {pricingConfig.oneTime.map((plan, idx) => (
+                  <div
+                    key={plan.id}
+                    className={`p-6 border-2 border-black bg-white flex flex-col justify-between ${
+                      plan.highlight
+                        ? "shadow-[6px_6px_0px_0px_#1c9cf0]"
+                        : "shadow-[6px_6px_0px_0px_#000000]"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-mono text-xs font-bold text-zinc-400">
+                          /{plan.num}
+                        </span>
+                        {plan.highlight && (
+                          <span className="px-2 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+                            Più Richiesto
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-xl font-black text-black">{plan.name}</h3>
+                      <p className="font-mono text-xs text-[#1c9cf0] font-bold mt-1">
+                        {plan.tagline}
+                      </p>
+
+                      {/* Editable Price Field */}
+                      <div className="my-5 p-3.5 bg-zinc-50 border-2 border-black shadow-[3px_3px_0px_0px_#000000]">
+                        <label className="block text-[10px] font-mono font-black uppercase text-zinc-600 mb-1.5 flex items-center justify-between">
+                          <span>Prezzo Una Tantum:</span>
+                          <span className="text-[#1c9cf0]">Modificabile</span>
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={plan.price}
+                            onChange={(e) => updateOneTimePrice(idx, e.target.value)}
+                            placeholder="es. 640€"
+                            className="w-full text-2xl font-black font-mono text-black bg-white border-2 border-black px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1c9cf0]"
+                          />
+                        </div>
+                        <span className="text-[10px] font-mono text-zinc-500 mt-1 block">
+                          Quota singola una tantum (nessun canone)
+                        </span>
+                      </div>
+
+                      <p className="text-xs font-mono text-zinc-600 mb-4 leading-relaxed">
+                        {plan.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t-2 border-zinc-200">
+                      <span className="text-[10px] font-mono font-bold text-zinc-400 uppercase block mb-1">
+                        Caratteristiche incluse:
+                      </span>
+                      <ul className="space-y-1 text-xs font-mono text-zinc-600">
+                        {plan.features?.slice(0, 3).map((f, i) => (
+                          <li key={i} className="flex items-center gap-1.5">
+                            <span className="text-[#1c9cf0] font-black">✓</span>
+                            <span className="truncate">{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <h3 className="text-2xl font-black text-black">Vetrina Pro</h3>
-                  <div className="text-4xl font-black text-black my-4 font-mono">
-                    79,99€ <span className="text-xs text-zinc-500">/ mese</span>
-                  </div>
-                  <p className="text-xs font-mono text-zinc-600 mb-6 leading-relaxed">
-                    Fino a 7-8 pagine con SEO locale Google Maps, recensioni e 2h modifiche/mese.
-                  </p>
+                ))}
+              </div>
+            </div>
+
+            {/* =========================================================================
+                SECTION 2: SUBSCRIPTION PLANS (FORMULA ABBONAMENTO)
+               ========================================================================= */}
+            <div className="space-y-4 pt-4">
+              <div className="flex items-center justify-between border-b-2 border-black pb-2">
+                <div className="flex items-center gap-3">
+                  <span className="px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000]">
+                    ✦ Formula Abbonamento (Tutto Incluso)
+                  </span>
+                  <span className="text-xs font-mono text-zinc-600 hidden sm:inline">
+                    Hosting cloud, dominio e modifiche mensili continue
+                  </span>
                 </div>
-
-                <div className="space-y-4 pt-4 border-t-2 border-zinc-200">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
-                      Clienti Attivi:
-                    </span>
-                    <span className="font-mono text-lg font-black text-black">
-                      {planCounts.pro}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
-                    <span>MRR Generato:</span>
-                    <span>
-                      {(planCounts.pro * 79.99).toLocaleString("it-IT", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                      € / mese
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => adjustPlan("pro", -1)}
-                      disabled={planCounts.pro === 0}
-                      className="py-2 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
-                    >
-                      -1 Cliente
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => adjustPlan("pro", 1)}
-                      className="py-2 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
-                    >
-                      +1 Cliente
-                    </button>
-                  </div>
+                <div className="px-3 py-1 border-2 border-black bg-emerald-50 text-emerald-900 font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000]">
+                  MRR Totale: {totalMRR.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}€
                 </div>
               </div>
 
-              {/* PLAN 3: E-Commerce */}
-              <div className="p-8 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col justify-between">
-                <div>
-                  <div className="font-mono text-xs font-bold text-zinc-500 mb-2">/03</div>
-                  <h3 className="text-2xl font-black text-black">E-Commerce</h3>
-                  <div className="text-4xl font-black text-black my-4 font-mono">
-                    109,99€ <span className="text-xs text-zinc-500">/ mese</span>
-                  </div>
-                  <p className="text-xs font-mono text-zinc-600 mb-6 leading-relaxed">
-                    Store con pagamenti Stripe/Apple Pay, carrello 1-step e zero commissioni.
-                  </p>
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {pricingConfig.subscription.map((plan, idx) => {
+                  const clientKey = idx === 0 ? "smart" : idx === 1 ? "pro" : "ecom";
+                  const activeClients = planCounts[clientKey];
+                  const currentPlanPrice = idx === 0 ? smartPrice : idx === 1 ? proPrice : ecomPrice;
+                  const planMRR = activeClients * currentPlanPrice;
 
-                <div className="space-y-4 pt-4 border-t-2 border-zinc-200">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
-                      Clienti Attivi:
-                    </span>
-                    <span className="font-mono text-lg font-black text-black">
-                      {planCounts.ecom}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
-                    <span>MRR Generato:</span>
-                    <span>
-                      {(planCounts.ecom * 109.99).toLocaleString("it-IT", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                      € / mese
-                    </span>
-                  </div>
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`p-6 border-2 border-black bg-white flex flex-col justify-between ${
+                        plan.highlight
+                          ? "shadow-[6px_6px_0px_0px_#1c9cf0]"
+                          : "shadow-[6px_6px_0px_0px_#000000]"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-mono text-xs font-bold text-zinc-400">
+                            /{plan.num}
+                          </span>
+                          {plan.highlight && (
+                            <span className="px-2 py-0.5 text-[10px] font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+                              Top Seller
+                            </span>
+                          )}
+                        </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => adjustPlan("ecom", -1)}
-                      disabled={planCounts.ecom === 0}
-                      className="py-2 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
-                    >
-                      -1 Cliente
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => adjustPlan("ecom", 1)}
-                      className="py-2 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
-                    >
-                      +1 Cliente
-                    </button>
-                  </div>
-                </div>
+                        <h3 className="text-xl font-black text-black">{plan.name}</h3>
+                        <p className="font-mono text-xs text-[#1c9cf0] font-bold mt-1">
+                          {plan.tagline}
+                        </p>
+
+                        {/* Editable Price Inputs: Monthly and Yearly */}
+                        <div className="my-5 p-3.5 bg-zinc-50 border-2 border-black shadow-[3px_3px_0px_0px_#000000] space-y-3">
+                          <div>
+                            <label className="block text-[10px] font-mono font-black uppercase text-zinc-600 mb-1 flex items-center justify-between">
+                              <span>Canone Mensile:</span>
+                              <span className="text-[#1c9cf0]">es. 59,99€</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={plan.priceMonthly}
+                              onChange={(e) => updateSubscriptionPrice(idx, "priceMonthly", e.target.value)}
+                              className="w-full text-xl font-black font-mono text-black bg-white border-2 border-black px-3 py-1 focus:outline-none focus:ring-2 focus:ring-[#1c9cf0]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-mono font-black uppercase text-zinc-600 mb-1 flex items-center justify-between">
+                              <span>Canone Annuale (al mese):</span>
+                              <span className="text-zinc-500">es. 49,99€</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={plan.priceYearly}
+                              onChange={(e) => updateSubscriptionPrice(idx, "priceYearly", e.target.value)}
+                              className="w-full text-base font-black font-mono text-black bg-white border-2 border-black px-3 py-1 focus:outline-none focus:ring-2 focus:ring-[#1c9cf0]"
+                            />
+                          </div>
+                        </div>
+
+                        <p className="text-xs font-mono text-zinc-600 mb-4 leading-relaxed">
+                          {plan.description}
+                        </p>
+                      </div>
+
+                      {/* Active Clients & Dynamic MRR */}
+                      <div className="space-y-3 pt-4 border-t-2 border-zinc-200">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
+                            Clienti Attivi:
+                          </span>
+                          <span className="font-mono text-lg font-black text-black">
+                            {activeClients}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs font-mono text-emerald-600 font-bold">
+                          <span>MRR Generato:</span>
+                          <span>
+                            {planMRR.toLocaleString("it-IT", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                            € / mese
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => adjustPlan(clientKey, -1)}
+                            disabled={activeClients === 0}
+                            className="py-1.5 px-3 bg-zinc-100 hover:bg-zinc-200 text-black border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] disabled:opacity-40 transition-all"
+                          >
+                            -1 Cliente
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => adjustPlan(clientKey, 1)}
+                            className="py-1.5 px-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[2px_2px_0px_0px_#000000] transition-all"
+                          >
+                            +1 Cliente
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Sticky Action Bar */}
+            <div className="p-5 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#1c9cf0]" />
+                <span className="font-mono text-xs font-bold text-zinc-700">
+                  Tutte le modifiche ai prezzi si riflettono istantaneamente su tutte le pagine pubbliche del sito.
+                </span>
+              </div>
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={handleResetPricing}
+                  className="flex-1 sm:flex-none px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 border-2 border-black font-mono text-xs font-bold uppercase shadow-[2px_2px_0px_0px_#000000] transition-all flex items-center justify-center gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Ripristina</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSavePricing}
+                  disabled={isSavingPricing}
+                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white border-2 border-black font-mono text-xs font-black uppercase shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isSavingPricing ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  <span>{isSavingPricing ? "Salvataggio in corso..." : "Salva Modifiche Prezzi"}</span>
+                </button>
               </div>
             </div>
           </div>

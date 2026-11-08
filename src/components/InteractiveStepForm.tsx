@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Store,
@@ -135,6 +135,44 @@ export default function InteractiveStepForm({
   const [plan, setPlan] = useState<string>(
     initialPlan || (isSubscriptionInitial ? "Vetrina Pro (79,99€/m)" : "Business Pro (1.040€ Una Tantum)")
   );
+  const [subscriptionPlansList, setSubscriptionPlansList] = useState(SUBSCRIPTION_PLANS);
+  const [oneTimePlansList, setOneTimePlansList] = useState(ONETIME_PLANS);
+
+  useEffect(() => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.pricing?.oneTime) {
+          setOneTimePlansList((prev) =>
+            prev.map((op, idx) => {
+              const cloudP = data.pricing.oneTime[idx];
+              if (!cloudP) return op;
+              return {
+                ...op,
+                id: `${cloudP.name} (${cloudP.price} Una Tantum)`,
+                name: cloudP.name,
+                price: cloudP.price,
+              };
+            })
+          );
+        }
+        if (data?.pricing?.subscription) {
+          setSubscriptionPlansList((prev) =>
+            prev.map((sp, idx) => {
+              const cloudS = data.pricing.subscription[idx];
+              if (!cloudS) return sp;
+              return {
+                ...sp,
+                id: `${cloudS.name} (${cloudS.priceMonthly}/m)`,
+                name: cloudS.name,
+                price: `${cloudS.priceMonthly}/m`,
+              };
+            })
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [assetsReady, setAssetsReady] = useState<string>("Ho solo il logo o qualche foto");
   const [notes, setNotes] = useState<string>("");
 
@@ -507,7 +545,7 @@ export default function InteractiveStepForm({
 
                   {/* Plans Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {(planType === "subscription" ? SUBSCRIPTION_PLANS : ONETIME_PLANS).map((p) => {
+                    {(planType === "subscription" ? subscriptionPlansList : oneTimePlansList).map((p) => {
                       const isSelected = plan === p.id;
 
                       return (

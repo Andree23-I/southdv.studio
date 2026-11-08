@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronDown, ArrowUpRight, Check, Sparkles, ShieldCheck, Zap } from "lucide-react";
 
@@ -205,6 +205,39 @@ export default function PrezziPage() {
   const [pricingModel, setPricingModel] = useState<"onetime" | "subscription">("onetime");
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [currentOneTimePlans, setCurrentOneTimePlans] = useState(oneTimePlans);
+  const [currentSubPlans, setCurrentSubPlans] = useState(subscriptionPlans);
+
+  useEffect(() => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.pricing?.oneTime) {
+          setCurrentOneTimePlans((prev) =>
+            prev.map((p, idx) => {
+              const cloudP = data.pricing.oneTime[idx];
+              return cloudP ? { ...p, price: cloudP.price, name: cloudP.name || p.name } : p;
+            })
+          );
+        }
+        if (data?.pricing?.subscription) {
+          setCurrentSubPlans((prev) =>
+            prev.map((s, idx) => {
+              const cloudS = data.pricing.subscription[idx];
+              return cloudS
+                ? {
+                    ...s,
+                    priceMonthly: cloudS.priceMonthly,
+                    priceYearly: cloudS.priceYearly,
+                    name: cloudS.name || s.name,
+                  }
+                : s;
+            })
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="pt-20 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-transparent text-black">
@@ -282,7 +315,7 @@ export default function PrezziPage() {
          ========================================================================= */}
       {pricingModel === "subscription" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-24 items-stretch">
-          {subscriptionPlans.map((plan) => {
+          {currentSubPlans.map((plan) => {
             const price = billing === "monthly" ? plan.priceMonthly : plan.priceYearly;
 
             return (
@@ -355,7 +388,7 @@ export default function PrezziPage() {
          ========================================================================= */}
       {pricingModel === "onetime" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-24 items-stretch">
-          {oneTimePlans.map((plan) => (
+          {currentOneTimePlans.map((plan) => (
             <div
               key={plan.id}
               className={`p-8 border-2 border-black bg-white flex flex-col justify-between ${plan.shadowColor} transition-all`}
