@@ -152,36 +152,39 @@ export default function AdminDashboardClient() {
 
   const [isCloudSync, setIsCloudSync] = useState(false);
 
-  // Load leads & plans from localStorage and Supabase Cloud
-  useEffect(() => {
-    try {
-      const storedLeads = localStorage.getItem("southdv_admin_leads_v2");
-      if (storedLeads) {
-        setLeads(JSON.parse(storedLeads));
-      }
-      const storedPlans = localStorage.getItem("southdv_admin_plans_v2");
-      if (storedPlans) {
-        setPlanCounts(JSON.parse(storedPlans));
-      }
-    } catch (e) {
-      console.error("Failed to load local admin data", e);
-    }
-    setIsLoaded(true);
+  const [isLoadingLeads, setIsLoadingLeads] = useState(false);
 
+  // Load leads & plans from Supabase Cloud (with auto-polling every 10s)
+  const loadLeads = () => {
+    setIsLoadingLeads(true);
     fetch("/api/admin/leads")
       .then((res) => res.json())
       .then((data) => {
-        if (data.isCloud) {
-          setIsCloudSync(true);
-          if (Array.isArray(data.leads) && data.leads.length > 0) {
-            setLeads(data.leads);
-          }
-          if (data.plans) {
-            setPlanCounts(data.plans);
-          }
+        if (Array.isArray(data.leads)) {
+          setLeads(data.leads);
+          try {
+            localStorage.setItem("southdv_admin_leads_v2", JSON.stringify(data.leads));
+          } catch {}
         }
+        if (data.plans) {
+          setPlanCounts(data.plans);
+          try {
+            localStorage.setItem("southdv_admin_plans_v2", JSON.stringify(data.plans));
+          } catch {}
+        }
+        setIsCloudSync(Boolean(data.isCloud));
       })
-      .catch(() => {});
+      .catch((e) => console.error("Error loading leads:", e))
+      .finally(() => {
+        setIsLoadingLeads(false);
+        setIsLoaded(true);
+      });
+  };
+
+  useEffect(() => {
+    loadLeads();
+    const interval = setInterval(loadLeads, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   // Fetch Projects from API
@@ -199,20 +202,6 @@ export default function AdminDashboardClient() {
   useEffect(() => {
     loadProjects();
   }, []);
-
-  // Save leads & plans to localStorage and Supabase Cloud
-  useEffect(() => {
-    if (!isLoaded) return;
-    try {
-      localStorage.setItem("southdv_admin_leads_v2", JSON.stringify(leads));
-      localStorage.setItem("southdv_admin_plans_v2", JSON.stringify(planCounts));
-      fetch("/api/admin/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ leads, plans: planCounts }),
-      }).catch(() => {});
-    } catch {}
-  }, [leads, planCounts, isLoaded]);
 
   // Fetch setup info for 2FA tab
   useEffect(() => {
@@ -474,15 +463,32 @@ export default function AdminDashboardClient() {
   // ==========================================
   // LEADS & PLANS FUNCTIONS
   // ==========================================
-  const updateStatus = (id: string, newStatus: Lead["status"]) => {
+  const updateStatus = async (id: string, newStatus: Lead["status"]) => {
+    const updatedLead = leads.find((l) => l.id === id);
+    if (!updatedLead) return;
+    const modified = { ...updatedLead, status: newStatus };
     setLeads((prev) =>
-      prev.map((lead) => (lead.id === id ? { ...lead, status: newStatus } : lead))
+      prev.map((lead) => (lead.id === id ? modified : lead))
     );
+    try {
+      await fetch("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lead: modified }),
+      });
+      showToast("Stato aggiornato");
+    } catch {}
   };
 
-  const deleteLead = (id: string) => {
+  const deleteLead = async (id: string) => {
     if (confirm("Sei sicuro di voler eliminare questa richiesta?")) {
       setLeads((prev) => prev.filter((lead) => lead.id !== id));
+      try {
+        await fetch(`/api/admin/leads?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+        showToast("Richiesta eliminata");
+      } catch {}
     }
   };
 
@@ -516,7 +522,7 @@ export default function AdminDashboardClient() {
     setIsModalOpen(true);
   };
 
-  const handleSaveModal = (e: React.FormEvent) => {
+  const handleSaveModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim()) {
       alert("Inserisci almeno Nome e Email.");
@@ -530,8 +536,9 @@ export default function AdminDashboardClient() {
       minute: "2-digit",
     }).format(new Date());
 
+    let targetLead: Lead;
     if (modalMode === "add") {
-      const newLead: Lead = {
+      targetLead = {
         id: "lead-" + Date.now(),
         name: formData.name.trim(),
         business: formData.business.trim() || "Attività Privata",
@@ -542,25 +549,33 @@ export default function AdminDashboardClient() {
         status: formData.status,
         notes: formData.notes.trim(),
       };
-      setLeads((prev) => [newLead, ...prev]);
-    } else if (modalMode === "edit" && editingId) {
+      setLeads((prev) => [targetLead, ...prev]);
+    } else {
+      const existing = leads.find((l) => l.id === editingId);
+      targetLead = {
+        id: editingId!,
+        name: formData.name.trim(),
+        business: formData.business.trim() || "Attività Privata",
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        plan: formData.plan,
+        date: existing?.date || todayDate,
+        status: formData.status,
+        notes: formData.notes.trim(),
+      };
       setLeads((prev) =>
-        prev.map((lead) =>
-          lead.id === editingId
-            ? {
-                ...lead,
-                name: formData.name.trim(),
-                business: formData.business.trim() || "Attività Privata",
-                email: formData.email.trim(),
-                phone: formData.phone.trim(),
-                plan: formData.plan,
-                status: formData.status,
-                notes: formData.notes.trim(),
-              }
-            : lead
-        )
+        prev.map((lead) => (lead.id === editingId ? targetLead : lead))
       );
     }
+
+    try {
+      await fetch("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lead: targetLead }),
+      });
+      showToast(modalMode === "add" ? "Richiesta creata" : "Modifiche salvate");
+    } catch {}
 
     setIsModalOpen(false);
   };
@@ -600,11 +615,21 @@ export default function AdminDashboardClient() {
     }
   };
 
-  const adjustPlan = (type: "smart" | "pro" | "ecom", delta: number) => {
-    setPlanCounts((prev) => ({
-      ...prev,
-      [type]: Math.max(0, prev[type] + delta),
-    }));
+  const adjustPlan = async (type: "smart" | "pro" | "ecom", delta: number) => {
+    const updated = {
+      ...planCounts,
+      [type]: Math.max(0, planCounts[type] + delta),
+    };
+    setPlanCounts(updated);
+    try {
+      localStorage.setItem("southdv_admin_plans_v2", JSON.stringify(updated));
+      await fetch("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plans: updated }),
+      });
+      showToast("Piani aggiornati");
+    } catch {}
   };
 
   const totalLeads = leads.length;
@@ -1062,6 +1087,17 @@ export default function AdminDashboardClient() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={loadLeads}
+                  disabled={isLoadingLeads}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-white hover:bg-zinc-100 text-black font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] transition-all"
+                  title="Ricarica le richieste da Supabase"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLeads ? "animate-spin text-[#1c9cf0]" : ""}`} />
+                  <span>{isLoadingLeads ? "Aggiornamento..." : "Ricarica"}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={openAddModal}
