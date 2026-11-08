@@ -13,9 +13,6 @@ import {
   Sparkles,
 } from "lucide-react";
 
-const CONTACT_EMAIL =
-  "mailto:info@southdv.studio?subject=Richiesta%20Bozza%20Sito%20Web%20-%20southdv.studio";
-
 const marqueeItems = [
   "NEXT.JS 15",
   "ZERO ANTICIPO",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail, MapPin, Sparkles } from "lucide-react";
+import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -82,24 +82,29 @@ export default function Footer() {
               <li><Link href="/prezzi" className="hover:text-black">Vetrina Smart (59,99€)</Link></li>
               <li><Link href="/prezzi" className="hover:text-black">Vetrina Pro (79,99€)</Link></li>
               <li><Link href="/prezzi" className="hover:text-black">E-Commerce (109,99€)</Link></li>
-              <li><Link href="/prezzi" className="hover:text-black">Assistenza Dedicata</Link></li>
+              <li><Link href="/prezzi" className="hover:text-black">Acquisto Una Tantum</Link></li>
             </ul>
           </div>
 
-          {/* Contatti */}
+          {/* Richiesta Bozza */}
           <div>
-            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#f4212e] mb-4">
-              Contatti
+            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">
+              Preventivo
             </h4>
             <ul className="space-y-3 font-mono text-xs">
               <li>
-                <a
-                  href="mailto:info@southdv.studio"
-                  className="flex items-center gap-2 text-zinc-700 hover:text-[#1c9cf0] transition-colors"
+                <Link
+                  href="/richiedi-bozza"
+                  className="inline-flex items-center gap-1.5 text-zinc-800 hover:text-[#1c9cf0] font-bold transition-colors"
                 >
-                  <Mail className="w-4 h-4 text-[#1c9cf0]" />
-                  <span>info@southdv.studio</span>
-                </a>
+                  <Sparkles className="w-3.5 h-3.5 text-[#1c9cf0]" />
+                  <span>Richiedi Bozza Online</span>
+                </Link>
+              </li>
+              <li>
+                <span className="text-[11px] text-zinc-500 block leading-relaxed">
+                  Bozza reale in 7 giorni senza anticipo.
+                </span>
               </li>
             </ul>
           </div>
@@ -108,7 +113,7 @@ export default function Footer() {
         {/* Bottom Credits */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
           <div>
-            © {currentYear} southdv.studio — P.IVA IT00000000000.
+            © {currentYear} southdv.studio. Tutti i diritti riservati.
           </div>
           <div className="flex items-center gap-6">
             <div className="inline-flex items-center">
