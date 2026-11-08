@@ -61,6 +61,10 @@ const AVAILABLE_PLANS = [
   "Vetrina Smart (59,99€)",
   "Vetrina Pro (79,99€)",
   "E-Commerce (109,99€)",
+  "Vetrina Ready (490€ Una Tantum)",
+  "Business Pro (890€ Una Tantum)",
+  "E-Commerce Store (1.490€ Una Tantum)",
+  "Consigliatemi voi",
 ];
 
 const PROJECT_CATEGORIES = [

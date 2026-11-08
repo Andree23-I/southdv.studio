@@ -28,6 +28,61 @@ const marqueeItems = [
   "STUDIO SALERNO",
 ];
 
+const oneTimeServices = [
+  {
+    num: "01",
+    title: "Vetrina Ready",
+    price: "490€",
+    period: "una tantum",
+    tagColor: "bg-[#1c9cf0]",
+    tagline: "Per freelance, bar, ristoranti e attività locali",
+    description:
+      "Sito One-Page pronto chiavi in mano. Zero abbonamenti o canoni: paghi una volta sola ed è tuo per sempre.",
+    features: [
+      "Zero canoni mensili obbligatori",
+      "Sito One-Page ultra-veloce con tecnologia Next.js",
+      "Consegna del codice sorgente completo al 100%",
+      "Setup hosting gratuito e dominio configurato",
+    ],
+    href: "/prezzi",
+  },
+  {
+    num: "02",
+    title: "Business Pro",
+    price: "890€",
+    period: "una tantum",
+    highlight: true,
+    tagColor: "bg-[#1c9cf0]",
+    tagline: "Per studi medici, legali, consulenti e aziende",
+    description:
+      "Fino a 7-8 pagine strutturate con servizi, chi siamo e casi studio. Posizionamento SEO Google e recensioni verificate.",
+    features: [
+      "Tutto ciò che include Vetrina Ready",
+      "Fino a 7-8 pagine personalizzate",
+      "Ottimizzazione SEO locale Google Maps",
+      "30 giorni di assistenza tecnica inclusi",
+    ],
+    href: "/prezzi",
+  },
+  {
+    num: "03",
+    title: "E-Commerce Store",
+    price: "1.490€",
+    period: "una tantum",
+    tagColor: "bg-[#f4212e]",
+    tagline: "Per negozi e brand che vogliono vendere online in autonomia",
+    description:
+      "Store e-commerce completo di proprietà con pagamenti Stripe / Apple Pay e zero commissioni sul fatturato.",
+    features: [
+      "Tutto ciò che include Business Pro",
+      "Zero commissioni trattenute sulle vendite (0%)",
+      "Pannello autonomo per gestire ordini e catalogo",
+      "60 giorni di assistenza tecnica prioritaria",
+    ],
+    href: "/prezzi",
+  },
+];
+
 const services = [
   {
     num: "01",
@@ -139,6 +194,7 @@ const processSteps = [
 
 export default function HomePage() {
   const [homeProjects, setHomeProjects] = useState(featuredProjects);
+  const [serviceTab, setServiceTab] = useState<"subscription" | "onetime">("subscription");
 
   useEffect(() => {
     fetch("/api/projects")
@@ -277,23 +333,45 @@ export default function HomePage() {
          ========================================================================= */}
       <section id="servizi" className="py-20 sm:py-28 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
-                ✦ Piani All-Inclusive
+                ✦ Le Nostre Soluzioni
               </span>
               <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-                I Nostri Servizi
+                I Nostri Servizi & Piani
               </h2>
             </div>
-            <p className="text-zinc-600 font-mono text-sm max-w-md">
-              Sviluppo moderno con Next.js, hosting cloud e manutenzione mensile
-              inclusa senza costi a sorpresa.
-            </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 font-mono">
+              <div className="inline-flex p-1 border-2 border-black bg-zinc-100 text-xs shadow-[3px_3px_0px_0px_#000000]">
+                <button
+                  type="button"
+                  onClick={() => setServiceTab("subscription")}
+                  className={`px-3.5 py-2 font-bold uppercase transition-all ${
+                    serviceTab === "subscription"
+                      ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000] font-black"
+                      : "text-zinc-600 hover:text-black"
+                  }`}
+                >
+                  ✦ Abbonamento
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setServiceTab("onetime")}
+                  className={`px-3.5 py-2 font-bold uppercase transition-all ${
+                    serviceTab === "onetime"
+                      ? "bg-black text-white shadow-[2px_2px_0px_0px_#1c9cf0] font-black"
+                      : "text-zinc-600 hover:text-black"
+                  }`}
+                >
+                  ✦ Acquisto Una Tantum
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {services.map((svc) => (
+            {(serviceTab === "subscription" ? services : oneTimeServices).map((svc) => (
               <div
                 key={svc.num}
                 className={`p-8 border-2 border-black bg-white flex flex-col justify-between transition-all ${

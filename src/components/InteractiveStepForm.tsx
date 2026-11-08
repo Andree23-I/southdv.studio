@@ -32,39 +32,81 @@ const CATEGORIES = [
   { id: "Altro", label: "Altro / Startup", icon: Sparkles, color: "bg-black" },
 ];
 
-const PLANS = [
+const SUBSCRIPTION_PLANS = [
   {
-    id: "Vetrina Smart (59,99€)",
+    id: "Vetrina Smart (59,99€/m)",
     name: "Vetrina Smart",
     price: "59,99€",
-    desc: "1 pagina rapida ultra-veloce, hosting e manutenzione inclusa",
+    subtext: "/ al mese",
+    desc: "1 pagina rapida ultra-veloce, hosting e manutenzione mensile inclusa",
     badge: "Essenziale",
-    color: "border-black",
+    highlight: false,
   },
   {
-    id: "Vetrina Pro (79,99€)",
+    id: "Vetrina Pro (79,99€/m)",
     name: "Vetrina Pro",
     price: "79,99€",
+    subtext: "/ al mese",
     desc: "Fino a 8 pagine, SEO locale Google Maps, recensioni e 2h modifiche/mese",
     badge: "Consigliato",
-    color: "border-[#1c9cf0]",
     highlight: true,
   },
   {
-    id: "E-Commerce (109,99€)",
+    id: "E-Commerce (109,99€/m)",
     name: "E-Commerce",
     price: "109,99€",
-    desc: "Store completo con carrello 1-step, pagamenti Stripe/Apple Pay e zero commissioni",
+    subtext: "/ al mese",
+    desc: "Store completo con carrello 1-step, pagamenti Stripe/Apple Pay e 0% commissioni",
     badge: "Per Vendere",
-    color: "border-[#f4212e]",
+    highlight: false,
   },
   {
-    id: "Consigliatemi voi",
+    id: "Consigliatemi voi (Abbonamento)",
     name: "Consigliatemi Voi",
     price: "Personalizzato",
-    desc: "Valuteremo noi la soluzione più adatta in base al tuo settore e obiettivi",
+    subtext: "",
+    desc: "Valuteremo noi la soluzione ad abbonamento più adatta in base alle tue esigenze",
     badge: "Bozza su Misura",
-    color: "border-black",
+    highlight: false,
+  },
+];
+
+const ONETIME_PLANS = [
+  {
+    id: "Vetrina Ready (490€ Una Tantum)",
+    name: "Vetrina Ready",
+    price: "490€",
+    subtext: "una tantum",
+    desc: "Sito One-Page chiavi in mano, codice proprietario, zero canoni mensili",
+    badge: "Senza Abbonamento",
+    highlight: false,
+  },
+  {
+    id: "Business Pro (890€ Una Tantum)",
+    name: "Business Pro",
+    price: "890€",
+    subtext: "una tantum",
+    desc: "Fino a 8 pagine, SEO locale, recensioni Google, codice consegnato al 100%",
+    badge: "Consigliato",
+    highlight: true,
+  },
+  {
+    id: "E-Commerce Store (1.490€ Una Tantum)",
+    name: "E-Commerce Store",
+    price: "1.490€",
+    subtext: "una tantum",
+    desc: "Store completo di proprietà, pagamenti Stripe, 0% commissioni sul fatturato",
+    badge: "Negozio Autonomo",
+    highlight: false,
+  },
+  {
+    id: "Consigliatemi voi (Una Tantum)",
+    name: "Consigliatemi Voi",
+    price: "Personalizzato",
+    subtext: "",
+    desc: "Valuteremo noi la soluzione chiavi in mano più adatta alle tue esigenze",
+    badge: "Preventivo Libero",
+    highlight: false,
   },
 ];
 
@@ -84,7 +126,15 @@ export default function InteractiveStepForm({
   const [businessName, setBusinessName] = useState<string>("");
   const [hasExistingSite, setHasExistingSite] = useState<string>("Parto completamente da zero");
 
-  const [plan, setPlan] = useState<string>(initialPlan || "Vetrina Pro (79,99€)");
+  const isOneTimeInitial = Boolean(
+    initialPlan && (initialPlan.includes("Tantum") || initialPlan.includes("Ready") || initialPlan.includes("490") || initialPlan.includes("890") || initialPlan.includes("1.490"))
+  );
+  const [planType, setPlanType] = useState<"subscription" | "onetime">(
+    isOneTimeInitial ? "onetime" : "subscription"
+  );
+  const [plan, setPlan] = useState<string>(
+    initialPlan || (isOneTimeInitial ? "Business Pro (890€ Una Tantum)" : "Vetrina Pro (79,99€/m)")
+  );
   const [assetsReady, setAssetsReady] = useState<string>("Ho solo il logo o qualche foto");
   const [notes, setNotes] = useState<string>("");
 
@@ -416,16 +466,48 @@ export default function InteractiveStepForm({
                 >
                   <div>
                     <h3 className="text-2xl font-black text-black tracking-tight">
-                      2. Quale piano o formato ti interessa?
+                      2. Quale piano o formula ti interessa?
                     </h3>
                     <p className="text-xs text-zinc-600 mt-1">
-                      Tutti i piani includono hosting cloud, certificato SSL e manutenzione continua:
+                      Scegli se preferisci l&apos;abbonamento all-inclusive con modifiche mensili oppure l&apos;acquisto una tantum a corpo unico:
                     </p>
+                  </div>
+
+                  {/* Plan Type Selector */}
+                  <div className="flex flex-col sm:flex-row gap-2 p-1 border-2 border-black bg-zinc-100 text-xs shadow-[2px_2px_0px_0px_#000000]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlanType("subscription");
+                        setPlan("Vetrina Pro (79,99€/m)");
+                      }}
+                      className={`px-3.5 py-2 font-bold uppercase transition-all ${
+                        planType === "subscription"
+                          ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000] font-black"
+                          : "text-zinc-600 hover:text-black"
+                      }`}
+                    >
+                      ✦ Abbonamento (Tutto Incluso)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlanType("onetime");
+                        setPlan("Business Pro (890€ Una Tantum)");
+                      }}
+                      className={`px-3.5 py-2 font-bold uppercase transition-all ${
+                        planType === "onetime"
+                          ? "bg-black text-white shadow-[2px_2px_0px_0px_#1c9cf0] font-black"
+                          : "text-zinc-600 hover:text-black"
+                      }`}
+                    >
+                      ✦ Acquisto Una Tantum (Sito Pronto)
+                    </button>
                   </div>
 
                   {/* Plans Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {PLANS.map((p) => {
+                    {(planType === "subscription" ? SUBSCRIPTION_PLANS : ONETIME_PLANS).map((p) => {
                       const isSelected = plan === p.id;
 
                       return (
@@ -456,10 +538,10 @@ export default function InteractiveStepForm({
                             </div>
                             <div className="text-lg font-black text-[#1c9cf0] mb-1">
                               {p.price}
-                              {p.price.includes("€") && (
+                              {p.subtext && (
                                 <span className="text-[10px] text-zinc-500 font-normal">
                                   {" "}
-                                  / al mese
+                                  {p.subtext}
                                 </span>
                               )}
                             </div>
