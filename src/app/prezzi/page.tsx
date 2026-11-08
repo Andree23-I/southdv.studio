@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Mail, ArrowUpRight, Check } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Mail, ArrowUpRight, Check, Sparkles } from "lucide-react";
 
 interface Plan {
   id: string;
@@ -211,20 +212,18 @@ export default function PrezziPage() {
               </div>
 
               <div className="pt-4">
-                <a
-                  href={`mailto:info@southdv.studio?subject=Attivazione%20Piano%20"${encodeURIComponent(
-                    plan.name
-                  )}"%20a%20${encodeURIComponent(price)}/mese`}
+                <Link
+                  href={`/richiedi-bozza?piano=${encodeURIComponent(plan.id)}`}
                   className={`w-full inline-flex items-center justify-center gap-2 py-3 px-6 font-mono text-xs font-black uppercase tracking-wider border-2 border-black transition-all ${
                     plan.highlight
                       ? "bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px]"
                       : "bg-white text-black shadow-[4px_4px_0px_0px_#000000] hover:bg-black hover:text-white hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px]"
                   }`}
                 >
-                  <Mail className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>Scegli {plan.name}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                </a>
+                </Link>
               </div>
             </div>
           );

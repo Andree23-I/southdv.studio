@@ -4,11 +4,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ParallaxScrollSection from "@/components/ParallaxScrollSection";
+import InteractiveStepForm from "@/components/InteractiveStepForm";
 import {
   ArrowUpRight,
   ArrowRight,
   Mail,
   Check,
+  Sparkles,
 } from "lucide-react";
 
 const CONTACT_EMAIL =
@@ -198,12 +200,12 @@ export default function HomePage() {
             {/* Action Buttons */}
             <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <a
-                href={CONTACT_EMAIL}
+                href="#richiedi-bozza"
                 className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-sm font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
               >
-                <Mail className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" />
                 <span>Richiedi Bozza Gratuita</span>
-                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </a>
 
               <Link
@@ -452,15 +454,13 @@ export default function HomePage() {
                       <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
                     </a>
 
-                    <a
-                      href={`mailto:info@southdv.studio?subject=Richiesta%20Demo%20Simile%20a%20${encodeURIComponent(
-                        p.title
-                      )}`}
+                    <Link
+                      href={`/richiedi-bozza?settore=${encodeURIComponent(p.category)}`}
                       className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-white hover:bg-zinc-100 text-black font-mono text-[11px] font-bold uppercase tracking-wider border border-black transition-all"
                     >
-                      <Mail className="w-3.5 h-3.5" />
+                      <Sparkles className="w-3.5 h-3.5" />
                       <span>Richiedi Bozza Simile</span>
-                    </a>
+                    </Link>
                   </div>
                 </div>
               );
@@ -499,6 +499,28 @@ export default function HomePage() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          INTERACTIVE STEP FORM SECTION (ZERO ANTICIPO BOZZA WIZARD)
+         ========================================================================= */}
+      <section id="richiedi-bozza" className="py-20 sm:py-28 border-t-2 border-black bg-zinc-50 scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="inline-block px-3 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
+              ✦ Inizia Subito Online
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
+              Configura la tua Bozza Gratuita
+            </h2>
+            <p className="mt-4 text-zinc-700 font-mono text-sm sm:text-base leading-relaxed">
+              Zero email complicate da inviare e nessun contatto invasivo su WhatsApp.
+              Compila il modulo guidato in 30 secondi: creiamo il tuo sito reale e ti inviamo il link privato per provarlo.
+            </p>
+          </div>
+
+          <InteractiveStepForm />
         </div>
       </section>
     </div>

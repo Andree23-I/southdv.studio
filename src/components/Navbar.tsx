@@ -12,6 +12,7 @@ import {
   Tag,
   ArrowUpRight,
   Mail,
+  Sparkles,
 } from "lucide-react";
 
 const navItems = [
@@ -27,8 +28,7 @@ export default function Navbar() {
   const [activeTab, setActiveTab] = useState<string>("home");
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
 
-  const contactUrl =
-    "mailto:info@southdv.studio?subject=Richiesta%20Bozza%20Sito%20Web%20-%20southdv.studio";
+  const contactUrl = pathname === "/" ? "#richiedi-bozza" : "/richiedi-bozza";
 
   // Scroll and route-aware active section detection
   useEffect(() => {
@@ -190,7 +190,7 @@ export default function Navbar() {
               href={contactUrl}
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
             >
-              <Mail className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Richiedi Bozza</span>
               <span className="sm:hidden">Contatti</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight, Mail, Sparkles } from "lucide-react";
 
 interface Project {
   id: string;
@@ -237,15 +237,13 @@ export default function PortfolioPage() {
                   <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
                 </a>
 
-                <a
-                  href={`mailto:info@southdv.studio?subject=Richiesta%20Demo%20Simile%20per%20${encodeURIComponent(
-                    item.client
-                  )}`}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-white hover:bg-zinc-100 text-black font-mono text-[11px] font-bold uppercase tracking-wider border border-black transition-all"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Richiedi Bozza Simile</span>
-                </a>
+                <Link
+                href={`/richiedi-bozza?settore=${encodeURIComponent(item.category)}`}
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-white hover:bg-zinc-100 text-black font-mono text-[11px] font-bold uppercase tracking-wider border border-black transition-all"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Richiedi Bozza Simile</span>
+              </Link>
               </div>
             </div>
           );
@@ -263,13 +261,13 @@ export default function PortfolioPage() {
             Scrivici via email e ti prepariamo una bozza dedicata.
           </p>
         </div>
-        <a
-          href="mailto:info@southdv.studio?subject=Richiesta%20Bozza%20Sito%20Web%20Personalizzato"
+        <Link
+          href="/richiedi-bozza"
           className="shrink-0 inline-flex items-center gap-2 px-6 py-3 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
         >
-          <Mail className="w-4 h-4" />
+          <Sparkles className="w-4 h-4" />
           <span>Richiedi Bozza Gratuita</span>
-        </a>
+        </Link>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Sparkles } from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -24,14 +24,14 @@ export default function Footer() {
             </div>
 
             <div className="shrink-0">
-              <a
-                href="mailto:info@southdv.studio?subject=Richiesta%20Bozza%20Nuovo%20Sito%20Web"
+              <Link
+                href="/richiedi-bozza"
                 className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-sm font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
               >
-                <Mail className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" />
                 <span>Richiedi una Bozza</span>
                 <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

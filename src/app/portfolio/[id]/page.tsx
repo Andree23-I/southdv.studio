@@ -291,15 +291,13 @@ export default function ProjectDetailPage({
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-          <a
-            href={`mailto:info@southdv.studio?subject=Richiesta%20Bozza%20Simile%20a%20${encodeURIComponent(
-              activeProject.client
-            )}`}
+          <Link
+            href={`/richiedi-bozza?settore=${encodeURIComponent(activeProject.category)}`}
             className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-white hover:bg-zinc-100 text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           >
-            <Mail className="w-4 h-4" />
+            <Sparkles className="w-4 h-4" />
             <span>Richiedi Bozza Gratuita</span>
-          </a>
+          </Link>
 
           <Link
             href="/prezzi"
