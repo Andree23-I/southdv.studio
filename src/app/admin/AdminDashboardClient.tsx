@@ -58,12 +58,12 @@ export interface ProjectItem {
 }
 
 const AVAILABLE_PLANS = [
+  "Vetrina Ready (640€ Una Tantum)",
+  "Business Pro (1.040€ Una Tantum)",
+  "E-Commerce Store (1.640€ Una Tantum)",
   "Vetrina Smart (59,99€)",
   "Vetrina Pro (79,99€)",
   "E-Commerce (109,99€)",
-  "Vetrina Ready (490€ Una Tantum)",
-  "Business Pro (890€ Una Tantum)",
-  "E-Commerce Store (1.490€ Una Tantum)",
   "Consigliatemi voi",
 ];
 

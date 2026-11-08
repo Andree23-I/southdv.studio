@@ -15,11 +15,11 @@ import {
 
 const marqueeItems = [
   "NEXT.JS 15",
-  "ZERO ANTICIPO",
-  "HOSTING CLOUD INCLUSO",
-  "DOMINIO & SSL",
-  "CONSEGNA IN 7 GIORNI",
-  "ASSISTENZA CONTINUA",
+  "ACQUISTO UNA TANTUM",
+  "ZERO CANONI OBBLIGATORI",
+  "CODICE PROPRIETARIO 100%",
+  "CONSEGNA BOZZA IN 7 GIORNI",
+  "OPZIONE ABBONAMENTO ALL-INCLUSIVE",
   "E-COMMERCE SENZA COMMISSIONI",
   "CARICAMENTO ISTANTANEO",
   "STUDIO SALERNO",
@@ -29,7 +29,7 @@ const oneTimeServices = [
   {
     num: "01",
     title: "Vetrina Ready",
-    price: "490€",
+    price: "640€",
     period: "una tantum",
     tagColor: "bg-[#1c9cf0]",
     tagline: "Per freelance, bar, ristoranti e attività locali",
@@ -46,7 +46,7 @@ const oneTimeServices = [
   {
     num: "02",
     title: "Business Pro",
-    price: "890€",
+    price: "1.040€",
     period: "una tantum",
     highlight: true,
     tagColor: "bg-[#1c9cf0]",
@@ -64,7 +64,7 @@ const oneTimeServices = [
   {
     num: "03",
     title: "E-Commerce Store",
-    price: "1.490€",
+    price: "1.640€",
     period: "una tantum",
     tagColor: "bg-[#f4212e]",
     tagline: "Per negozi e brand che vogliono vendere online in autonomia",
@@ -191,7 +191,7 @@ const processSteps = [
 
 export default function HomePage() {
   const [homeProjects, setHomeProjects] = useState(featuredProjects);
-  const [serviceTab, setServiceTab] = useState<"subscription" | "onetime">("subscription");
+  const [serviceTab, setServiceTab] = useState<"onetime" | "subscription">("onetime");
 
   useEffect(() => {
     fetch("/api/projects")
@@ -231,23 +231,22 @@ export default function HomePage() {
           <div className="max-w-4xl">
             {/* Tag Badge */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-black bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000] mb-8">
-              <span>✦ Sviluppo Web ad Abbonamento · Salerno & Remoto</span>
+              <span>✦ Sviluppo Web Professionale · Codice Proprietario o Abbonamento</span>
             </div>
 
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
               Il tuo nuovo sito web. <br />
               <span className="bg-[#1c9cf0] text-white px-2 py-0.5 inline-block my-1 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-                Da 59,99€ al mese.
+                Tuo al 100%. Da 640€.
               </span> <br />
-              <span className="text-[#1c9cf0]">Zero anticipo.</span>
+              <span className="text-[#1c9cf0]">Zero canoni obbligatori.</span>
             </h1>
 
             {/* Lead text */}
             <p className="mt-8 text-base sm:text-xl text-zinc-700 font-mono max-w-2xl leading-relaxed">
-              Dimentica i vecchi preventivi da 3.000€ e le brutte sorprese.
-              Progettiamo, ospitiamo e gestiamo il sito della tua attività con
-              tecnologia moderna e canone fisso trasparente.
+              Dimentica i preventivi gonfiati da agenzia e le brutte sorprese.
+              Creiamo il sito moderno per la tua attività in Next.js: codice 100% tuo chiavi in mano con acquisto una tantum, oppure in formula all-inclusive a canone fisso. Bozza reale in 7 giorni senza nessun anticipo.
             </p>
 
             {/* Action Buttons */}
@@ -285,10 +284,10 @@ export default function HomePage() {
                 Consegna Media
               </div>
             </div>
-            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#f4212e] transition-all">
+            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
               <div className="text-3xl sm:text-4xl font-black text-black">100%</div>
-              <div className="text-xs text-[#f4212e] mt-1 font-bold uppercase tracking-wider">
-                Gestito & Protetto
+              <div className="text-xs text-[#1c9cf0] mt-1 font-bold uppercase tracking-wider">
+                Proprietà del Codice
               </div>
             </div>
             <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
@@ -343,17 +342,6 @@ export default function HomePage() {
               <div className="inline-flex p-1 border-2 border-black bg-zinc-100 text-xs shadow-[3px_3px_0px_0px_#000000]">
                 <button
                   type="button"
-                  onClick={() => setServiceTab("subscription")}
-                  className={`px-3.5 py-2 font-bold uppercase transition-all ${
-                    serviceTab === "subscription"
-                      ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000] font-black"
-                      : "text-zinc-600 hover:text-black"
-                  }`}
-                >
-                  ✦ Abbonamento
-                </button>
-                <button
-                  type="button"
                   onClick={() => setServiceTab("onetime")}
                   className={`px-3.5 py-2 font-bold uppercase transition-all ${
                     serviceTab === "onetime"
@@ -361,14 +349,25 @@ export default function HomePage() {
                       : "text-zinc-600 hover:text-black"
                   }`}
                 >
-                  ✦ Acquisto Una Tantum
+                  ✦ Acquisto Una Tantum (In Evidenza)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setServiceTab("subscription")}
+                  className={`px-3.5 py-2 font-bold uppercase transition-all ${
+                    serviceTab === "subscription"
+                      ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000] font-black"
+                      : "text-zinc-600 hover:text-black"
+                  }`}
+                >
+                  ✦ Formula Abbonamento
                 </button>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {(serviceTab === "subscription" ? services : oneTimeServices).map((svc) => (
+            {(serviceTab === "onetime" ? oneTimeServices : services).map((svc) => (
               <div
                 key={svc.num}
                 className={`p-8 border-2 border-black bg-white flex flex-col justify-between transition-all ${

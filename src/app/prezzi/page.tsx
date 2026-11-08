@@ -107,7 +107,7 @@ const oneTimePlans: OneTimePlan[] = [
     id: "onetime-ready",
     num: "01",
     name: "Vetrina Ready",
-    price: "490€",
+    price: "640€",
     tagColor: "bg-[#1c9cf0]",
     shadowColor: "shadow-[6px_6px_0px_0px_#000000]",
     tagline: "Per freelance, bar e negozi che vogliono un sito pronto",
@@ -128,7 +128,7 @@ const oneTimePlans: OneTimePlan[] = [
     id: "onetime-pro",
     num: "02",
     name: "Business Pro",
-    price: "890€",
+    price: "1.040€",
     highlight: true,
     tagColor: "bg-[#1c9cf0]",
     shadowColor: "shadow-[6px_6px_0px_0px_#1c9cf0]",
@@ -150,7 +150,7 @@ const oneTimePlans: OneTimePlan[] = [
     id: "onetime-ecommerce",
     num: "03",
     name: "E-Commerce Store",
-    price: "1.490€",
+    price: "1.640€",
     tagColor: "bg-[#f4212e]",
     shadowColor: "shadow-[6px_6px_0px_0px_#000000]",
     tagline: "Per negozi e brand che vogliono vendere online in autonomia",
@@ -173,7 +173,7 @@ const oneTimePlans: OneTimePlan[] = [
 const faqs = [
   {
     q: "Qual è la differenza tra l'Abbonamento e l'Acquisto Una Tantum?",
-    a: "Con la Formula Abbonamento (da 59,99€/mese) hai ZERO anticipo: vedi prima la bozza funzionante, e nel canone fisso sono inclusi hosting cloud, rinnovo dominio, sicurezza e ore di modifiche continue ogni mese. Con l'Acquisto Una Tantum compri il sito chiavi in mano una volta sola (da 490€): il codice sorgente è al 100% tuo, non hai canoni mensili e puoi ospitarlo dove preferisci.",
+    a: "Con l'Acquisto Una Tantum (da 640€) compri il sito chiavi in mano una volta sola: il codice sorgente è al 100% di tua proprietà, non hai canoni mensili obbligatori e puoi ospitarlo dove preferisci. Con la Formula Abbonamento (da 59,99€/mese) hai ZERO anticipo e nel canone fisso sono inclusi hosting cloud, sicurezza e ore di modifiche continue ogni mese.",
   },
   {
     q: "Come funziona esattamente il 'Zero Anticipo' sull'abbonamento?",
@@ -202,7 +202,7 @@ const faqs = [
 ];
 
 export default function PrezziPage() {
-  const [pricingModel, setPricingModel] = useState<"subscription" | "onetime">("subscription");
+  const [pricingModel, setPricingModel] = useState<"onetime" | "subscription">("onetime");
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -217,23 +217,12 @@ export default function PrezziPage() {
           Due Formule. Nessuna Sorpresa.
         </h1>
         <p className="mt-4 text-zinc-700 font-mono text-sm sm:text-base leading-relaxed">
-          Scegli la formula che preferisci: l&apos;<strong>abbonamento all-inclusive</strong> con zero anticipo e modifiche continue, oppure l&apos;<strong>acquisto una tantum</strong> per avere il sito pronto di tua proprietà senza canoni mensili.
+          Scegli la formula che preferisci: in primo piano l&apos;<strong>acquisto una tantum</strong> per avere il sito pronto chiavi in mano di tua proprietà al 100% senza canoni obbligatori, oppure la formula <strong>abbonamento all-inclusive</strong> con hosting e modifiche continue incluse.
         </p>
 
         {/* Macro Model Switcher */}
         <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 font-mono">
           <div className="inline-flex p-1 border-2 border-black bg-zinc-100 text-xs shadow-[3px_3px_0px_0px_#000000]">
-            <button
-              type="button"
-              onClick={() => setPricingModel("subscription")}
-              className={`px-4 py-2.5 font-black uppercase tracking-wider transition-all ${
-                pricingModel === "subscription"
-                  ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000]"
-                  : "text-zinc-600 hover:text-black"
-              }`}
-            >
-              ✦ Abbonamento (Tutto Incluso)
-            </button>
             <button
               type="button"
               onClick={() => setPricingModel("onetime")}
@@ -243,7 +232,18 @@ export default function PrezziPage() {
                   : "text-zinc-600 hover:text-black"
               }`}
             >
-              ✦ Acquisto Una Tantum (Sito Pronto)
+              ✦ Acquisto Una Tantum (In Evidenza)
+            </button>
+            <button
+              type="button"
+              onClick={() => setPricingModel("subscription")}
+              className={`px-4 py-2.5 font-black uppercase tracking-wider transition-all ${
+                pricingModel === "subscription"
+                  ? "bg-[#1c9cf0] text-white shadow-[2px_2px_0px_0px_#000000]"
+                  : "text-zinc-600 hover:text-black"
+              }`}
+            >
+              ✦ Formula Abbonamento (Tutto Incluso)
             </button>
           </div>
 

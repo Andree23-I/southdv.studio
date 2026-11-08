@@ -73,27 +73,27 @@ const SUBSCRIPTION_PLANS = [
 
 const ONETIME_PLANS = [
   {
-    id: "Vetrina Ready (490€ Una Tantum)",
+    id: "Vetrina Ready (640€ Una Tantum)",
     name: "Vetrina Ready",
-    price: "490€",
+    price: "640€",
     subtext: "una tantum",
     desc: "Sito One-Page chiavi in mano, codice proprietario, zero canoni mensili",
     badge: "Senza Abbonamento",
     highlight: false,
   },
   {
-    id: "Business Pro (890€ Una Tantum)",
+    id: "Business Pro (1.040€ Una Tantum)",
     name: "Business Pro",
-    price: "890€",
+    price: "1.040€",
     subtext: "una tantum",
     desc: "Fino a 8 pagine, SEO locale, recensioni Google, codice consegnato al 100%",
     badge: "Consigliato",
     highlight: true,
   },
   {
-    id: "E-Commerce Store (1.490€ Una Tantum)",
+    id: "E-Commerce Store (1.640€ Una Tantum)",
     name: "E-Commerce Store",
-    price: "1.490€",
+    price: "1.640€",
     subtext: "una tantum",
     desc: "Store completo di proprietà, pagamenti Stripe, 0% commissioni sul fatturato",
     badge: "Negozio Autonomo",
@@ -126,14 +126,14 @@ export default function InteractiveStepForm({
   const [businessName, setBusinessName] = useState<string>("");
   const [hasExistingSite, setHasExistingSite] = useState<string>("Parto completamente da zero");
 
-  const isOneTimeInitial = Boolean(
-    initialPlan && (initialPlan.includes("Tantum") || initialPlan.includes("Ready") || initialPlan.includes("490") || initialPlan.includes("890") || initialPlan.includes("1.490"))
+  const isSubscriptionInitial = Boolean(
+    initialPlan && (initialPlan.includes("/m") || initialPlan.includes("Smart") || initialPlan.includes("Abbonamento") || initialPlan.includes("59,99") || initialPlan.includes("79,99") || initialPlan.includes("109,99"))
   );
-  const [planType, setPlanType] = useState<"subscription" | "onetime">(
-    isOneTimeInitial ? "onetime" : "subscription"
+  const [planType, setPlanType] = useState<"onetime" | "subscription">(
+    isSubscriptionInitial ? "subscription" : "onetime"
   );
   const [plan, setPlan] = useState<string>(
-    initialPlan || (isOneTimeInitial ? "Business Pro (890€ Una Tantum)" : "Vetrina Pro (79,99€/m)")
+    initialPlan || (isSubscriptionInitial ? "Vetrina Pro (79,99€/m)" : "Business Pro (1.040€ Una Tantum)")
   );
   const [assetsReady, setAssetsReady] = useState<string>("Ho solo il logo o qualche foto");
   const [notes, setNotes] = useState<string>("");
@@ -478,6 +478,20 @@ export default function InteractiveStepForm({
                     <button
                       type="button"
                       onClick={() => {
+                        setPlanType("onetime");
+                        setPlan("Business Pro (1.040€ Una Tantum)");
+                      }}
+                      className={`px-3.5 py-2 font-bold uppercase transition-all ${
+                        planType === "onetime"
+                          ? "bg-black text-white shadow-[2px_2px_0px_0px_#1c9cf0] font-black"
+                          : "text-zinc-600 hover:text-black"
+                      }`}
+                    >
+                      ✦ Acquisto Una Tantum (In Evidenza)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
                         setPlanType("subscription");
                         setPlan("Vetrina Pro (79,99€/m)");
                       }}
@@ -487,21 +501,7 @@ export default function InteractiveStepForm({
                           : "text-zinc-600 hover:text-black"
                       }`}
                     >
-                      ✦ Abbonamento (Tutto Incluso)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPlanType("onetime");
-                        setPlan("Business Pro (890€ Una Tantum)");
-                      }}
-                      className={`px-3.5 py-2 font-bold uppercase transition-all ${
-                        planType === "onetime"
-                          ? "bg-black text-white shadow-[2px_2px_0px_0px_#1c9cf0] font-black"
-                          : "text-zinc-600 hover:text-black"
-                      }`}
-                    >
-                      ✦ Acquisto Una Tantum (Sito Pronto)
+                      ✦ Formula Abbonamento (Tutto Incluso)
                     </button>
                   </div>
 

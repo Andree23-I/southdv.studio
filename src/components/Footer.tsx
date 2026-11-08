@@ -79,10 +79,10 @@ export default function Footer() {
               Piani
             </h4>
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
+              <li><Link href="/prezzi" className="hover:text-black font-bold text-black">✦ Una Tantum (da 640€)</Link></li>
               <li><Link href="/prezzi" className="hover:text-black">Vetrina Smart (59,99€)</Link></li>
               <li><Link href="/prezzi" className="hover:text-black">Vetrina Pro (79,99€)</Link></li>
-              <li><Link href="/prezzi" className="hover:text-black">E-Commerce (109,99€)</Link></li>
-              <li><Link href="/prezzi" className="hover:text-black">Acquisto Una Tantum</Link></li>
+              <li><Link href="/prezzi" className="hover:text-black">E-Commerce Store</Link></li>
             </ul>
           </div>
 
