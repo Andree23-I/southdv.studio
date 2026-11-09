@@ -93,6 +93,7 @@ export async function POST(req: Request) {
 
     // Send immediate email notification to management@southdvstudio.eu
     let emailSent = false;
+    let emailError: string | null = null;
     try {
       const emailRes = await sendLeadNotification({
         ...leadRecord,
@@ -103,10 +104,12 @@ export async function POST(req: Request) {
         notes,
       });
       emailSent = emailRes.success;
-      if (!emailRes.success && emailRes.error) {
+      if (!emailRes.success) {
+        emailError = emailRes.error || "Email not sent";
         console.warn("Avviso invio email lead:", emailRes.error);
       }
-    } catch (mailErr) {
+    } catch (mailErr: any) {
+      emailError = mailErr?.message || "Eccezione durante invio email";
       console.error("Errore imprevisto invio email notifica:", mailErr);
     }
 
@@ -115,6 +118,7 @@ export async function POST(req: Request) {
       id: leadId,
       savedToCloud,
       emailSent,
+      emailError,
       message: "Richiesta bozza ricevuta con successo!",
     });
   } catch (error) {
