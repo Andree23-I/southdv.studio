@@ -7,10 +7,7 @@ import { GradientWave } from "@/components/ui/gradient-wave";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://southdvstudio.eu"),
-  title: {
-    default: "Sviluppo Siti Web Salerno e Online | southdv.studio",
-    template: "%s | southdv.studio",
-  },
+  title: "southdv.studio | Sviluppo Web ad Abbonamento Mensile",
   description:
     "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
   keywords: [
@@ -34,7 +31,7 @@ export const metadata: Metadata = {
     locale: "it_IT",
     url: "https://southdvstudio.eu",
     siteName: "southdv.studio",
-    title: "Sviluppo Siti Web Salerno e Online | southdv.studio",
+    title: "southdv.studio | Sviluppo Web ad Abbonamento Mensile",
     description:
       "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
     images: [
@@ -48,7 +45,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sviluppo Siti Web Salerno e Online | southdv.studio",
+    title: "southdv.studio | Sviluppo Web ad Abbonamento Mensile",
     description:
       "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
     images: ["/images/hero_showcase_devices.jpg"],

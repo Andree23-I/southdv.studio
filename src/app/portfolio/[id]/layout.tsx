@@ -13,22 +13,18 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   if (!project) {
     return {
-      title: "Progetto Web | southdv.studio",
       description: "Visualizza il case study e i dettagli tecnici del sito web sviluppato da southdv.studio.",
     };
   }
 
-  const title = `${project.client} | Case Study Sito Web`;
   const description = `Scopri come abbiamo sviluppato il sito web per ${project.client} (${project.category}): architettura Next.js, design su misura e caricamento ultra-rapido.`;
 
   return {
-    title,
     description: description.slice(0, 155),
     alternates: {
       canonical: `/portfolio/${id}`,
     },
     openGraph: {
-      title,
       description: description.slice(0, 155),
       url: `https://southdvstudio.eu/portfolio/${id}`,
       images: [

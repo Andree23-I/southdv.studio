@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portfolio Siti Web Realizzati | southdv.studio",
   description:
     "Esplora i nostri ultimi lavori e siti web realizzati per ristoranti, freelance e negozi. Casi studio reali sviluppati con codice moderno Next.js.",
   alternates: {
     canonical: "/portfolio",
   },
   openGraph: {
-    title: "Portfolio Siti Web Realizzati | southdv.studio",
     description:
       "Esplora i nostri ultimi lavori e siti web realizzati per ristoranti, freelance e negozi. Casi studio reali sviluppati con codice moderno Next.js.",
     url: "https://southdvstudio.eu/portfolio",

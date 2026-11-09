@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Prezzi Siti Web e E-Commerce | southdv.studio",
   description:
     "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
   alternates: {
     canonical: "/prezzi",
   },
   openGraph: {
-    title: "Prezzi Siti Web e E-Commerce | southdv.studio",
     description:
       "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
     url: "https://southdvstudio.eu/prezzi",
