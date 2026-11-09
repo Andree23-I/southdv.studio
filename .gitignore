@@ -42,6 +42,7 @@ next-env.d.ts
 # local flyers & scripts
 volantino*
 scripts/
+preview.png
 
 .vscode/
 .idea/

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
+import { sendLeadNotification } from "@/lib/mailer";
 import fs from "fs";
 import path from "path";
 
@@ -90,10 +91,30 @@ export async function POST(req: Request) {
       // Ignored if on read-only serverless environment
     }
 
+    // Send immediate email notification to management@southdvstudio.eu
+    let emailSent = false;
+    try {
+      const emailRes = await sendLeadNotification({
+        ...leadRecord,
+        category,
+        hasExistingSite,
+        assetsReady,
+        contactPreference,
+        notes,
+      });
+      emailSent = emailRes.success;
+      if (!emailRes.success && emailRes.error) {
+        console.warn("Avviso invio email lead:", emailRes.error);
+      }
+    } catch (mailErr) {
+      console.error("Errore imprevisto invio email notifica:", mailErr);
+    }
+
     return NextResponse.json({
       success: true,
       id: leadId,
       savedToCloud,
+      emailSent,
       message: "Richiesta bozza ricevuta con successo!",
     });
   } catch (error) {

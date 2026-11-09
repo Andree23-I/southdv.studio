@@ -1,0 +1,200 @@
+import { Resend } from "resend";
+import nodemailer from "nodemailer";
+
+export interface LeadEmailData {
+  id?: string;
+  name: string;
+  business?: string;
+  email: string;
+  phone?: string | null;
+  plan?: string;
+  category?: string;
+  hasExistingSite?: string;
+  assetsReady?: string;
+  contactPreference?: string;
+  notes?: string;
+  date?: string;
+}
+
+export async function sendLeadNotification(lead: LeadEmailData): Promise<{ success: boolean; error?: string }> {
+  const recipient = process.env.NOTIFICATION_EMAIL || "management@southdvstudio.eu";
+  const senderEmail = process.env.EMAIL_FROM || "notifiche@southdvstudio.eu";
+  const subject = `🔔 Nuova Richiesta Bozza: ${lead.business || lead.name} (${lead.plan || "Bozza"})`;
+
+  // Clean WhatsApp number if phone is provided
+  const cleanPhone = lead.phone ? lead.phone.replace(/[^0-9]/g, "") : null;
+  const whatsappUrl = cleanPhone
+    ? `https://wa.me/${cleanPhone.startsWith("39") ? cleanPhone : "39" + cleanPhone}`
+    : null;
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>${subject}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 24px; color: #09090b; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 3px solid #09090b; box-shadow: 6px 6px 0px #09090b; border-radius: 12px; overflow: hidden; }
+    .header { background: #09090b; color: #ffffff; padding: 24px; }
+    .badge { display: inline-block; background: #1c9cf0; color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .title { font-size: 24px; font-weight: 900; margin: 0; }
+    .content { padding: 24px; }
+    .table { width: 100%; border-collapse: collapse; margin-top: 16px; margin-bottom: 24px; }
+    .table td { padding: 12px 14px; border-bottom: 1px solid #e4e4e7; font-size: 14px; vertical-align: top; }
+    .table td.label { font-weight: 800; color: #71717a; width: 35%; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+    .table td.value { font-weight: 600; color: #09090b; }
+    .cta-box { background: #f8fafc; border: 2px solid #09090b; border-radius: 8px; padding: 16px; margin-top: 20px; text-align: center; }
+    .btn { display: inline-block; padding: 12px 24px; font-weight: 800; font-size: 14px; text-decoration: none; border-radius: 6px; border: 2px solid #09090b; box-shadow: 3px 3px 0px #09090b; margin: 6px; }
+    .btn-email { background: #1c9cf0; color: #ffffff !important; }
+    .btn-wa { background: #22c55e; color: #ffffff !important; }
+    .footer { padding: 16px; font-size: 12px; color: #71717a; text-align: center; border-top: 1px solid #e4e4e7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">southdv.studio • Nuovo Lead</div>
+      <h1 class="title">Nuova Richiesta di Bozza</h1>
+    </div>
+    
+    <div class="content">
+      <p style="font-size: 15px; line-height: 1.5; margin-top: 0;">
+        Hai ricevuto una nuova richiesta dal sito <strong>southdvstudio.eu</strong>. Ecco tutti i dettagli:
+      </p>
+
+      <table class="table">
+        <tr>
+          <td class="label">Attività / Business</td>
+          <td class="value"><strong style="font-size: 16px; color: #1c9cf0;">${lead.business || "Non specificato"}</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Referente</td>
+          <td class="value"><strong>${lead.name}</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Email Cliente</td>
+          <td class="value"><a href="mailto:${lead.email}" style="color: #1c9cf0; text-decoration: none; font-weight: 700;">${lead.email}</a></td>
+        </tr>
+        <tr>
+          <td class="label">Telefono / WhatsApp</td>
+          <td class="value">${lead.phone ? `<a href="tel:${lead.phone}" style="color: #09090b; text-decoration: none;">${lead.phone}</a>` : "Non fornito"}</td>
+        </tr>
+        <tr>
+          <td class="label">Piano Richiesto</td>
+          <td class="value"><span style="background: #f1f5f9; padding: 3px 8px; border-radius: 4px; font-weight: 800;">${lead.plan || "Bozza Gratuita"}</span></td>
+        </tr>
+        ${lead.category ? `
+        <tr>
+          <td class="label">Categoria / Settore</td>
+          <td class="value">${lead.category}</td>
+        </tr>` : ""}
+        ${lead.hasExistingSite ? `
+        <tr>
+          <td class="label">Sito Web Attuale</td>
+          <td class="value">${lead.hasExistingSite}</td>
+        </tr>` : ""}
+        ${lead.assetsReady ? `
+        <tr>
+          <td class="label">Materiale Pronto (Logo/Foto)</td>
+          <td class="value">${lead.assetsReady}</td>
+        </tr>` : ""}
+        ${lead.contactPreference ? `
+        <tr>
+          <td class="label">Preferenza Contatto</td>
+          <td class="value">${lead.contactPreference}</td>
+        </tr>` : ""}
+        ${lead.notes ? `
+        <tr>
+          <td class="label">Note & Dettagli</td>
+          <td class="value" style="white-space: pre-wrap; line-height: 1.4;">${lead.notes}</td>
+        </tr>` : ""}
+        <tr>
+          <td class="label">Ricevuto il</td>
+          <td class="value">${new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" })}</td>
+        </tr>
+      </table>
+
+      <div class="cta-box">
+        <p style="font-weight: 800; margin-top: 0; margin-bottom: 12px; font-size: 13px; text-transform: uppercase;">Azioni Rapide:</p>
+        <a href="mailto:${lead.email}?subject=Risposta%20alla%20tua%20richiesta%20per%20${encodeURIComponent(lead.business || 'il tuo sito')}%20-%20southdv.studio" class="btn btn-email">
+          ✉️ Rispondi via Email
+        </a>
+        ${whatsappUrl ? `
+        <a href="${whatsappUrl}" target="_blank" class="btn btn-wa">
+          💬 Apri Chat WhatsApp
+        </a>` : ""}
+      </div>
+    </div>
+
+    <div class="footer">
+      southdv.studio • Notifica automatica generata dal server
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  // 1. Try Resend if RESEND_API_KEY is configured
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const res = await resend.emails.send({
+        from: senderEmail.includes("@") ? senderEmail : "onboarding@resend.dev",
+        to: recipient,
+        subject,
+        html: htmlContent,
+        replyTo: lead.email,
+      });
+
+      if (res.error) {
+        console.error("Resend error:", res.error);
+        return { success: false, error: res.error.message };
+      }
+      return { success: true };
+    } catch (err: any) {
+      console.error("Resend exception:", err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  // 2. Try SMTP if SMTP_USER or SMTP_HOST is configured (e.g. Aruba or Gmail)
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    try {
+      const host = process.env.SMTP_HOST || "smtps.aruba.it";
+      const port = Number(process.env.SMTP_PORT) || 465;
+      const secure = port === 465;
+
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"${process.env.EMAIL_FROM_NAME || "southdv.studio"}" <${process.env.SMTP_USER}>`,
+        to: recipient,
+        replyTo: lead.email,
+        subject,
+        html: htmlContent,
+      });
+
+      return { success: true };
+    } catch (err: any) {
+      console.error("Nodemailer SMTP exception:", err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  console.warn(
+    "⚠️ Nessuna configurazione email attiva (imposta RESEND_API_KEY oppure SMTP_USER + SMTP_PASS nelle variabili d'ambiente)."
+  );
+  return {
+    success: false,
+    error: "Configurazione email non ancora impostata sul server.",
+  };
+}
