@@ -50,10 +50,18 @@ export const metadata: Metadata = {
       "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
     images: ["/images/hero_showcase_devices.jpg"],
   },
+  manifest: "/site.webmanifest",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
   robots: {
     index: true,
@@ -76,7 +84,7 @@ const jsonLdOrganization = {
       "@id": "https://southdvstudio.eu/#organization",
       name: "southdv.studio",
       url: "https://southdvstudio.eu",
-      logo: "https://southdvstudio.eu/icon.svg",
+      logo: "https://southdvstudio.eu/icon-512.png",
       image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
       description:
         "Studio indipendente di sviluppo web e creazione siti vetrina ed e-commerce moderni in Next.js.",
@@ -135,6 +143,12 @@ export default function RootLayout({
     <html lang="it" className="scroll-smooth">
       <head>
         <title>southdv.studio | Sviluppo Web ad Abbonamento Mensile</title>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
