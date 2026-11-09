@@ -247,7 +247,7 @@ export default function PrezziPage() {
           ✦ Listino Prezzi Trasparente
         </span>
         <h1 className="text-4xl sm:text-6xl font-black text-black tracking-tight mt-3">
-          Due Formule. Nessuna Sorpresa.
+          Listino Prezzi Sviluppo Siti Web: Tariffe Chiare e Senza Sorprese
         </h1>
         <p className="mt-4 text-zinc-700 font-mono text-sm sm:text-base leading-relaxed">
           Scegli la formula che preferisci: in primo piano l&apos;<strong>acquisto una tantum</strong> per avere il sito pronto chiavi in mano di tua proprietà al 100% senza canoni obbligatori, oppure la formula <strong>abbonamento all-inclusive</strong> con hosting e modifiche continue incluse.
@@ -373,7 +373,7 @@ export default function PrezziPage() {
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Inizia con {plan.name}</span>
+                    <span>Richiedi Bozza per {plan.name}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
                   </Link>
                 </div>
@@ -443,7 +443,7 @@ export default function PrezziPage() {
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Richiedi {plan.name}</span>
+                  <span>Richiedi Bozza per {plan.name} Una Tantum</span>
                   <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </Link>
               </div>
@@ -481,7 +481,7 @@ export default function PrezziPage() {
             ✦ Domande Frequenti
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-3">
-            Tutto quello che c&apos;è da sapere
+            Domande Frequenti su Costi, Hosting e Proprietà del Sito Web
           </h2>
         </div>
 

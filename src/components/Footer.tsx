@@ -65,11 +65,11 @@ export default function Footer() {
               Navigazione
             </h4>
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
-              <li><Link href="/" className="hover:text-[#1c9cf0] transition-colors">Home</Link></li>
-              <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">Servizi</Link></li>
-              <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">Portfolio & Demo</Link></li>
-              <li><Link href="/prezzi" className="hover:text-[#1c9cf0] transition-colors">Piani & Prezzi</Link></li>
-              <li><Link href="/prezzi#faq" className="hover:text-[#1c9cf0] transition-colors">Domande Frequenti</Link></li>
+              <li><Link href="/" className="hover:text-[#1c9cf0] transition-colors">Home Studio Web</Link></li>
+              <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">Piani e Servizi Web</Link></li>
+              <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">Portfolio Siti Web</Link></li>
+              <li><Link href="/prezzi" className="hover:text-[#1c9cf0] transition-colors">Listino Prezzi</Link></li>
+              <li><Link href="/prezzi#faq" className="hover:text-[#1c9cf0] transition-colors">Domande Frequenti (FAQ)</Link></li>
             </ul>
           </div>
 

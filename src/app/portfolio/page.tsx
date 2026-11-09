@@ -124,7 +124,7 @@ export default function PortfolioPage() {
           ✦ Portfolio & Showcase
         </span>
         <h1 className="text-4xl sm:text-6xl font-black text-black tracking-tight mt-3">
-          I Nostri Lavori & Demo
+          Portfolio Siti Web Realizzati da southdv.studio
         </h1>
         <p className="mt-4 text-zinc-700 font-mono text-sm sm:text-base leading-relaxed">
           Esplora i nostri progetti realizzati per attività locali, ristoranti e
@@ -174,7 +174,7 @@ export default function PortfolioPage() {
                 >
                   <Image
                     src={item.image}
-                    alt={item.client}
+                    alt={`Screenshot e showcase del sito web ${item.client} - Categoria ${item.category}`}
                     fill
                     unoptimized
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -233,17 +233,17 @@ export default function PortfolioPage() {
                   rel={isExternal ? "noopener noreferrer" : undefined}
                   className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-black hover:bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
                 >
-                  <span>{isExternal ? "Visita Sito Web" : "Vedi Progetto"}</span>
+                  <span>{isExternal ? `Visita ${item.client}` : `Case Study ${item.client}`}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
                 </a>
 
                 <Link
-                href={`/richiedi-bozza?settore=${encodeURIComponent(item.category)}`}
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-white hover:bg-zinc-100 text-black font-mono text-[11px] font-bold uppercase tracking-wider border border-black transition-all"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Richiedi Bozza Simile</span>
-              </Link>
+                  href={`/richiedi-bozza?settore=${encodeURIComponent(item.category)}`}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-white hover:bg-zinc-100 text-black font-mono text-[11px] font-bold uppercase tracking-wider border border-black transition-all"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Richiedi Bozza per {item.category}</span>
+                </Link>
               </div>
             </div>
           );
@@ -253,9 +253,9 @@ export default function PortfolioPage() {
       {/* Footer Banner */}
       <div className="mt-20 p-8 sm:p-12 border-2 border-black bg-zinc-50 shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
-          <h3 className="text-2xl font-black text-black">
-            Non vedi il tuo settore specifico?
-          </h3>
+          <h2 className="text-2xl font-black text-black">
+            Hai un&apos;attività o un brand? Realizziamo la tua bozza reale senza anticipo
+          </h2>
           <p className="text-zinc-700 font-mono text-xs sm:text-sm mt-1 max-w-xl">
             Sviluppiamo soluzioni personalizzate per ogni tipologia di business.
             Scrivici via email e ti prepariamo una bozza dedicata.

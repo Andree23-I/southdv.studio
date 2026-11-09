@@ -292,7 +292,7 @@ export default function HomePage() {
                 href="/portfolio"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-black font-mono text-sm font-bold uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-zinc-100 transition-all"
               >
-                <span>Esplora i Lavori</span>
+                <span>Guarda i Siti Realizzati</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -363,7 +363,7 @@ export default function HomePage() {
                 ✦ Le Nostre Soluzioni
               </span>
               <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-                I Nostri Servizi & Piani
+                Piani di Sviluppo Web: Una Tantum o Abbonamento
               </h2>
             </div>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 font-mono">
@@ -448,7 +448,7 @@ export default function HomePage() {
                   href={svc.href}
                   className="w-full inline-flex items-center justify-center gap-2 py-3 bg-black text-white hover:bg-[#1c9cf0] hover:text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] transition-all"
                 >
-                  <span>Dettagli Piano</span>
+                  <span>Dettagli Piano {svc.title}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </Link>
               </div>
@@ -473,14 +473,14 @@ export default function HomePage() {
                 ✦ Casi Studio & Concept
               </span>
               <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-                Ultimi Lavori
+                Ultimi Siti Web Realizzati e Casi Studio
               </h2>
             </div>
             <Link
               href="/portfolio"
               className="inline-flex items-center gap-2 text-sm font-mono font-bold text-black hover:text-[#1c9cf0] transition-colors"
             >
-              <span>Vedi tutti i progetti</span>
+              <span>Esplora tutti i progetti nel Portfolio</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
@@ -509,7 +509,7 @@ export default function HomePage() {
                     >
                       <Image
                         src={p.image}
-                        alt={p.title}
+                        alt={`Screenshot e showcase del sito web ${p.title} - ${p.category} realizzato da southdv.studio`}
                         fill
                         unoptimized
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -552,7 +552,7 @@ export default function HomePage() {
                       rel={isExternal ? "noopener noreferrer" : undefined}
                       className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-black hover:bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
                     >
-                      <span>{isExternal ? "Visita Sito Web" : "Vedi Progetto"}</span>
+                      <span>{isExternal ? `Visita ${p.title}` : `Case Study ${p.title}`}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
                     </a>
 
@@ -561,7 +561,7 @@ export default function HomePage() {
                       className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-white hover:bg-zinc-100 text-black font-mono text-[11px] font-bold uppercase tracking-wider border border-black transition-all"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Richiedi Bozza Simile</span>
+                      <span>Richiedi Bozza per {p.category}</span>
                     </Link>
                   </div>
                 </div>
@@ -580,7 +580,7 @@ export default function HomePage() {
             ✦ Come Lavoriamo
           </span>
           <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-            Online in 3 Semplici Passaggi
+            Online in 3 Semplici Passaggi: Dalla Bozza Gratuita al Lancio
           </h2>
         </div>
 
@@ -614,7 +614,7 @@ export default function HomePage() {
               ✦ Inizia Subito Online
             </span>
             <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-              Configura la tua Bozza Gratuita
+              Configura la Bozza Reale del Tuo Sito Web in 7 Giorni
             </h2>
             <p className="mt-4 text-zinc-700 font-mono text-sm sm:text-base leading-relaxed">
               Zero email complicate da inviare e nessun contatto invasivo su WhatsApp.

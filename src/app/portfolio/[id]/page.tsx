@@ -161,7 +161,7 @@ export default function ProjectDetailPage({
           className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-600 hover:text-black transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>← Torna al Portfolio</span>
+          <span>← Torna a tutti i progetti web</span>
         </Link>
       </div>
 
@@ -195,7 +195,7 @@ export default function ProjectDetailPage({
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-black text-black tracking-tight mb-4">
-          {activeProject.client}
+          {activeProject.client}: Sviluppo Sito Web e Piattaforma Digitale
         </h1>
 
         <p className="text-base sm:text-lg text-zinc-700 leading-relaxed max-w-3xl mb-8">
@@ -220,7 +220,7 @@ export default function ProjectDetailPage({
         <div className="relative aspect-[16/10] overflow-hidden border-2 border-black bg-zinc-100">
           <Image
             src={activeProject.image}
-            alt={activeProject.client}
+            alt={`Sito web ${activeProject.client} - Sviluppo in Next.js per ${activeProject.category} a Salerno e online`}
             fill
             unoptimized
             className="object-cover"
@@ -283,7 +283,7 @@ export default function ProjectDetailPage({
             ✦ Vuoi un risultato simile?
           </span>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            Creiamo la bozza per la tua attività.
+            Creiamo la bozza per la tua attività: sito moderno e ultra-veloce
           </h2>
           <p className="text-white/90 text-xs sm:text-sm mt-2 max-w-xl">
             Inviaci logo e qualche foto: ti prepariamo un link privato in 7 giorni senza nessun costo iniziale.

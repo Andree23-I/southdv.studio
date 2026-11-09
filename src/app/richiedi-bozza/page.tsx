@@ -42,7 +42,7 @@ function StepFormContent() {
           ✦ Preventivo & Bozza Reale
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-          Richiedi la tua Bozza in 30 Secondi
+          Richiedi la Bozza Gratuita del Tuo Nuovo Sito Web in 7 Giorni
         </h1>
         <p className="mt-4 text-zinc-700 text-xs sm:text-sm leading-relaxed">
           Nessuna email complicata da scrivere e zero messaggi invasivi su WhatsApp.
