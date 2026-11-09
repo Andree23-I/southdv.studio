@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volantino Ufficiale - southdv.studio (Stampa A4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset & Base Print Setup */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      background: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #09090b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px;
+    }
+
+    /* Print Controls Toolbar on top */
+    .toolbar {
+      width: 210mm;
+      max-width: 100%;
+      background: #09090b;
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      font-size: 14px;
+    }
+
+    .btn-print {
+      background: #1c9cf0;
+      color: white;
+      font-weight: 700;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-print:hover {
+      background: #0d87d6;
+    }
+
+    /* The A4 Canvas */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+      position: relative;
+      overflow: hidden;
+      padding: 16mm 16mm 0 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Header Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3.5px solid #09090b;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background: #1c9cf0;
+      border: 2.5px solid #09090b;
+      box-shadow: 2.5px 2.5px 0px #09090b;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 19px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.6px;
+    }
+
+    .brand-title span {
+      color: #1c9cf0;
+    }
+
+    .local-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: #09090b;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hook & Headline */
+    .headline-box {
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1c9cf0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    h1 {
+      font-size: 29px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      color: #09090b;
+      text-transform: uppercase;
+    }
+
+    h1 mark {
+      background: #ffe600;
+      color: #09090b;
+      padding: 0 4px;
+      box-shadow: 2px 2px 0 #09090b;
+      border: 1.5px solid #09090b;
+      display: inline-block;
+      margin: 2px 0;
+    }
+
+    /* Problem Section */
+    .problem-box {
+      background: #f8fafc;
+      border: 2px solid #09090b;
+      border-left: 6px solid #ef4444;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .problem-title {
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #b91c1c;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .problem-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    /* The Offer / Method - Main Card */
+    .offer-card {
+      border: 3px solid #09090b;
+      background: #ffffff;
+      box-shadow: 5px 5px 0px #09090b;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .offer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .offer-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: #09090b;
+    }
+
+    .stamp {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 11px;
+      background: #10b981;
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1.5px solid #09090b;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 #09090b;
+    }
+
+    /* Steps List */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: #09090b;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-text {
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: #1e293b;
+    }
+
+    .step-text strong {
+      color: #09090b;
+      font-weight: 800;
+    }
+
+    /* Outcomes Pill */
+    .outcomes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .outcome-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #09090b;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .outcome-yes {
+      background: #ecfdf5;
+      border-color: #059669;
+    }
+
+    .outcome-no {
+      background: #f8fafc;
+      border-color: #64748b;
+    }
+
+    /* CTA + QR Section */
+    .cta-container {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+      background: #09090b;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .cta-info h3 {
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .cta-info p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .direct-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .contact-badge {
+      background: #1e293b;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+
+    .contact-badge span {
+      color: #38bdf8;
+    }
+
+    /* Tear-Off Tabs (Linguette a strappo sul fondo) */
+    .tear-off-section {
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .cut-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #64748b;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .cut-line::before, .cut-line::after {
+      content: "";
+      flex: 1;
+      border-bottom: 2px dashed #94a3b8;
+    }
+
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      height: 44mm;
+      border-top: 1.5px solid #09090b;
+    }
+
+    .tab-col {
+      border-right: 1.5px dashed #64748b;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .tab-col:last-child {
+      border-right: none;
+    }
+
+    .tab-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .tab-brand {
+      font-weight: 800;
+      color: #09090b;
+    }
+
+    .tab-offer {
+      background: #09090b;
+      color: #ffffff;
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-weight: 800;
+    }
+
+    .tab-phone {
+      font-weight: 800;
+      color: #09090b;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: transparent !important;
+        padding: 0 !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 14mm 14mm 0 14mm !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Controls for the user -->
+  <div class="toolbar">
+    <div>
+      <strong>Anteprima Volantino A4</strong> — Grafica tipografica ad alto impatto (Anti-AI, stile street poster)
+    </div>
+    <button class="btn-print" onclick="window.print()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
+      Stampa o Salva PDF (A4)
+    </button>
+  </div>
+
+  <!-- A4 Document Page -->
+  <div class="a4-sheet">
+
+    <!-- Top Brand Header -->
+    <div>
+      <div class="top-bar">
+        <div class="brand-logo">
+          <div class="logo-badge">S</div>
+          <div class="brand-title">southdv<span>.studio</span></div>
+        </div>
+        <div class="local-tag">SVILUPPO WEB INDIPENDENTE • SALERNO</div>
+      </div>
+
+      <!-- Headline -->
+      <div class="headline-box">
+        <span class="kicker">TI SERVE UN SITO PER LA TUA ATTIVITÀ?</span>
+        <h1>
+          I PREVENTIVI DELLE AGENZIE TI SEMBRANO UNA <mark>PRESA IN GIRO?</mark>
+        </h1>
+      </div>
+
+      <!-- Problem Statement -->
+      <div class="problem-box">
+        <div class="problem-desc">
+          <strong>La solita storia:</strong> ti chiedono 2.500€ per un sito che sembra del 2012, ci mettono tre mesi per aprirti una bozza, e dopo il saldo spariscono. Avere solo la pagina Instagram non basta: chi cerca su Google a Salerno cerca orari, listini e contatti immediati. <strong>Se non ti trova subito, va dritto dalla concorrenza.</strong>
+        </div>
+      </div>
+
+      <!-- The Real Offer Box -->
+      <div class="offer-card">
+        <div class="offer-header">
+          <div class="offer-title">IO LAVORO AL CONTRARIO: PRIMA VEDI IL SITO, POI DECIDI</div>
+          <div class="stamp">RISCHIO ZERO</div>
+        </div>
+
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <strong>Mi scrivi 2 righe su WhatsApp</strong> spiegandomi cosa fa la tua attività (negozio, ristorante, artigiano o studio professionale).
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              In <strong>7 giorni</strong> realizzo una <strong>bozza reale e funzionante</strong> del tuo nuovo sito (non un PDF, un sito vero che navighi dal tuo telefono).
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <strong>Te lo guardi con calma sul tuo smartphone:</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="outcomes">
+          <div class="outcome-card outcome-yes">
+            <strong>✅ TI PIACE E FA AL CASO TUO?</strong><br>
+            Lo mettiamo online! Puoi acquistarlo una volta per tutte <em>(da 640€ senza canoni forzati)</em> oppure con canone all-inclusive.
+          </div>
+          <div class="outcome-card outcome-no">
+            <strong>❌ NON TI CONVINCE AL 100%?</strong><br>
+            Amici come prima. <strong>Non mi devi nemmeno un centesimo di anticipo</strong> e non c'è nessun vincolo né obbligo.
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Code & CTA -->
+      <div class="cta-container">
+        <div class="qr-frame">
+          <img src="/qr-code.svg" alt="Inquadra per richiedere la bozza a 0€">
+        </div>
+        <div class="cta-info">
+          <h3>INQUADRA IL QR CODE DAL TUO TELEFONO</h3>
+          <p>Entra subito nel sito e compila 3 domande per ricevere la tua bozza gratuita, oppure scrivimi direttamente:</p>
+          <div class="direct-contacts">
+            <div class="contact-badge">SITO: <span>southdvstudio.eu</span></div>
+            <div class="contact-badge">WHATSAPP: <span>SCRIVICI DAL SITO</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tear-off Tabs on the Bottom -->
+    <div class="tear-off-section">
+      <div class="cut-line">
+        ✂ TAGLIARE LUNGO LE LINEE PER LE LINGUETTE A STRAPPO
+      </div>
+      <div class="tabs-grid">
+        <!-- 8 Identical Tabs -->
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+        <div class="tab-col">
+          <div class="tab-vertical">
+            <span class="tab-brand">southdv.studio</span>
+            <span class="tab-offer">BOZZA SITO 0€</span>
+            <span class="tab-phone">southdvstudio.eu</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
