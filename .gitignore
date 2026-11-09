@@ -38,5 +38,10 @@ next-env.d.ts
 
 # ide & agent caches
 .agents/
+
+# local flyers & scripts
+volantino*
+scripts/
+
 .vscode/
 .idea/
