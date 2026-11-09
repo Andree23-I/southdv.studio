@@ -134,6 +134,7 @@ export default function RootLayout({
   return (
     <html lang="it" className="scroll-smooth">
       <head>
+        <title>southdv.studio | Sviluppo Web ad Abbonamento Mensile</title>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
