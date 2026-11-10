@@ -1,15 +1,32 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
   description:
     "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
   alternates: {
     canonical: "/prezzi",
   },
   openGraph: {
+    title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
     description:
       "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
     url: "https://southdvstudio.eu/prezzi",
+    images: [
+      {
+        url: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Listino Prezzi southdv.studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
+    description:
+      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+    images: ["https://southdvstudio.eu/images/hero_showcase_devices.jpg"],
   },
 };
 
@@ -32,7 +49,7 @@ const jsonLdFaqAndPricing = {
           name: "Come funziona esattamente il 'Zero Anticipo' sull'abbonamento?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Non ti chiediamo né carte di credito né acconti prima di iniziare. Ci racconti la tua attività via email o per telefono, ti prepariamo una bozza reale del sito su un link provvisorio entro 7 giorni. Se il risultato ti piace, procediamo con la pubblicazione sul tuo dominio e si attiva la quota mensile. Se non ti piace, non ci devi nulla.",
+            text: "Non ti chiediamo né carte di credito né acconti prima di iniziare. Ci racconti la tua attività via email o per telefono, ti prepariamo una bozza reale del sito su un link provvisorio entro 24-48 ore. Se il risultato ti piace, procediamo con la pubblicazione sul tuo dominio e si attiva la quota mensile. Se non ti piace, non ci devi nulla.",
           },
         },
         {
@@ -73,22 +90,114 @@ const jsonLdFaqAndPricing = {
       "@type": "Product",
       name: "Sviluppo Sito Web Una Tantum - Vetrina Ready",
       description: "Sito One-Page chiavi in mano con codice proprietario al 100% senza canoni mensili.",
+      image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
+      brand: {
+        "@type": "Brand",
+        name: "southdv.studio",
+      },
       offers: {
         "@type": "Offer",
         price: "640.00",
         priceCurrency: "EUR",
+        priceValidUntil: "2027-12-31",
+        url: "https://southdvstudio.eu/prezzi",
         availability: "https://schema.org/InStock",
+        seller: {
+          "@type": "Organization",
+          name: "southdv.studio",
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "IT",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
+          returnMethod: "https://schema.org/ReturnByMail",
+          returnFees: "https://schema.org/FreeReturn",
+        },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: "0.00",
+            currency: "EUR",
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "IT",
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 0,
+              maxValue: 1,
+              unitCode: "d",
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 1,
+              maxValue: 3,
+              unitCode: "d",
+            },
+          },
+        },
       },
     },
     {
       "@type": "Product",
       name: "Sviluppo Sito Web Una Tantum - Business Pro",
       description: "Piattaforma multi-pagina completa (fino a 8 pagine), SEO locale Google e recensioni verificate.",
+      image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
+      brand: {
+        "@type": "Brand",
+        name: "southdv.studio",
+      },
       offers: {
         "@type": "Offer",
         price: "1040.00",
         priceCurrency: "EUR",
+        priceValidUntil: "2027-12-31",
+        url: "https://southdvstudio.eu/prezzi",
         availability: "https://schema.org/InStock",
+        seller: {
+          "@type": "Organization",
+          name: "southdv.studio",
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "IT",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
+          returnMethod: "https://schema.org/ReturnByMail",
+          returnFees: "https://schema.org/FreeReturn",
+        },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: "0.00",
+            currency: "EUR",
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "IT",
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 0,
+              maxValue: 1,
+              unitCode: "d",
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 1,
+              maxValue: 3,
+              unitCode: "d",
+            },
+          },
+        },
       },
     },
   ],
