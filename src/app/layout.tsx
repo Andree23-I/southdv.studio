@@ -7,9 +7,9 @@ import { GradientWave } from "@/components/ui/gradient-wave";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://southdvstudio.eu"),
-  title: "southdv.studio | Sviluppo Web ad Abbonamento Mensile",
+  title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
   description:
-    "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
+    "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Bozza reale in 24-48 ore e sito online in 3 giorni. Nessun anticipo e zero vincoli se non ti convince.",
   keywords: [
     "sviluppo siti web Salerno",
     "creazione siti web Next.js",
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     "southdv studio",
     "web agency Salerno",
     "siti web senza anticipo",
+    "bozza sito web gratis",
     "e-commerce Salerno",
   ],
   authors: [{ name: "southdv.studio", url: "https://southdvstudio.eu" }],
@@ -31,9 +32,9 @@ export const metadata: Metadata = {
     locale: "it_IT",
     url: "https://southdvstudio.eu",
     siteName: "southdv.studio",
-    title: "southdv.studio | Sviluppo Web ad Abbonamento Mensile",
+    title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
     description:
-      "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
+      "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Bozza reale in 24-48 ore e sito online in 3 giorni. Nessun anticipo e zero vincoli se non ti convince.",
     images: [
       {
         url: "/images/hero_showcase_devices.jpg",
@@ -45,18 +46,18 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "southdv.studio | Sviluppo Web ad Abbonamento Mensile",
+    title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
     description:
-      "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Acquisto una tantum da 640€ o canone all-inclusive. Bozza reale in 7 giorni.",
+      "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Bozza reale in 24-48 ore e sito online in 3 giorni. Nessun anticipo e zero vincoli se non ti convince.",
     images: ["/images/hero_showcase_devices.jpg"],
   },
   manifest: "/site.webmanifest",
   icons: {
     icon: [
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
-      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
     apple: [
@@ -142,13 +143,6 @@ export default function RootLayout({
   return (
     <html lang="it" className="scroll-smooth">
       <head>
-        <title>southdv.studio | Sviluppo Web ad Abbonamento Mensile</title>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/site.webmanifest" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
