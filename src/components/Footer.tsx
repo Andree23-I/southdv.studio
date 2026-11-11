@@ -63,11 +63,15 @@ export default function Footer() {
                 href="https://www.instagram.com/southdvstudio"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-[#1c9cf0] text-black hover:text-white font-mono text-xs font-black border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+                className="group relative overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 bg-white text-black hover:text-white font-mono text-xs font-black border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-200"
               >
-                <Instagram className="w-4 h-4 shrink-0" />
-                <span>@southdvstudio</span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                />
+                <Instagram className="w-4 h-4 shrink-0 relative z-10" />
+                <span className="relative z-10">@southdvstudio</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0 relative z-10" />
               </a>
             </div>
           </div>
