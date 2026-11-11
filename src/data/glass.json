@@ -1,0 +1,11 @@
+{
+  "preset": "frost-studio",
+  "blur": 18,
+  "opacity": 0.72,
+  "saturation": 145,
+  "tint": "#1c9cf0",
+  "tintStrength": 0.08,
+  "edgeLighting": true,
+  "edgeIntensity": 0.75,
+  "borderRadius": 16
+}

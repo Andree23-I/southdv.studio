@@ -36,6 +36,14 @@ import {
   Tag,
 } from "lucide-react";
 import { PricingConfig, DEFAULT_PRICING } from "@/lib/pricingTypes";
+import {
+  GlassConfig,
+  DEFAULT_GLASS_CONFIG,
+  GLASS_PRESETS,
+  sanitizeGlassConfig,
+} from "@/lib/glassTypes";
+import { AdjustableGlassDashboard } from "@/components/ui/adjustable-glass-dashboard";
+import { applyGlassCssVariables } from "@/components/GlassStyleSync";
 
 export interface Lead {
   id: string;
@@ -91,7 +99,7 @@ const INITIAL_EMPTY_LEADS: Lead[] = [];
 
 export default function AdminDashboardClient() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"leads" | "projects" | "plans" | "security">("leads");
+  const [activeTab, setActiveTab] = useState<"leads" | "projects" | "plans" | "glass" | "security">("leads");
 
   // State with LocalStorage Persistence
   const [leads, setLeads] = useState<Lead[]>(INITIAL_EMPTY_LEADS);
@@ -168,6 +176,12 @@ export default function AdminDashboardClient() {
   const [isSavingPricing, setIsSavingPricing] = useState(false);
   const [pricingSuccessMsg, setPricingSuccessMsg] = useState<string | null>(null);
   const [isCloudPricing, setIsCloudPricing] = useState(false);
+
+  // Glass Config State
+  const [glassConfig, setGlassConfig] = useState<GlassConfig>(DEFAULT_GLASS_CONFIG);
+  const [isSavingGlass, setIsSavingGlass] = useState(false);
+  const [glassSuccessMsg, setGlassSuccessMsg] = useState<string | null>(null);
+  const [isCloudGlass, setIsCloudGlass] = useState(false);
 
   // Load leads & plans from Supabase Cloud (with auto-polling every 10s)
   const loadLeads = () => {
@@ -261,6 +275,84 @@ export default function AdminDashboardClient() {
   useEffect(() => {
     loadPricing();
   }, []);
+
+  // Load Glass Config from API
+  const loadGlass = () => {
+    fetch("/api/glass", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.glass) {
+          const sanitized = sanitizeGlassConfig(data.glass);
+          setGlassConfig(sanitized);
+          applyGlassCssVariables(sanitized);
+          setIsCloudGlass(Boolean(data.isCloud));
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadGlass();
+  }, []);
+
+  const broadcastGlassUpdate = (next: GlassConfig) => {
+    applyGlassCssVariables(next);
+    window.dispatchEvent(new CustomEvent("southdv-glass-updated", { detail: next }));
+  };
+
+  const updateGlassField = <K extends keyof GlassConfig>(field: K, value: GlassConfig[K]) => {
+    setGlassConfig((prev) => {
+      const next = sanitizeGlassConfig({
+        ...prev,
+        preset: field === "preset" ? String(value) : "custom",
+        [field]: value,
+      });
+      broadcastGlassUpdate(next);
+      return next;
+    });
+  };
+
+  const applyGlassPreset = (presetConfig: GlassConfig) => {
+    const next = sanitizeGlassConfig(presetConfig);
+    setGlassConfig(next);
+    broadcastGlassUpdate(next);
+    showToast(`Preset "${next.preset}" applicato in anteprima!`);
+  };
+
+  const handleSaveGlass = async () => {
+    setIsSavingGlass(true);
+    setGlassSuccessMsg(null);
+    try {
+      const res = await fetch("/api/glass", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(glassConfig),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const saved = sanitizeGlassConfig(data.glass || glassConfig);
+        setGlassConfig(saved);
+        broadcastGlassUpdate(saved);
+        setIsCloudGlass(Boolean(data.isCloud));
+        setGlassSuccessMsg("Impostazioni Glass salvate e sincronizzate sul sito!");
+        showToast("Configurazione Glass salvata!");
+        setTimeout(() => setGlassSuccessMsg(null), 5000);
+      } else {
+        alert(data.error || "Errore nel salvataggio delle impostazioni Glass");
+      }
+    } catch {
+      alert("Errore di connessione durante il salvataggio delle impostazioni Glass");
+    } finally {
+      setIsSavingGlass(false);
+    }
+  };
+
+  const handleResetGlass = () => {
+    const next = { ...DEFAULT_GLASS_CONFIG };
+    setGlassConfig(next);
+    broadcastGlassUpdate(next);
+    showToast("Parametri Glass predefiniti ripristinati in anteprima!");
+  };
 
   const handleSavePricing = async () => {
     setIsSavingPricing(true);
@@ -905,6 +997,17 @@ export default function AdminDashboardClient() {
             }`}
           >
             💰 Piani & Listino Prezzi ({totalActivePlans} Attivi)
+          </button>
+
+          <button
+            onClick={() => setActiveTab("glass")}
+            className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
+              activeTab === "glass"
+                ? "bg-[#1c9cf0] text-white shadow-[3px_3px_0px_0px_#000000]"
+                : "bg-white text-black shadow-[3px_3px_0px_0px_#e5e7eb] hover:shadow-[3px_3px_0px_0px_#000000]"
+            }`}
+          >
+            ✨ Gestione Glass
           </button>
 
           <button
@@ -1774,6 +1877,315 @@ export default function AdminDashboardClient() {
                   )}
                   <span>{isSavingPricing ? "Salvataggio in corso..." : "Salva Modifiche Prezzi"}</span>
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 4B: GESTIONE GLASS & DASHBOARD WORKSPACE
+           ========================================================================= */}
+        {activeTab === "glass" && (
+          <div className="space-y-6">
+            {/* Header Bar */}
+            <div className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-black text-black font-mono uppercase flex items-center gap-2">
+                    <SlidersHorizontal className="w-5 h-5 text-[#1c9cf0]" />
+                    Menu Controllo Glass & Effetti Vetro
+                  </h2>
+                  <span
+                    className={`px-2 py-0.5 font-mono text-[10px] font-black uppercase border ${
+                      isCloudGlass
+                        ? "bg-emerald-100 text-emerald-800 border-emerald-400"
+                        : "bg-zinc-100 text-zinc-700 border-zinc-300"
+                    }`}
+                  >
+                    {isCloudGlass ? "Cloud Sync" : "Locale JSON"}
+                  </span>
+                </div>
+                <p className="text-xs text-zinc-600 font-mono mt-1">
+                  Regola sfocatura, opacità, saturazione, tinta ed edge lighting di{" "}
+                  <code className="bg-zinc-100 px-1 border border-zinc-300">AdjustableGlassDashboard</code> e delle superfici <code className="bg-zinc-100 px-1 border border-zinc-300">.glass-surface</code>.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={handleResetGlass}
+                  className="px-4 py-2.5 bg-white hover:bg-zinc-100 text-black font-black uppercase border-2 border-black shadow-[3px_3px_0px_0px_#000000] flex items-center gap-1.5 transition-all"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Ripristina Default</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingGlass}
+                  onClick={handleSaveGlass}
+                  className="px-5 py-2.5 bg-[#1c9cf0] hover:bg-sky-600 disabled:opacity-50 text-white font-black uppercase border-2 border-black shadow-[4px_4px_0px_0px_#000000] flex items-center gap-2 transition-all"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{isSavingGlass ? "Salvataggio..." : "Salva Impostazioni Glass"}</span>
+                </button>
+              </div>
+            </div>
+
+            {glassSuccessMsg && (
+              <div className="p-4 border-2 border-black bg-emerald-100 text-emerald-900 font-mono text-xs font-black flex items-center gap-2 shadow-[4px_4px_0px_0px_#000000]">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>{glassSuccessMsg}</span>
+              </div>
+            )}
+
+            {/* Presets Strip */}
+            <div className="border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] p-6 space-y-3">
+              <div className="font-mono text-xs font-black uppercase text-black flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#1c9cf0]" />
+                <span>Preset Rapidi</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {GLASS_PRESETS.map((preset) => {
+                  const selected = glassConfig.preset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyGlassPreset(preset.config)}
+                      className={`text-left p-3.5 border-2 border-black transition-all font-mono ${
+                        selected
+                          ? "bg-[#1c9cf0]/10 shadow-[4px_4px_0px_0px_#1c9cf0]"
+                          : "bg-zinc-50 hover:bg-white shadow-[3px_3px_0px_0px_#000000]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase text-black">
+                          {preset.label}
+                        </span>
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-black"
+                          style={{ backgroundColor: preset.config.tint }}
+                        />
+                      </div>
+                      <p className="text-[11px] text-zinc-600 mt-1 leading-snug">
+                        {preset.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sliders Menu + Live Component Preview */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              {/* Control Panel Menu */}
+              <div className="xl:col-span-4 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] p-6 space-y-5 font-mono text-xs">
+                <h3 className="font-black uppercase text-sm text-black border-b-2 border-black pb-2">
+                  Parametri Materiale Glass
+                </h3>
+
+                {/* Blur */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between font-bold">
+                    <label htmlFor="glass-blur">Sfocatura (Blur)</label>
+                    <span className="text-[#1c9cf0] font-black">{glassConfig.blur} px</span>
+                  </div>
+                  <input
+                    id="glass-blur"
+                    type="range"
+                    min={0}
+                    max={40}
+                    step={1}
+                    value={glassConfig.blur}
+                    onChange={(e) => updateGlassField("blur", Number(e.target.value))}
+                    className="w-full accent-[#1c9cf0] cursor-pointer"
+                  />
+                </div>
+
+                {/* Opacity */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between font-bold">
+                    <label htmlFor="glass-opacity">Opacità Base</label>
+                    <span className="text-[#1c9cf0] font-black">
+                      {Math.round(glassConfig.opacity * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    id="glass-opacity"
+                    type="range"
+                    min={0.05}
+                    max={0.95}
+                    step={0.01}
+                    value={glassConfig.opacity}
+                    onChange={(e) => updateGlassField("opacity", Number(e.target.value))}
+                    className="w-full accent-[#1c9cf0] cursor-pointer"
+                  />
+                </div>
+
+                {/* Saturation */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between font-bold">
+                    <label htmlFor="glass-saturation">Saturazione Sfondo</label>
+                    <span className="text-[#1c9cf0] font-black">{glassConfig.saturation}%</span>
+                  </div>
+                  <input
+                    id="glass-saturation"
+                    type="range"
+                    min={80}
+                    max={220}
+                    step={5}
+                    value={glassConfig.saturation}
+                    onChange={(e) => updateGlassField("saturation", Number(e.target.value))}
+                    className="w-full accent-[#1c9cf0] cursor-pointer"
+                  />
+                </div>
+
+                {/* Border Radius */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between font-bold">
+                    <label htmlFor="glass-radius">Raggio Bordi</label>
+                    <span className="text-[#1c9cf0] font-black">{glassConfig.borderRadius} px</span>
+                  </div>
+                  <input
+                    id="glass-radius"
+                    type="range"
+                    min={0}
+                    max={28}
+                    step={1}
+                    value={glassConfig.borderRadius}
+                    onChange={(e) => updateGlassField("borderRadius", Number(e.target.value))}
+                    className="w-full accent-[#1c9cf0] cursor-pointer"
+                  />
+                </div>
+
+                {/* Tint Color & Strength */}
+                <div className="pt-2 border-t border-zinc-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="glass-tint" className="font-bold">
+                      Colore Tinta (Tint)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="glass-tint"
+                        type="color"
+                        value={glassConfig.tint}
+                        onChange={(e) => updateGlassField("tint", e.target.value)}
+                        className="w-8 h-8 border-2 border-black cursor-pointer bg-white p-0.5"
+                      />
+                      <span className="font-black uppercase text-[11px]">{glassConfig.tint}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {["#1c9cf0", "#ffffff", "#10b981", "#f59e0b", "#0f172a"].map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => updateGlassField("tint", hex)}
+                        className={`w-6 h-6 rounded-full border-2 ${
+                          glassConfig.tint.toLowerCase() === hex
+                            ? "border-black scale-110 ring-2 ring-[#1c9cf0]"
+                            : "border-zinc-400"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                        title={hex}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between font-bold">
+                      <label htmlFor="glass-tint-strength">Intensità Tinta</label>
+                      <span className="text-[#1c9cf0] font-black">
+                        {Math.round(glassConfig.tintStrength * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id="glass-tint-strength"
+                      type="range"
+                      min={0}
+                      max={0.55}
+                      step={0.01}
+                      value={glassConfig.tintStrength}
+                      onChange={(e) => updateGlassField("tintStrength", Number(e.target.value))}
+                      className="w-full accent-[#1c9cf0] cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {/* Edge Lighting */}
+                <div className="pt-2 border-t border-zinc-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-bold text-black">Edge Lighting</div>
+                      <div className="text-[10px] text-zinc-500">
+                        Riflesso luminoso sui bordi vetro
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateGlassField("edgeLighting", !glassConfig.edgeLighting)
+                      }
+                      className={`px-3 py-1.5 border-2 border-black font-black uppercase text-[11px] transition-colors ${
+                        glassConfig.edgeLighting
+                          ? "bg-emerald-400 text-black"
+                          : "bg-zinc-200 text-zinc-700"
+                      }`}
+                    >
+                      {glassConfig.edgeLighting ? "ATTIVO" : "SPENTO"}
+                    </button>
+                  </div>
+
+                  {glassConfig.edgeLighting && (
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between font-bold">
+                        <label htmlFor="glass-edge-intensity">Intensità Bordo</label>
+                        <span className="text-[#1c9cf0] font-black">
+                          {Math.round(glassConfig.edgeIntensity * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        id="glass-edge-intensity"
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={glassConfig.edgeIntensity}
+                        onChange={(e) =>
+                          updateGlassField("edgeIntensity", Number(e.target.value))
+                        }
+                        className="w-full accent-[#1c9cf0] cursor-pointer"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Live Preview Panel */}
+              <div className="xl:col-span-8 border-2 border-black shadow-[6px_6px_0px_0px_#000000] p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-sky-200 via-white to-cyan-200">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-12 -right-12 w-56 h-56 rounded-full bg-[#1c9cf0]/45 blur-2xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-12 left-10 w-64 h-64 rounded-full bg-indigo-400/30 blur-2xl"
+                />
+                <div className="relative z-10 space-y-3">
+                  <div className="flex items-center justify-between font-mono text-[11px] font-black uppercase text-black">
+                    <span>Anteprima Live — AdjustableGlassDashboard</span>
+                    <span className="px-2 py-0.5 bg-white/80 border border-black">
+                      {glassConfig.preset}
+                    </span>
+                  </div>
+
+                  <AdjustableGlassDashboard
+                    glassConfig={glassConfig}
+                    compact
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
+import GlassStyleSync from "@/components/GlassStyleSync";
 import { GradientWave } from "@/components/ui/gradient-wave";
 
 export const metadata: Metadata = {
@@ -150,6 +151,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans bg-white text-black antialiased min-h-screen flex flex-col relative selection:bg-[#1c9cf0] selection:text-white">
+        <GlassStyleSync />
         <Preloader />
 
         {/* Global Living Gradient Wave Background */}
