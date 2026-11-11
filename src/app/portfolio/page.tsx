@@ -163,7 +163,7 @@ export default function PortfolioPage() {
           return (
             <div
               key={item.id}
-              className="group border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all flex flex-col justify-between"
+              className="group border-2 border-black glass-card shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all flex flex-col justify-between overflow-hidden"
             >
               <div>
                 {/* Clickable Image */}

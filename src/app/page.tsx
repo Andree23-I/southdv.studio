@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ParallaxScrollSection from "@/components/ParallaxScrollSection";
 import InteractiveStepForm from "@/components/InteractiveStepForm";
+import { AdjustableGlassDashboard } from "@/components/ui/adjustable-glass-dashboard";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -301,25 +302,25 @@ export default function HomePage() {
 
           {/* Metric Boxes */}
           <div className="mt-16 pt-10 border-t-2 border-zinc-200 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono">
-            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+            <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
               <div className="text-3xl sm:text-4xl font-black text-black">0€</div>
               <div className="text-xs text-[#1c9cf0] mt-1 font-bold uppercase tracking-wider">
                 Anticipo Iniziale
               </div>
             </div>
-            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+            <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
               <div className="text-3xl sm:text-4xl font-black text-black">7 Giorni</div>
               <div className="text-xs text-[#1c9cf0] mt-1 font-bold uppercase tracking-wider">
                 Consegna Media
               </div>
             </div>
-            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+            <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
               <div className="text-3xl sm:text-4xl font-black text-black">100%</div>
               <div className="text-xs text-[#1c9cf0] mt-1 font-bold uppercase tracking-wider">
                 Proprietà del Codice
               </div>
             </div>
-            <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
+            <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000] hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all">
               <div className="text-3xl sm:text-4xl font-black text-black">&lt;0.5s</div>
               <div className="text-xs text-zinc-600 mt-1 font-bold uppercase tracking-wider">
                 Velocità Mobile
@@ -399,7 +400,7 @@ export default function HomePage() {
             {(serviceTab === "onetime" ? oneTimeList : subscriptionList).map((svc) => (
               <div
                 key={svc.num}
-                className={`p-8 border-2 border-black bg-white flex flex-col justify-between transition-all ${
+                className={`p-8 border-2 border-black glass-card flex flex-col justify-between transition-all ${
                   svc.highlight
                     ? "shadow-[6px_6px_0px_0px_#1c9cf0] hover:shadow-[8px_8px_0px_0px_#1c9cf0]"
                     : "shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0]"
@@ -466,7 +467,7 @@ export default function HomePage() {
       {/* =========================================================================
           FEATURED PROJECTS (NEO-BRUTALIST GALLERY)
          ========================================================================= */}
-      <section className="py-20 border-t-2 border-black bg-white/70 backdrop-blur-sm">
+      <section className="py-20 border-t-2 border-black glass-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
             <div>
@@ -498,7 +499,7 @@ export default function HomePage() {
               return (
                 <div
                   key={p.id}
-                  className="group border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all flex flex-col justify-between"
+                  className="group border-2 border-black glass-card overflow-hidden shadow-[6px_6px_0px_0px_#000000] hover:shadow-[8px_8px_0px_0px_#1c9cf0] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all flex flex-col justify-between"
                 >
                   <div>
                     {/* Clickable Image */}
@@ -589,7 +590,7 @@ export default function HomePage() {
           {processSteps.map((step) => (
             <div
               key={step.num}
-              className="p-8 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] hover:shadow-[6px_6px_0px_0px_#1c9cf0] transition-all"
+              className="p-8 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000] hover:shadow-[6px_6px_0px_0px_#1c9cf0] transition-all"
             >
               <div className="font-mono text-4xl font-black text-[#1c9cf0] mb-4">
                 /{step.num}
@@ -606,9 +607,30 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
+          STUDIO WORKSPACE GLASS SHOWCASE (ADJUSTABLE GLASS DASHBOARD)
+         ========================================================================= */}
+      <section className="py-16 sm:py-24 border-t-2 border-black relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-black text-white border border-black shadow-[2px_2px_0px_0px_#1c9cf0]">
+              ✦ Dashboard Operativa
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-3">
+              Monitora Progetti, Obiettivi e Performance in Tempo Reale
+            </h2>
+            <p className="mt-3 text-xs sm:text-sm text-zinc-700 font-mono leading-relaxed">
+              Ogni progetto consegnato include pannelli moderni, statistiche esportabili e interfacce vetro configurabili direttamente dalla nostra area studio.
+            </p>
+          </div>
+
+          <AdjustableGlassDashboard />
+        </div>
+      </section>
+
+      {/* =========================================================================
           INTERACTIVE STEP FORM SECTION (ZERO ANTICIPO BOZZA WIZARD)
          ========================================================================= */}
-      <section id="richiedi-bozza" className="py-20 sm:py-28 border-t-2 border-black bg-zinc-50 scroll-mt-24">
+      <section id="richiedi-bozza" className="py-20 sm:py-28 border-t-2 border-black glass-surface scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="inline-block px-3 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">

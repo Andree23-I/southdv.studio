@@ -87,7 +87,7 @@ export default function Navbar() {
       {/* =========================================================================
           DESKTOP HEADER & BRAND BAR
          ========================================================================= */}
-      <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-xl border-b-2 border-black py-3.5 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-50 w-full glass-surface border-b-2 border-black py-3.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo & Agency Badge */}
           <Link
@@ -106,7 +106,7 @@ export default function Navbar() {
           {/* =========================================================================
               21ST.DEV ANIMATED PILL NAVIGATION BAR (@ARUNACHALAM STYLE)
              ========================================================================= */}
-          <nav className="hidden md:flex items-center p-1.5 rounded-full border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000]">
+          <nav className="hidden md:flex items-center p-1.5 rounded-full border-2 border-black glass-surface shadow-[4px_4px_0px_0px_#000000]">
             <div className="flex items-center gap-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -203,7 +203,7 @@ export default function Navbar() {
           MOBILE FLOATING BOTTOM NAV BAR (@ARUNACHALAM SIGNATURE MOBILE BAR)
          ========================================================================= */}
       <div className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[95%]">
-        <nav className="flex items-center p-1.5 rounded-full border-2 border-black bg-white/95 backdrop-blur-2xl shadow-[6px_6px_0px_0px_#000000]">
+        <nav className="flex items-center p-1.5 rounded-full border-2 border-black glass-surface shadow-[6px_6px_0px_0px_#000000]">
           <div className="flex items-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;

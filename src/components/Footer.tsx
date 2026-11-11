@@ -5,11 +5,11 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-28 border-t-2 border-black bg-white/80 backdrop-blur-md text-black font-sans">
+    <footer className="mt-28 border-t-2 border-black glass-surface text-black font-sans">
       {/* Neo-Brutalist Top Action Banner */}
-      <div className="border-b-2 border-black py-16 sm:py-20 bg-white/70 backdrop-blur-sm">
+      <div className="border-b-2 border-black py-16 sm:py-20 glass-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-8 sm:p-12 border-2 border-black bg-white shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div className="p-8 sm:p-12 border-2 border-black glass-card shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-2xl space-y-4">
               <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
                 ✦ Inizia un Progetto

@@ -59,21 +59,21 @@ function StepFormContent() {
 
       {/* Guarantees Ribbon */}
       <div className="mt-14 pt-10 border-t-2 border-zinc-200 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000]">
+        <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000]">
           <div className="text-2xl font-black text-black mb-1">0€ Anticipo</div>
           <p className="text-xs text-zinc-600 leading-relaxed">
             Non chiediamo nessun pagamento per preparare la prima bozza. Decidi solo dopo aver navigato sul sito.
           </p>
         </div>
 
-        <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#1c9cf0]">
+        <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#1c9cf0]">
           <div className="text-2xl font-black text-black mb-1">7 Giorni</div>
           <p className="text-xs text-zinc-600 leading-relaxed">
             I nostri sviluppatori creano codice Next.js su misura per te e ti consegnano il link privato entro una settimana.
           </p>
         </div>
 
-        <div className="p-5 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#f4212e]">
+        <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#f4212e]">
           <div className="text-2xl font-black text-black mb-1">Nessun Vincolo</div>
           <p className="text-xs text-zinc-600 leading-relaxed">
             Se la proposta non soddisfa le tue aspettative, amici come prima senza nessun costo o penale.

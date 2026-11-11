@@ -25,7 +25,7 @@ export default function ParallaxScrollSection() {
   return (
     <section
       ref={containerRef}
-      className="py-14 sm:py-20 border-y-2 border-black bg-white/70 backdrop-blur-sm overflow-hidden relative select-none font-mono font-black tracking-tighter"
+      className="py-14 sm:py-20 border-y-2 border-black glass-surface overflow-hidden relative select-none font-mono font-black tracking-tighter"
     >
       {/* Background subtle neo grid accent */}
       <div className="absolute inset-0 pointer-events-none neo-grid opacity-30" />

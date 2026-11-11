@@ -322,7 +322,7 @@ export default function PrezziPage() {
             return (
               <div
                 key={plan.id}
-                className={`p-8 border-2 border-black bg-white flex flex-col justify-between ${plan.shadowColor} transition-all`}
+                className={`p-8 border-2 border-black glass-card flex flex-col justify-between ${plan.shadowColor} transition-all`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -392,7 +392,7 @@ export default function PrezziPage() {
           {currentOneTimePlans.map((plan) => (
             <div
               key={plan.id}
-              className={`p-8 border-2 border-black bg-white flex flex-col justify-between ${plan.shadowColor} transition-all`}
+              className={`p-8 border-2 border-black glass-card flex flex-col justify-between ${plan.shadowColor} transition-all`}
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
@@ -492,7 +492,7 @@ export default function PrezziPage() {
             return (
               <div
                 key={idx}
-                className="border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000]"
+                className="border-2 border-black glass-card shadow-[4px_4px_0px_0px_#000000] overflow-hidden"
               >
                 <button
                   type="button"

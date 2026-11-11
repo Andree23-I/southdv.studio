@@ -268,7 +268,7 @@ export default function InteractiveStepForm({
   return (
     <div className="w-full max-w-3xl mx-auto font-mono">
       {/* Box Container Neo-Brutalist */}
-      <div className="border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] p-6 sm:p-10 relative">
+      <div className="border-2 border-black glass-card shadow-[8px_8px_0px_0px_#000000] p-6 sm:p-10 relative">
         {/* Progress Header */}
         {!isSuccess && (
           <div className="mb-8">
