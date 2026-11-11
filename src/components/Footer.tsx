@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
+import { ArrowUpRight, Instagram, MapPin, Sparkles } from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -57,6 +57,19 @@ export default function Footer() {
               <MapPin className="w-4 h-4 text-[#1c9cf0] shrink-0" />
               <span>Salerno, Campania — Lavoriamo in tutta Italia</span>
             </div>
+
+            <div className="pt-2">
+              <a
+                href="https://www.instagram.com/southdvstudio"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-[#1c9cf0] text-black hover:text-white font-mono text-xs font-black border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+              >
+                <Instagram className="w-4 h-4 shrink-0" />
+                <span>@southdvstudio</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              </a>
+            </div>
           </div>
 
           {/* Quick Links */}
@@ -103,7 +116,7 @@ export default function Footer() {
               </li>
               <li>
                 <span className="text-[11px] text-zinc-500 block leading-relaxed">
-                  Bozza reale in 7 giorni senza anticipo.
+                  Bozza reale in 24-48 ore · Sito online in 3 giorni senza anticipo.
                 </span>
               </li>
             </ul>

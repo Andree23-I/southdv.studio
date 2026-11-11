@@ -99,6 +99,7 @@ const jsonLdOrganization = {
         "@type": "Country",
         name: "Italy",
       },
+      sameAs: ["https://www.instagram.com/southdvstudio"],
     },
     {
       "@type": "WebSite",
