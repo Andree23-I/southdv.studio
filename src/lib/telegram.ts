@@ -14,6 +14,13 @@ export interface LeadRecord {
   created_at?: string;
 }
 
+function escapeHtml(str: string = ""): string {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function getTelegramConfig() {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -35,36 +42,31 @@ export function formatLeadCard(lead: Partial<LeadRecord>) {
   if (lead.status === "Bozza Pronta") statusEmoji = "🎨";
   if (lead.status === "Completato") statusEmoji = "✅";
 
+  const leadShortId = (lead.id || "").replace("lead-", "").slice(-6);
+
   const lines = [
-    `📌 *RICHIESTA BOZZA #${(lead.id || "").replace("lead-", "").slice(-6)}*`,
+    `📌 <b>RICHIESTA BOZZA #${escapeHtml(leadShortId)}</b>`,
     "━━━━━━━━━━━━━━━━━━━━━━",
-    `👤 *Cliente:* ${lead.name || "N/D"}`,
-    `🏢 *Attività:* ${lead.business || "Non specificata"}`,
-    `📱 *Telefono:* ${lead.phone || "Non fornito"}`,
-    `✉️ *Email:* ${lead.email || "N/D"}`,
-    `💰 *Piano:* ${lead.plan || "Bozza Personalizzata"}`,
-    `🏷️ *Stato Attuale:* ${statusEmoji} *${lead.status || "Nuovo"}*`,
+    `👤 <b>Cliente:</b> ${escapeHtml(lead.name || "N/D")}`,
+    `🏢 <b>Attività:</b> ${escapeHtml(lead.business || "Non specificata")}`,
+    `📱 <b>Telefono:</b> <code>${escapeHtml(lead.phone || "Non fornito")}</code>`,
+    `✉️ <b>Email:</b> ${escapeHtml(lead.email || "N/D")}`,
+    `💰 <b>Piano:</b> ${escapeHtml(lead.plan || "Bozza Personalizzata")}`,
+    `🏷️ <b>Stato:</b> ${statusEmoji} <b>${escapeHtml(lead.status || "Nuovo")}</b>`,
   ];
 
   if (lead.notes) {
-    lines.push(`📝 *Dettagli:* ${lead.notes}`);
+    lines.push(`📝 <b>Dettagli:</b> <i>${escapeHtml(lead.notes)}</i>`);
   }
   if (lead.date || lead.created_at) {
-    lines.push(`📅 *Data:* ${lead.date || (lead.created_at || "").slice(0, 10)}`);
+    lines.push(`📅 <b>Data:</b> ${(lead.date || lead.created_at || "").slice(0, 10)}`);
   }
 
   const inlineKeyboard: any[][] = [];
 
-  // Row 1: Quick Contact Actions
-  const contactRow: any[] = [];
+  // Row 1: WhatsApp (Only valid HTTPS URLs allowed by Telegram!)
   if (whatsappLink) {
-    contactRow.push({ text: "💬 WhatsApp", url: whatsappLink });
-  }
-  if (cleanPhone) {
-    contactRow.push({ text: "📞 Chiama", url: `tel:+${phoneFormatted}` });
-  }
-  if (contactRow.length > 0) {
-    inlineKeyboard.push(contactRow);
+    inlineKeyboard.push([{ text: "💬 Scrivi su WhatsApp", url: whatsappLink }]);
   }
 
   // Row 2: Status toggles
@@ -109,7 +111,7 @@ export async function sendTelegramNotification(
         body: JSON.stringify({
           chat_id: chatId,
           text: card.text,
-          parse_mode: "Markdown",
+          parse_mode: "HTML",
           reply_markup: card.reply_markup,
           disable_web_page_preview: true,
         }),
@@ -143,7 +145,7 @@ export async function sendTelegramMessage(
       body: JSON.stringify({
         chat_id: chatId,
         text,
-        parse_mode: "Markdown",
+        parse_mode: "HTML",
         reply_markup: replyMarkup,
         disable_web_page_preview: true,
       }),
@@ -173,7 +175,7 @@ export async function editTelegramMessage(
           chat_id: chatId,
           message_id: messageId,
           text,
-          parse_mode: "Markdown",
+          parse_mode: "HTML",
           reply_markup: replyMarkup,
           disable_web_page_preview: true,
         }),
@@ -274,6 +276,8 @@ export async function handleTelegramWebhook(update: any) {
         } else {
           await answerTelegramCallback(cq.id, "Richiesta non trovata.");
         }
+      } else {
+        await answerTelegramCallback(cq.id, "Database non disponibile.");
       }
       return { ok: true };
     }
@@ -304,14 +308,14 @@ export async function handleTelegramWebhook(update: any) {
 
         if (!leads || leads.length === 0) {
           await answerTelegramCallback(cq.id, "Nessuna richiesta trovata.");
-          await sendTelegramMessage("📭 Nessuna richiesta trovata in questa categoria.");
+          await sendTelegramMessage("📭 <b>Nessuna richiesta trovata in questa categoria.</b>");
           return { ok: true };
         }
 
         const lines = [
           isFilterPending
-            ? `🟡 *RICHIESTE DA LAVORARE (Pagina ${page + 1}/${Math.max(1, totalPages)})*`
-            : `📋 *TUTTE LE RICHIESTE RICEVUTE (Pagina ${page + 1}/${Math.max(1, totalPages)})*`,
+            ? `🟡 <b>RICHIESTE DA LAVORARE (Pagina ${page + 1}/${Math.max(1, totalPages)})</b>`
+            : `📋 <b>TUTTE LE RICHIESTE RICEVUTE (Pagina ${page + 1}/${Math.max(1, totalPages)})</b>`,
           "━━━━━━━━━━━━━━━━━━━━━━",
         ];
 
@@ -324,9 +328,9 @@ export async function handleTelegramWebhook(update: any) {
           if (l.status === "Completato") emoji = "✅";
 
           lines.push(
-            `*${i + 1}.* ${emoji} *${l.name || "N/D"}* — ${l.business || "Attività"}\n` +
-            `    📱 \`${l.phone || "No tel"}\` • ${l.plan || "Bozza"}\n` +
-            `    Stato: *${l.status || "Nuovo"}*`
+            `<b>${i + 1}.</b> ${emoji} <b>${escapeHtml(l.name || "N/D")}</b> — ${escapeHtml(l.business || "Attività")}\n` +
+            `    📱 <code>${escapeHtml(l.phone || "No tel")}</code> • ${escapeHtml(l.plan || "Bozza")}\n` +
+            `    Stato: <b>${escapeHtml(l.status || "Nuovo")}</b>`
           );
 
           // Add a direct button to manage this specific lead
@@ -354,6 +358,8 @@ export async function handleTelegramWebhook(update: any) {
 
         await answerTelegramCallback(cq.id, `Pagina ${page + 1}`);
         await sendTelegramMessage(lines.join("\n\n"), { inline_keyboard: keyboard });
+      } else {
+        await answerTelegramCallback(cq.id, "Database non disponibile.");
       }
       return { ok: true };
     }
@@ -369,14 +375,14 @@ export async function handleTelegramWebhook(update: any) {
         const countCompletati = list.filter((l) => l.status === "Completato").length;
 
         const text = [
-          "📊 *STATISTICHE RICHIESTE BOZZA*",
+          "📊 <b>STATISTICHE RICHIESTE BOZZA</b>",
           "━━━━━━━━━━━━━━━━━━━━━━",
-          `🆕 *Nuovi da contattare:* ${countNuovi}`,
-          `🟡 *In lavorazione:* ${countInLavoro}`,
-          `🎨 *Bozze pronte da presentare:* ${countBozza}`,
-          `✅ *Progetti completati:* ${countCompletati}`,
+          `🆕 <b>Nuovi da contattare:</b> ${countNuovi}`,
+          `🟡 <b>In lavorazione:</b> ${countInLavoro}`,
+          `🎨 <b>Bozze pronte da presentare:</b> ${countBozza}`,
+          `✅ <b>Progetti completati:</b> ${countCompletati}`,
           "━━━━━━━━━━━━━━━━━━━━━━",
-          `📈 *Totale richieste nel database:* ${list.length}`,
+          `📈 <b>Totale richieste nel database:</b> ${list.length}`,
         ].join("\n");
 
         await answerTelegramCallback(cq.id, "Statistiche caricate");
@@ -405,7 +411,7 @@ export async function handleTelegramWebhook(update: any) {
 
     if (text === "/start" || text === "/menu" || text === "/aiuto") {
       const welcome = [
-        "👋 *Benvenuto nel pannello di controllo southdv.studio!*",
+        "👋 <b>Benvenuto nel pannello di controllo southdv.studio!</b>",
         "",
         "Da qui puoi gestire tutte le richieste di bozza arrivate sul sito, passate e future.",
         "",
@@ -423,7 +429,6 @@ export async function handleTelegramWebhook(update: any) {
     }
 
     if (text === "/leads" || text === "/richieste") {
-      // Trigger list callback
       return await handleTelegramWebhook({
         callback_query: {
           id: "cmd_" + Date.now(),
