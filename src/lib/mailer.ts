@@ -17,8 +17,8 @@ export interface LeadEmailData {
 }
 
 export async function sendLeadNotification(lead: LeadEmailData): Promise<{ success: boolean; error?: string }> {
-  const recipient = process.env.NOTIFICATION_EMAIL || process.env.SMTP_USER || "postmaster@southdvstudio.eu";
-  const senderEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || "postmaster@southdvstudio.eu";
+  const recipient = "management@southdvstudio.eu";
+  const senderEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || "management@southdvstudio.eu";
   const subject = `🔔 Nuova Richiesta Bozza: ${lead.business || lead.name} (${lead.plan || "Bozza"})`;
 
   // Clean WhatsApp number if phone is provided
