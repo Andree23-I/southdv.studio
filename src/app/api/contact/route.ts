@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
 import { sendLeadNotification } from "@/lib/mailer";
+import { sendTelegramNotification } from "@/lib/telegram";
 import fs from "fs";
 import path from "path";
 
@@ -91,26 +92,38 @@ export async function POST(req: Request) {
       // Ignored if on read-only serverless environment
     }
 
-    // Send immediate email notification to management@southdvstudio.eu
+    // Send immediate email & Telegram notifications
     let emailSent = false;
     let emailError: string | null = null;
+    let telegramSent = false;
+
+    const leadPayload = {
+      ...leadRecord,
+      category,
+      hasExistingSite,
+      assetsReady,
+      contactPreference,
+      notes,
+    };
+
     try {
-      const emailRes = await sendLeadNotification({
-        ...leadRecord,
-        category,
-        hasExistingSite,
-        assetsReady,
-        contactPreference,
-        notes,
-      });
-      emailSent = emailRes.success;
-      if (!emailRes.success) {
-        emailError = emailRes.error || "Email not sent";
-        console.warn("Avviso invio email lead:", emailRes.error);
+      const [emailRes, telegramRes] = await Promise.allSettled([
+        sendLeadNotification(leadPayload),
+        sendTelegramNotification(leadPayload),
+      ]);
+
+      if (emailRes.status === "fulfilled") {
+        emailSent = emailRes.value.success;
+        if (!emailRes.value.success) {
+          emailError = emailRes.value.error || "Email non inviata";
+        }
       }
-    } catch (mailErr: any) {
-      emailError = mailErr?.message || "Eccezione durante invio email";
-      console.error("Errore imprevisto invio email notifica:", mailErr);
+
+      if (telegramRes.status === "fulfilled") {
+        telegramSent = telegramRes.value.success;
+      }
+    } catch (notifErr: any) {
+      console.error("Errore durante invio notifiche:", notifErr);
     }
 
     return NextResponse.json({
@@ -118,6 +131,7 @@ export async function POST(req: Request) {
       id: leadId,
       savedToCloud,
       emailSent,
+      telegramSent,
       emailError,
       message: "Richiesta bozza ricevuta con successo!",
     });
