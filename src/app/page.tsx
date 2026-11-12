@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import ParallaxScrollSection from "@/components/ParallaxScrollSection";
 import InteractiveStepForm from "@/components/InteractiveStepForm";
-import { AdjustableGlassDashboard } from "@/components/ui/adjustable-glass-dashboard";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -603,27 +602,6 @@ export default function HomePage() {
               </p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* =========================================================================
-          STUDIO WORKSPACE GLASS SHOWCASE (ADJUSTABLE GLASS DASHBOARD)
-         ========================================================================= */}
-      <section className="py-16 sm:py-24 border-t-2 border-black relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-black text-white border border-black shadow-[2px_2px_0px_0px_#1c9cf0]">
-              ✦ Dashboard Operativa
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-3">
-              Monitora Progetti, Obiettivi e Performance in Tempo Reale
-            </h2>
-            <p className="mt-3 text-xs sm:text-sm text-zinc-700 font-mono leading-relaxed">
-              Ogni progetto consegnato include pannelli moderni, statistiche esportabili e interfacce vetro configurabili direttamente dalla nostra area studio.
-            </p>
-          </div>
-
-          <AdjustableGlassDashboard />
         </div>
       </section>
 
