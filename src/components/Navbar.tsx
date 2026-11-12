@@ -42,41 +42,55 @@ export default function Navbar() {
     }
 
     if (pathname === "/") {
-      const handleScrollOrHash = () => {
-        const hash = window.location.hash;
-        if (hash === "#servizi") {
-          setActiveTab("servizi");
-          return;
-        }
-        if (hash === "#processo") {
-          setActiveTab("processo");
-          return;
-        }
+      let rafId: number | null = null;
+      let cachedServiziTop = 800;
+      let cachedProcessoTop = 1800;
 
-        const scrollY = window.scrollY;
+      const measurePositions = () => {
         const offset = 220;
-
         const serviziEl = document.getElementById("servizi");
         const processoEl = document.getElementById("processo");
+        if (serviziEl) cachedServiziTop = serviziEl.offsetTop - offset;
+        if (processoEl) cachedProcessoTop = processoEl.offsetTop - offset;
+      };
 
-        const serviziTop = serviziEl ? serviziEl.offsetTop - offset : 800;
-        const processoTop = processoEl ? processoEl.offsetTop - offset : 1800;
+      measurePositions();
 
-        if (scrollY >= processoTop) {
-          setActiveTab("processo");
-        } else if (scrollY >= serviziTop) {
-          setActiveTab("servizi");
-        } else {
-          setActiveTab("home");
-        }
+      const handleScrollOrHash = () => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          const hash = window.location.hash;
+          if (hash === "#servizi") {
+            setActiveTab((prev) => (prev !== "servizi" ? "servizi" : prev));
+            return;
+          }
+          if (hash === "#processo") {
+            setActiveTab((prev) => (prev !== "processo" ? "processo" : prev));
+            return;
+          }
+
+          const scrollY = window.scrollY;
+          let nextTab = "home";
+          if (scrollY >= cachedProcessoTop) {
+            nextTab = "processo";
+          } else if (scrollY >= cachedServiziTop) {
+            nextTab = "servizi";
+          }
+
+          setActiveTab((prev) => (prev !== nextTab ? nextTab : prev));
+        });
       };
 
       handleScrollOrHash();
       window.addEventListener("scroll", handleScrollOrHash, { passive: true });
+      window.addEventListener("resize", measurePositions, { passive: true });
       window.addEventListener("hashchange", handleScrollOrHash);
 
       return () => {
+        if (rafId !== null) cancelAnimationFrame(rafId);
         window.removeEventListener("scroll", handleScrollOrHash);
+        window.removeEventListener("resize", measurePositions);
         window.removeEventListener("hashchange", handleScrollOrHash);
       };
     }

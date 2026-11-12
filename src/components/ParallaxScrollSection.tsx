@@ -62,8 +62,8 @@ export default function ParallaxScrollSection() {
       <div className="flex flex-col gap-3 sm:gap-5 relative z-10">
         {/* ROW 1: Black text gliding left */}
         <motion.div
-          style={{ x: xLeft1 }}
-          className="flex whitespace-nowrap text-4xl sm:text-7xl md:text-8xl text-black uppercase"
+          style={{ x: xLeft1, willChange: "transform" }}
+          className="flex whitespace-nowrap text-4xl sm:text-7xl md:text-8xl text-black uppercase transform-gpu"
         >
           <span className="flex items-center gap-6 pr-6">
             <span>CODICE MODERNO</span>
@@ -87,8 +87,8 @@ export default function ParallaxScrollSection() {
 
         {/* ROW 2: High-contrast Twitter Blue bar gliding right */}
         <motion.div
-          style={{ x: xRight }}
-          className="flex whitespace-nowrap text-4xl sm:text-7xl md:text-8xl uppercase"
+          style={{ x: xRight, willChange: "transform" }}
+          className="flex whitespace-nowrap text-4xl sm:text-7xl md:text-8xl uppercase transform-gpu"
         >
           <span className="flex items-center gap-6 pr-6 text-[#1c9cf0]">
             <span className="bg-[#1c9cf0] text-white px-4 py-0.5 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
@@ -114,8 +114,8 @@ export default function ParallaxScrollSection() {
 
         {/* ROW 3: Twitter Blue text gliding left */}
         <motion.div
-          style={{ x: xLeft2 }}
-          className="flex whitespace-nowrap text-4xl sm:text-7xl md:text-8xl text-[#1c9cf0] uppercase"
+          style={{ x: xLeft2, willChange: "transform" }}
+          className="flex whitespace-nowrap text-4xl sm:text-7xl md:text-8xl text-[#1c9cf0] uppercase transform-gpu"
         >
           <span className="flex items-center gap-6 pr-6">
             <span>SOUTHDV.STUDIO</span>

@@ -161,7 +161,7 @@ export function VaporizeAnimationText({
 
       const data = imgDataObj.data;
       const newParticles: Particle[] = [];
-      const step = Math.max(2, Math.floor(2.2 * dpr));
+      const step = logicalW < 768 ? Math.max(3, Math.floor(2.8 * dpr)) : Math.max(2, Math.floor(2.4 * dpr));
 
       for (let py = 0; py < scanH; py += step) {
         for (let px = 0; px < scanW; px += step) {

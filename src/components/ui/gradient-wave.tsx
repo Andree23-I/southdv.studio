@@ -427,6 +427,10 @@ class Gradient {
   mesh: any;
   time = 0;
   last = 0;
+  lastRender = 0;
+  targetInterval = 1000 / 30; // ~30 FPS target for ambient background wave (cuts GPU cycles in half)
+  isScrolling = false;
+  scrollTimeout?: ReturnType<typeof setTimeout>;
   animationId?: number;
   isPlaying = false;
   handleResize: () => void;
@@ -629,41 +633,99 @@ void main() {
   }
 
   resize(): void {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
+    const rawWidth = typeof window !== "undefined" ? window.innerWidth : 1280;
+    const rawHeight = typeof window !== "undefined" ? window.innerHeight : 720;
+
+    // Scale canvas down slightly on large/high-DPI screens to drastically reduce fragment fill rate.
+    // Since ambient waves are soft and blurred, a 960px internal buffer looks identical to 4K
+    const maxDimension = 960;
+    const scale = Math.min(1, maxDimension / Math.max(rawWidth, rawHeight, 1));
+    const width = Math.max(320, Math.round(rawWidth * scale));
+    const height = Math.max(240, Math.round(rawHeight * scale));
+
     this.minigl.setSize(width, height);
     this.minigl.setOrthographicCamera();
 
-    const xSegCount = Math.ceil(width * 0.02);
-    const ySegCount = Math.ceil(height * 0.05);
+    // Cap mesh segments: instead of raw width * 0.02 (which created thousands of vertex noise evaluations),
+    // use an optimized cap that keeps the organic curves without overloading low-power devices
+    const xSegCount = Math.min(22, Math.max(8, Math.ceil(width * 0.012)));
+    const ySegCount = Math.min(28, Math.max(10, Math.ceil(height * 0.02)));
     this.mesh.geometry.setTopology(xSegCount, ySegCount);
     this.mesh.geometry.setSize(width, height);
-    this.mesh.material.uniforms.u_shadow_power.value = width < 600 ? 5 : 6;
+    this.mesh.material.uniforms.u_shadow_power.value = rawWidth < 600 ? 5 : 6;
   }
+
+  handleVisibilityChange = (): void => {
+    if (typeof document === "undefined") return;
+    if (document.hidden) {
+      if (this.animationId) {
+        cancelAnimationFrame(this.animationId);
+        this.animationId = undefined;
+      }
+    } else if (this.isPlaying && !this.animationId) {
+      this.last = performance.now();
+      this.lastRender = performance.now();
+      this.animationId = requestAnimationFrame(this.animate);
+    }
+  };
+
+  handleScroll = (): void => {
+    this.isScrolling = true;
+    if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
+    this.scrollTimeout = setTimeout(() => {
+      this.isScrolling = false;
+    }, 120);
+  };
 
   animate = (timestamp: number): void => {
     if (!this.isPlaying) return;
 
-    this.time += Math.min(timestamp - this.last, 1000 / 15);
-    this.last = timestamp;
-    this.mesh.material.uniforms.u_time.value = this.time;
-    this.minigl.render();
+    // During active scroll, throttle frame rate to prioritize 60fps scrolling
+    const interval = this.isScrolling ? 100 : this.targetInterval;
+    const elapsed = timestamp - this.lastRender;
+
+    if (elapsed >= interval) {
+      this.time += Math.min(timestamp - this.last, 1000 / 15);
+      this.last = timestamp;
+      this.lastRender = timestamp - (elapsed % interval);
+      this.mesh.material.uniforms.u_time.value = this.time;
+      this.minigl.render();
+    }
 
     this.animationId = requestAnimationFrame(this.animate);
   };
 
   start(): void {
     this.isPlaying = true;
+    this.last = performance.now();
+    this.lastRender = performance.now();
     this.animationId = requestAnimationFrame(this.animate);
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    }
+    if (typeof window !== "undefined") {
+      window.addEventListener("scroll", this.handleScroll, { passive: true });
+    }
   }
 
   stop(): void {
     this.isPlaying = false;
     if (this.animationId) {
       cancelAnimationFrame(this.animationId);
+      this.animationId = undefined;
     }
-    if (typeof window !== "undefined" && this.handleResize) {
-      window.removeEventListener("resize", this.handleResize);
+    if (this.scrollTimeout) {
+      clearTimeout(this.scrollTimeout);
+    }
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", this.handleVisibilityChange);
+    }
+    if (typeof window !== "undefined") {
+      window.removeEventListener("scroll", this.handleScroll);
+      if (this.handleResize) {
+        window.removeEventListener("resize", this.handleResize);
+      }
     }
   }
 }

@@ -356,7 +356,7 @@ export default function HomePage() {
       {/* =========================================================================
           SERVICES SECTION (NEO-BRUTALIST CARDS)
          ========================================================================= */}
-      <section id="servizi" className="py-20 sm:py-28 scroll-mt-24">
+      <section id="servizi" className="py-20 sm:py-28 scroll-mt-24 content-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
@@ -466,7 +466,7 @@ export default function HomePage() {
       {/* =========================================================================
           FEATURED PROJECTS (NEO-BRUTALIST GALLERY)
          ========================================================================= */}
-      <section className="py-20 border-t-2 border-black glass-surface">
+      <section className="py-20 border-t-2 border-black glass-surface content-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
             <div>
@@ -512,6 +512,8 @@ export default function HomePage() {
                         src={p.image}
                         alt={`Screenshot e showcase del sito web ${p.title} - ${p.category} realizzato da southdv.studio`}
                         fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        loading="lazy"
                         unoptimized
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -575,7 +577,7 @@ export default function HomePage() {
       {/* =========================================================================
           WORK PROCESS (3 STEPS)
          ========================================================================= */}
-      <section id="processo" className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t-2 border-black scroll-mt-24">
+      <section id="processo" className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t-2 border-black scroll-mt-24 content-auto">
         <div className="max-w-2xl mb-16">
           <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
             ✦ Come Lavoriamo
@@ -608,7 +610,7 @@ export default function HomePage() {
       {/* =========================================================================
           INTERACTIVE STEP FORM SECTION (ZERO ANTICIPO BOZZA WIZARD)
          ========================================================================= */}
-      <section id="richiedi-bozza" className="py-20 sm:py-28 border-t-2 border-black glass-surface scroll-mt-24">
+      <section id="richiedi-bozza" className="py-20 sm:py-28 border-t-2 border-black glass-surface scroll-mt-24 content-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="inline-block px-3 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
