@@ -1,8 +1,48 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Instagram, MapPin, Sparkles } from "lucide-react";
+import { DEFAULT_PRICING, PricingConfig } from "@/lib/pricingTypes";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const [pricing, setPricing] = useState<PricingConfig>(DEFAULT_PRICING);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadPricing = () => {
+      fetch("/api/pricing", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (mounted && data?.pricing) {
+            setPricing(data.pricing);
+          }
+        })
+        .catch(() => {});
+    };
+
+    loadPricing();
+
+    const onPricingUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<PricingConfig>).detail;
+      if (mounted && detail) {
+        setPricing(detail);
+      }
+    };
+
+    window.addEventListener("southdv-pricing-updated", onPricingUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener("southdv-pricing-updated", onPricingUpdated);
+    };
+  }, []);
+
+  const oneTimeStarting = pricing.oneTime?.[0]?.price || "640€";
+  const subSmart = pricing.subscription?.[0] || { name: "Vetrina Smart", priceMonthly: "59,99€" };
+  const subPro = pricing.subscription?.[1] || { name: "Vetrina Pro", priceMonthly: "79,99€" };
+  const subStore = pricing.subscription?.[2] || { name: "E-Commerce Store", priceMonthly: "109,99€" };
 
   return (
     <footer className="mt-28 border-t-2 border-black glass-surface text-black font-sans">
@@ -96,10 +136,26 @@ export default function Footer() {
               Piani
             </h4>
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
-              <li><Link href="/prezzi" className="hover:text-black font-bold text-black">✦ Una Tantum (da 640€)</Link></li>
-              <li><Link href="/prezzi" className="hover:text-black">Vetrina Smart (59,99€)</Link></li>
-              <li><Link href="/prezzi" className="hover:text-black">Vetrina Pro (79,99€)</Link></li>
-              <li><Link href="/prezzi" className="hover:text-black">E-Commerce Store</Link></li>
+              <li>
+                <Link href="/prezzi" className="hover:text-black font-bold text-black">
+                  ✦ Una Tantum (da {oneTimeStarting})
+                </Link>
+              </li>
+              <li>
+                <Link href="/prezzi" className="hover:text-black">
+                  {subSmart.name} ({subSmart.priceMonthly})
+                </Link>
+              </li>
+              <li>
+                <Link href="/prezzi" className="hover:text-black">
+                  {subPro.name} ({subPro.priceMonthly})
+                </Link>
+              </li>
+              <li>
+                <Link href="/prezzi" className="hover:text-black">
+                  {subStore.name} ({subStore.priceMonthly})
+                </Link>
+              </li>
             </ul>
           </div>
 

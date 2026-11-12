@@ -368,6 +368,9 @@ export default function AdminDashboardClient() {
         setPricingSuccessMsg("Prezzi salvati con successo e sincronizzati sul sito!");
         setIsCloudPricing(Boolean(data.isCloud));
         showToast("Listino Prezzi salvato e sincronizzato!");
+        window.dispatchEvent(
+          new CustomEvent("southdv-pricing-updated", { detail: pricingConfig })
+        );
         setTimeout(() => setPricingSuccessMsg(null), 5000);
       } else {
         alert(data.error || "Errore nel salvataggio dei prezzi");

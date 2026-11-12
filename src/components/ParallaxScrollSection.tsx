@@ -1,10 +1,39 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { DEFAULT_PRICING, PricingConfig } from "@/lib/pricingTypes";
 
 export default function ParallaxScrollSection() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [subSmartPrice, setSubSmartPrice] = useState(
+    DEFAULT_PRICING.subscription?.[0]?.priceMonthly || "59,99€"
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (mounted && data?.pricing?.subscription?.[0]?.priceMonthly) {
+          setSubSmartPrice(data.pricing.subscription[0].priceMonthly);
+        }
+      })
+      .catch(() => {});
+
+    const onPricingUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<PricingConfig>).detail;
+      if (mounted && detail?.subscription?.[0]?.priceMonthly) {
+        setSubSmartPrice(detail.subscription[0].priceMonthly);
+      }
+    };
+
+    window.addEventListener("southdv-pricing-updated", onPricingUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener("southdv-pricing-updated", onPricingUpdated);
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -63,7 +92,7 @@ export default function ParallaxScrollSection() {
         >
           <span className="flex items-center gap-6 pr-6 text-[#1c9cf0]">
             <span className="bg-[#1c9cf0] text-white px-4 py-0.5 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-              DA 59,99€ AL MESE
+              DA {subSmartPrice.toUpperCase()} AL MESE
             </span>
             <span className="text-black">■</span>
             <span>HOSTING CLOUD INCLUSO</span>
@@ -75,7 +104,7 @@ export default function ParallaxScrollSection() {
             <span>ASSISTENZA CONTINUA</span>
             <span className="text-black">■</span>
             <span className="bg-[#1c9cf0] text-white px-4 py-0.5 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-              DA 59,99€ AL MESE
+              DA {subSmartPrice.toUpperCase()} AL MESE
             </span>
             <span className="text-black">■</span>
             <span>HOSTING CLOUD INCLUSO</span>
