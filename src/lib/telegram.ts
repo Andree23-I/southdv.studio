@@ -1,60 +1,105 @@
 import { LeadEmailData } from "./mailer";
+import { getSupabaseClient } from "./supabase";
+
+export interface LeadRecord {
+  id: string;
+  name: string;
+  business: string;
+  email: string;
+  phone?: string | null;
+  plan: string;
+  date?: string;
+  status: "Nuovo" | "In Lavorazione" | "Bozza Pronta" | "Completato" | string;
+  notes?: string;
+  created_at?: string;
+}
+
+function getTelegramConfig() {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  return { botToken, chatId };
+}
+
+export function formatLeadCard(lead: Partial<LeadRecord>) {
+  const cleanPhone = lead.phone ? lead.phone.replace(/[^0-9]/g, "") : null;
+  const phoneFormatted = cleanPhone
+    ? cleanPhone.startsWith("39")
+      ? cleanPhone
+      : "39" + cleanPhone
+    : null;
+
+  const whatsappLink = phoneFormatted ? `https://wa.me/${phoneFormatted}` : null;
+
+  let statusEmoji = "🆕";
+  if (lead.status === "In Lavorazione") statusEmoji = "🟡";
+  if (lead.status === "Bozza Pronta") statusEmoji = "🎨";
+  if (lead.status === "Completato") statusEmoji = "✅";
+
+  const lines = [
+    `📌 *RICHIESTA BOZZA #${(lead.id || "").replace("lead-", "").slice(-6)}*`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `👤 *Cliente:* ${lead.name || "N/D"}`,
+    `🏢 *Attività:* ${lead.business || "Non specificata"}`,
+    `📱 *Telefono:* ${lead.phone || "Non fornito"}`,
+    `✉️ *Email:* ${lead.email || "N/D"}`,
+    `💰 *Piano:* ${lead.plan || "Bozza Personalizzata"}`,
+    `🏷️ *Stato Attuale:* ${statusEmoji} *${lead.status || "Nuovo"}*`,
+  ];
+
+  if (lead.notes) {
+    lines.push(`📝 *Dettagli:* ${lead.notes}`);
+  }
+  if (lead.date || lead.created_at) {
+    lines.push(`📅 *Data:* ${lead.date || (lead.created_at || "").slice(0, 10)}`);
+  }
+
+  const inlineKeyboard: any[][] = [];
+
+  // Row 1: Quick Contact Actions
+  const contactRow: any[] = [];
+  if (whatsappLink) {
+    contactRow.push({ text: "💬 WhatsApp", url: whatsappLink });
+  }
+  if (cleanPhone) {
+    contactRow.push({ text: "📞 Chiama", url: `tel:+${phoneFormatted}` });
+  }
+  if (contactRow.length > 0) {
+    inlineKeyboard.push(contactRow);
+  }
+
+  // Row 2: Status toggles
+  const leadId = lead.id || "";
+  inlineKeyboard.push([
+    { text: "🟡 In Lavoro", callback_data: `st:${leadId}:In Lavorazione` },
+    { text: "🎨 Bozza Pronta", callback_data: `st:${leadId}:Bozza Pronta` },
+    { text: "✅ Completa", callback_data: `st:${leadId}:Completato` },
+  ]);
+
+  // Row 3: Navigation
+  inlineKeyboard.push([
+    { text: "📋 Tutte le Richieste", callback_data: "list:0" },
+    { text: "🟡 Solo da Lavorare", callback_data: "filter:pending:0" },
+  ]);
+
+  return {
+    text: lines.join("\n"),
+    reply_markup: { inline_keyboard: inlineKeyboard },
+  };
+}
 
 export async function sendTelegramNotification(
   lead: LeadEmailData
 ): Promise<{ success: boolean; error?: string }> {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
+  const { botToken, chatId } = getTelegramConfig();
   if (!botToken || !chatId) {
-    // Non configurato nelle variabili d'ambiente, salta silenziosamente
     return { success: false, error: "Telegram bot token o chat ID non configurati." };
   }
 
   try {
-    const cleanPhone = lead.phone ? lead.phone.replace(/[^0-9]/g, "") : null;
-    const phoneFormatted = cleanPhone
-      ? cleanPhone.startsWith("39")
-        ? cleanPhone
-        : "39" + cleanPhone
-      : null;
-
-    const whatsappLink = phoneFormatted
-      ? `https://wa.me/${phoneFormatted}`
-      : null;
-
-    const lines: string[] = [
-      "🔥 *NUOVA RICHIESTA BOZZA SU SOUTHDV.STUDIO*",
-      "━━━━━━━━━━━━━━━━━━━━━━",
-      `👤 *Nome:* ${lead.name || "N/D"}`,
-      `🏢 *Attività:* ${lead.business || "Non specificata"}`,
-      `✉️ *Email:* ${lead.email || "N/D"}`,
-      `📱 *Telefono:* ${lead.phone || "Non fornito"}`,
-      `💰 *Piano:* ${lead.plan || "Bozza Personalizzata"}`,
-    ];
-
-    if (lead.category) {
-      lines.push(`🎯 *Settore:* ${lead.category}`);
-    }
-    if (lead.hasExistingSite) {
-      lines.push(`🌐 *Ha già un sito:* ${lead.hasExistingSite}`);
-    }
-    if (lead.assetsReady) {
-      lines.push(`📦 *Materiale pronto:* ${lead.assetsReady}`);
-    }
-    if (lead.contactPreference) {
-      lines.push(`💬 *Preferenza contatto:* ${lead.contactPreference}`);
-    }
-    if (lead.notes) {
-      lines.push(`📝 *Note/Dettagli:* ${lead.notes}`);
-    }
-
-    lines.push("━━━━━━━━━━━━━━━━━━━━━━");
-    if (whatsappLink) {
-      lines.push(`👉 [Apri chat WhatsApp con il cliente](${whatsappLink})`);
-    }
-
-    const text = lines.join("\n");
+    const card = formatLeadCard({
+      ...lead,
+      status: "Nuovo",
+    });
 
     const response = await fetch(
       `https://api.telegram.org/bot${botToken}/sendMessage`,
@@ -63,8 +108,9 @@ export async function sendTelegramNotification(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: text,
+          text: card.text,
           parse_mode: "Markdown",
+          reply_markup: card.reply_markup,
           disable_web_page_preview: true,
         }),
       }
@@ -81,4 +127,324 @@ export async function sendTelegramNotification(
     console.error("Eccezione durante invio Telegram:", err);
     return { success: false, error: err?.message || "Errore sconosciuto" };
   }
+}
+
+export async function sendTelegramMessage(
+  text: string,
+  replyMarkup?: any
+): Promise<any> {
+  const { botToken, chatId } = getTelegramConfig();
+  if (!botToken || !chatId) return null;
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: "Markdown",
+        reply_markup: replyMarkup,
+        disable_web_page_preview: true,
+      }),
+    });
+    return await res.json();
+  } catch (e) {
+    console.error("sendTelegramMessage error:", e);
+    return null;
+  }
+}
+
+export async function editTelegramMessage(
+  messageId: number,
+  text: string,
+  replyMarkup?: any
+): Promise<any> {
+  const { botToken, chatId } = getTelegramConfig();
+  if (!botToken || !chatId) return null;
+
+  try {
+    const res = await fetch(
+      `https://api.telegram.org/bot${botToken}/editMessageText`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          message_id: messageId,
+          text,
+          parse_mode: "Markdown",
+          reply_markup: replyMarkup,
+          disable_web_page_preview: true,
+        }),
+      }
+    );
+    return await res.json();
+  } catch (e) {
+    console.error("editTelegramMessage error:", e);
+    return null;
+  }
+}
+
+export async function answerTelegramCallback(
+  callbackQueryId: string,
+  text: string
+): Promise<any> {
+  const { botToken } = getTelegramConfig();
+  if (!botToken) return null;
+
+  try {
+    await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        callback_query_id: callbackQueryId,
+        text,
+        show_alert: false,
+      }),
+    });
+  } catch (e) {
+    console.error("answerTelegramCallback error:", e);
+  }
+}
+
+/**
+ * Handles incoming webhook updates from Telegram (messages and button clicks)
+ */
+export async function handleTelegramWebhook(update: any) {
+  const { chatId } = getTelegramConfig();
+  if (!chatId) return { ok: false, error: "No chatId" };
+
+  const supabase = getSupabaseClient();
+
+  // 1. Handle Callback Query (Button click)
+  if (update.callback_query) {
+    const cq = update.callback_query;
+    const fromId = String(cq.from?.id || "");
+    if (fromId !== String(chatId)) {
+      await answerTelegramCallback(cq.id, "Non autorizzato.");
+      return { ok: false, error: "Unauthorized" };
+    }
+
+    const data: string = cq.data || "";
+    const messageId = cq.message?.message_id;
+
+    // A. Update Lead Status
+    if (data.startsWith("st:")) {
+      const parts = data.split(":");
+      const leadId = parts[1];
+      const newStatus = parts[2];
+
+      if (supabase && leadId && newStatus) {
+        await supabase.from("leads").update({ status: newStatus }).eq("id", leadId);
+
+        // Fetch updated lead to re-render card
+        const { data: updatedLead } = await supabase
+          .from("leads")
+          .select("*")
+          .eq("id", leadId)
+          .single();
+
+        await answerTelegramCallback(cq.id, `✅ Stato: ${newStatus}`);
+
+        if (updatedLead && messageId) {
+          const card = formatLeadCard(updatedLead);
+          await editTelegramMessage(messageId, card.text, card.reply_markup);
+        }
+      } else {
+        await answerTelegramCallback(cq.id, "Errore salvataggio.");
+      }
+      return { ok: true };
+    }
+
+    // B. View single lead
+    if (data.startsWith("view:")) {
+      const leadId = data.replace("view:", "");
+      if (supabase && leadId) {
+        const { data: lead } = await supabase
+          .from("leads")
+          .select("*")
+          .eq("id", leadId)
+          .single();
+
+        if (lead) {
+          const card = formatLeadCard(lead);
+          await sendTelegramMessage(card.text, card.reply_markup);
+          await answerTelegramCallback(cq.id, `Caricata richiesta di ${lead.name}`);
+        } else {
+          await answerTelegramCallback(cq.id, "Richiesta non trovata.");
+        }
+      }
+      return { ok: true };
+    }
+
+    // C. List leads (with pagination)
+    if (data.startsWith("list:") || data.startsWith("filter:")) {
+      const isFilterPending = data.startsWith("filter:pending");
+      const pageStr = data.split(":").pop() || "0";
+      const page = parseInt(pageStr, 10) || 0;
+      const pageSize = 5;
+
+      if (supabase) {
+        let query = supabase
+          .from("leads")
+          .select("*", { count: "exact" })
+          .order("created_at", { ascending: false });
+
+        if (isFilterPending) {
+          query = query.in("status", ["Nuovo", "In Lavorazione"]);
+        }
+
+        const from = page * pageSize;
+        const to = from + pageSize - 1;
+        const { data: leads, count } = await query.range(from, to);
+
+        const totalCount = count || (leads ? leads.length : 0);
+        const totalPages = Math.ceil(totalCount / pageSize);
+
+        if (!leads || leads.length === 0) {
+          await answerTelegramCallback(cq.id, "Nessuna richiesta trovata.");
+          await sendTelegramMessage("📭 Nessuna richiesta trovata in questa categoria.");
+          return { ok: true };
+        }
+
+        const lines = [
+          isFilterPending
+            ? `🟡 *RICHIESTE DA LAVORARE (Pagina ${page + 1}/${Math.max(1, totalPages)})*`
+            : `📋 *TUTTE LE RICHIESTE RICEVUTE (Pagina ${page + 1}/${Math.max(1, totalPages)})*`,
+          "━━━━━━━━━━━━━━━━━━━━━━",
+        ];
+
+        const keyboard: any[][] = [];
+
+        leads.forEach((l: any, i: number) => {
+          let emoji = "🆕";
+          if (l.status === "In Lavorazione") emoji = "🟡";
+          if (l.status === "Bozza Pronta") emoji = "🎨";
+          if (l.status === "Completato") emoji = "✅";
+
+          lines.push(
+            `*${i + 1}.* ${emoji} *${l.name || "N/D"}* — ${l.business || "Attività"}\n` +
+            `    📱 \`${l.phone || "No tel"}\` • ${l.plan || "Bozza"}\n` +
+            `    Stato: *${l.status || "Nuovo"}*`
+          );
+
+          // Add a direct button to manage this specific lead
+          keyboard.push([
+            { text: `👉 Gestisci: ${l.name}`, callback_data: `view:${l.id}` }
+          ]);
+        });
+
+        // Pagination buttons
+        const navRow: any[] = [];
+        const baseKey = isFilterPending ? "filter:pending" : "list";
+        if (page > 0) {
+          navRow.push({ text: "⬅️ Precedenti", callback_data: `${baseKey}:${page - 1}` });
+        }
+        if (page + 1 < totalPages) {
+          navRow.push({ text: "Successive ➡️", callback_data: `${baseKey}:${page + 1}` });
+        }
+        if (navRow.length > 0) {
+          keyboard.push(navRow);
+        }
+
+        keyboard.push([
+          { text: "📊 Statistiche Rapide", callback_data: "stats:0" },
+        ]);
+
+        await answerTelegramCallback(cq.id, `Pagina ${page + 1}`);
+        await sendTelegramMessage(lines.join("\n\n"), { inline_keyboard: keyboard });
+      }
+      return { ok: true };
+    }
+
+    // D. Stats
+    if (data.startsWith("stats")) {
+      if (supabase) {
+        const { data: allLeads } = await supabase.from("leads").select("status");
+        const list = allLeads || [];
+        const countNuovi = list.filter((l) => l.status === "Nuovo").length;
+        const countInLavoro = list.filter((l) => l.status === "In Lavorazione").length;
+        const countBozza = list.filter((l) => l.status === "Bozza Pronta").length;
+        const countCompletati = list.filter((l) => l.status === "Completato").length;
+
+        const text = [
+          "📊 *STATISTICHE RICHIESTE BOZZA*",
+          "━━━━━━━━━━━━━━━━━━━━━━",
+          `🆕 *Nuovi da contattare:* ${countNuovi}`,
+          `🟡 *In lavorazione:* ${countInLavoro}`,
+          `🎨 *Bozze pronte da presentare:* ${countBozza}`,
+          `✅ *Progetti completati:* ${countCompletati}`,
+          "━━━━━━━━━━━━━━━━━━━━━━",
+          `📈 *Totale richieste nel database:* ${list.length}`,
+        ].join("\n");
+
+        await answerTelegramCallback(cq.id, "Statistiche caricate");
+        await sendTelegramMessage(text, {
+          inline_keyboard: [
+            [{ text: "🟡 Vedi quelle da lavorare", callback_data: "filter:pending:0" }],
+            [{ text: "📋 Vedi tutte le richieste", callback_data: "list:0" }],
+          ],
+        });
+      }
+      return { ok: true };
+    }
+
+    return { ok: true };
+  }
+
+  // 2. Handle Text Messages & Commands
+  if (update.message) {
+    const msg = update.message;
+    const fromId = String(msg.from?.id || "");
+    if (fromId !== String(chatId)) {
+      return { ok: false, error: "Unauthorized user" };
+    }
+
+    const text = (msg.text || "").trim();
+
+    if (text === "/start" || text === "/menu" || text === "/aiuto") {
+      const welcome = [
+        "👋 *Benvenuto nel pannello di controllo southdv.studio!*",
+        "",
+        "Da qui puoi gestire tutte le richieste di bozza arrivate sul sito, passate e future.",
+        "",
+        "Scegli un'opzione qui sotto:",
+      ].join("\n");
+
+      await sendTelegramMessage(welcome, {
+        inline_keyboard: [
+          [{ text: "📋 Tutte le Richieste Passate", callback_data: "list:0" }],
+          [{ text: "🟡 Solo Richieste da Lavorare", callback_data: "filter:pending:0" }],
+          [{ text: "📊 Statistiche & Conteggi", callback_data: "stats:0" }],
+        ],
+      });
+      return { ok: true };
+    }
+
+    if (text === "/leads" || text === "/richieste") {
+      // Trigger list callback
+      return await handleTelegramWebhook({
+        callback_query: {
+          id: "cmd_" + Date.now(),
+          from: msg.from,
+          data: "list:0",
+          message: msg,
+        },
+      });
+    }
+
+    if (text === "/stats" || text === "/statistiche") {
+      return await handleTelegramWebhook({
+        callback_query: {
+          id: "cmd_" + Date.now(),
+          from: msg.from,
+          data: "stats:0",
+          message: msg,
+        },
+      });
+    }
+  }
+
+  return { ok: true };
 }
