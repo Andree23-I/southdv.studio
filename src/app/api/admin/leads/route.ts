@@ -126,12 +126,26 @@ export async function DELETE(req: Request) {
   try {
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
+    const deleteAll = url.searchParams.get("all") === "true";
+
+    const supabase = getSupabaseClient();
+
+    if (deleteAll) {
+      if (supabase) {
+        await supabase.from("leads").delete().neq("id", "0");
+      }
+      try {
+        if (fs.existsSync(LOCAL_LEADS_FILE)) {
+          fs.writeFileSync(LOCAL_LEADS_FILE, JSON.stringify([], null, 2), "utf-8");
+        }
+      } catch {}
+      return NextResponse.json({ success: true, all: true });
+    }
 
     if (!id) {
       return NextResponse.json({ error: "ID mancante" }, { status: 400 });
     }
 
-    const supabase = getSupabaseClient();
     if (supabase) {
       await supabase.from("leads").delete().eq("id", id);
     }

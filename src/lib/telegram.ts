@@ -1,5 +1,7 @@
 import { LeadEmailData } from "./mailer";
 import { getSupabaseClient } from "./supabase";
+import fs from "fs";
+import path from "path";
 
 export interface LeadRecord {
   id: string;
@@ -82,6 +84,13 @@ export function formatLeadCard(lead: Partial<LeadRecord>) {
     { text: "📋 Tutte le Richieste", callback_data: "list:0" },
     { text: "🟡 Solo da Lavorare", callback_data: "filter:pending:0" },
   ]);
+
+  // Row 4: Delete single lead (triggers confirmation check)
+  if (leadId) {
+    inlineKeyboard.push([
+      { text: "🗑️ Elimina Questa Richiesta", callback_data: `del_one:prompt:${leadId}` },
+    ]);
+  }
 
   return {
     text: lines.join("\n"),
@@ -190,7 +199,8 @@ export async function editTelegramMessage(
 
 export async function answerTelegramCallback(
   callbackQueryId: string,
-  text: string
+  text: string,
+  showAlert: boolean = false
 ): Promise<any> {
   const { botToken } = getTelegramConfig();
   if (!botToken) return null;
@@ -202,12 +212,47 @@ export async function answerTelegramCallback(
       body: JSON.stringify({
         callback_query_id: callbackQueryId,
         text,
-        show_alert: false,
+        show_alert: showAlert,
       }),
     });
   } catch (e) {
     console.error("answerTelegramCallback error:", e);
   }
+}
+
+export async function sendOrEditMessage(
+  messageId: number | undefined,
+  text: string,
+  replyMarkup?: any
+): Promise<any> {
+  if (messageId) {
+    const res = await editTelegramMessage(messageId, text, replyMarkup);
+    if (res && res.ok) {
+      return res;
+    }
+  }
+  return await sendTelegramMessage(text, replyMarkup);
+}
+
+export function getMainMenu() {
+  const text = [
+    "👋 <b>Pannello di Controllo southdv.studio</b>",
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    "Da qui puoi gestire tutte le richieste di bozza arrivate sul sito, passate e future.",
+    "",
+    "Scegli un'opzione qui sotto:",
+  ].join("\n");
+
+  const reply_markup = {
+    inline_keyboard: [
+      [{ text: "📋 Tutte le Richieste Passate", callback_data: "list:0" }],
+      [{ text: "🟡 Solo Richieste da Lavorare", callback_data: "filter:pending:0" }],
+      [{ text: "📊 Statistiche & Conteggi", callback_data: "stats:0" }],
+      [{ text: "🗑️ Elimina Tutte le Richieste", callback_data: "del_all:prompt" }],
+    ],
+  };
+
+  return { text, reply_markup };
 }
 
 /**
@@ -224,7 +269,7 @@ export async function handleTelegramWebhook(update: any) {
     const cq = update.callback_query;
     const fromId = String(cq.from?.id || "");
     if (fromId !== String(chatId)) {
-      await answerTelegramCallback(cq.id, "Non autorizzato.");
+      await answerTelegramCallback(cq.id, "Non autorizzato.", true);
       return { ok: false, error: "Unauthorized" };
     }
 
@@ -254,7 +299,7 @@ export async function handleTelegramWebhook(update: any) {
           await editTelegramMessage(messageId, card.text, card.reply_markup);
         }
       } else {
-        await answerTelegramCallback(cq.id, "Errore salvataggio.");
+        await answerTelegramCallback(cq.id, "Errore salvataggio.", true);
       }
       return { ok: true };
     }
@@ -271,18 +316,156 @@ export async function handleTelegramWebhook(update: any) {
 
         if (lead) {
           const card = formatLeadCard(lead);
-          await sendTelegramMessage(card.text, card.reply_markup);
           await answerTelegramCallback(cq.id, `Caricata richiesta di ${lead.name}`);
+          await sendOrEditMessage(messageId, card.text, card.reply_markup);
         } else {
-          await answerTelegramCallback(cq.id, "Richiesta non trovata.");
+          await answerTelegramCallback(cq.id, "Richiesta non trovata.", true);
         }
       } else {
-        await answerTelegramCallback(cq.id, "Database non disponibile.");
+        await answerTelegramCallback(cq.id, "Database non disponibile.", true);
       }
       return { ok: true };
     }
 
-    // C. List leads (with pagination)
+    // C. Delete Single Lead - Confirmation Prompt
+    if (data.startsWith("del_one:prompt:")) {
+      const leadId = data.replace("del_one:prompt:", "");
+      let leadInfo = `ID #${escapeHtml(leadId)}`;
+      if (supabase && leadId) {
+        const { data: lead } = await supabase
+          .from("leads")
+          .select("*")
+          .eq("id", leadId)
+          .single();
+        if (lead) {
+          leadInfo = [
+            `👤 <b>Cliente:</b> ${escapeHtml(lead.name || "N/D")}`,
+            `🏢 <b>Attività:</b> ${escapeHtml(lead.business || "Non specificata")}`,
+            `📱 <b>Telefono:</b> <code>${escapeHtml(lead.phone || "Non fornito")}</code>`,
+            `✉️ <b>Email:</b> ${escapeHtml(lead.email || "N/D")}`,
+            `💰 <b>Piano:</b> ${escapeHtml(lead.plan || "Bozza")}`,
+          ].join("\n");
+        }
+      }
+
+      const promptText = [
+        "⚠️ <b>CONFERMA ELIMINAZIONE RICHIESTA</b>",
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        "Vuoi davvero eliminare definitivamente questa richiesta?",
+        "",
+        leadInfo,
+        "",
+        "🚨 <i>Questa operazione è definitiva e non potrà essere annullata.</i>",
+      ].join("\n");
+
+      const promptKeyboard = [
+        [{ text: "❌ SÌ, ELIMINA DEFINITIVAMENTE", callback_data: `del_one:confirm:${leadId}` }],
+        [{ text: "↩️ Annulla (Torna alla Scheda)", callback_data: `view:${leadId}` }],
+      ];
+
+      await answerTelegramCallback(cq.id, "Verifica richiesta");
+      await sendOrEditMessage(messageId, promptText, { inline_keyboard: promptKeyboard });
+      return { ok: true };
+    }
+
+    // D. Delete Single Lead - Confirmed Execution
+    if (data.startsWith("del_one:confirm:")) {
+      const leadId = data.replace("del_one:confirm:", "");
+      if (supabase && leadId) {
+        await supabase.from("leads").delete().eq("id", leadId);
+      }
+      try {
+        const localFile = path.join(process.cwd(), "src", "data", "leads_submissions.json");
+        if (fs.existsSync(localFile)) {
+          const local = JSON.parse(fs.readFileSync(localFile, "utf-8"));
+          const filtered = local.filter((l: any) => l.id !== leadId);
+          fs.writeFileSync(localFile, JSON.stringify(filtered, null, 2), "utf-8");
+        }
+      } catch {}
+
+      await answerTelegramCallback(cq.id, "Richiesta eliminata definitivamente.", true);
+
+      const successText = [
+        "🗑️ <b>RICHIESTA ELIMINATA</b>",
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        "La richiesta è stata eliminata definitivamente dal database.",
+      ].join("\n");
+
+      const successKeyboard = [
+        [{ text: "📋 Tutte le Richieste", callback_data: "list:0" }],
+        [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+      ];
+
+      await sendOrEditMessage(messageId, successText, { inline_keyboard: successKeyboard });
+      return { ok: true };
+    }
+
+    // E. Delete All Leads - Confirmation Prompt
+    if (data === "del_all:prompt") {
+      let totalCount = 0;
+      if (supabase) {
+        const { count } = await supabase.from("leads").select("*", { count: "exact", head: true });
+        totalCount = count || 0;
+      }
+
+      const promptText = [
+        "⚠️ <b>ATTENZIONE: ELIMINAZIONE TOTALE</b>",
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        `Stai per eliminare definitivamente <b>TUTTE LE RICHIESTE</b> (${totalCount} presenti nel database).`,
+        "",
+        "🚨 <b>Questa operazione è IRREVERSIBILE.</b> Tutti i dati storici dei clienti andranno persi per sempre.",
+        "",
+        "Sei assolutamente sicuro di voler procedere?",
+      ].join("\n");
+
+      const promptKeyboard = [
+        [{ text: "❌ SÌ, ELIMINA TUTTE LE RICHIESTE", callback_data: "del_all:confirm" }],
+        [{ text: "↩️ Annulla (Torna Indietro)", callback_data: "menu:show" }],
+      ];
+
+      await answerTelegramCallback(cq.id, "Verifica eliminazione totale", true);
+      await sendOrEditMessage(messageId, promptText, { inline_keyboard: promptKeyboard });
+      return { ok: true };
+    }
+
+    // F. Delete All Leads - Confirmed Execution
+    if (data === "del_all:confirm") {
+      if (supabase) {
+        await supabase.from("leads").delete().neq("id", "0");
+      }
+      try {
+        const localFile = path.join(process.cwd(), "src", "data", "leads_submissions.json");
+        if (fs.existsSync(localFile)) {
+          fs.writeFileSync(localFile, JSON.stringify([], null, 2), "utf-8");
+        }
+      } catch {}
+
+      await answerTelegramCallback(cq.id, "Tutte le richieste sono state eliminate.", true);
+
+      const successText = [
+        "🗑️ <b>DATABASE AZZERATO</b>",
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        "Tutte le richieste sono state eliminate con successo dal database.",
+        "Il registro dei lead è ora completamente vuoto.",
+      ].join("\n");
+
+      const successKeyboard = [
+        [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+      ];
+
+      await sendOrEditMessage(messageId, successText, { inline_keyboard: successKeyboard });
+      return { ok: true };
+    }
+
+    // G. Show Main Menu
+    if (data === "menu:show") {
+      const menu = getMainMenu();
+      await answerTelegramCallback(cq.id, "Menu Principale");
+      await sendOrEditMessage(messageId, menu.text, menu.reply_markup);
+      return { ok: true };
+    }
+
+    // H. List leads (with pagination)
     if (data.startsWith("list:") || data.startsWith("filter:")) {
       const isFilterPending = data.startsWith("filter:pending");
       const pageStr = data.split(":").pop() || "0";
@@ -308,7 +491,15 @@ export async function handleTelegramWebhook(update: any) {
 
         if (!leads || leads.length === 0) {
           await answerTelegramCallback(cq.id, "Nessuna richiesta trovata.");
-          await sendTelegramMessage("📭 <b>Nessuna richiesta trovata in questa categoria.</b>");
+          await sendOrEditMessage(
+            messageId,
+            "📭 <b>Nessuna richiesta presente nel database.</b>\n\nNon ci sono richieste in questa categoria.",
+            {
+              inline_keyboard: [
+                [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+              ],
+            }
+          );
           return { ok: true };
         }
 
@@ -328,7 +519,7 @@ export async function handleTelegramWebhook(update: any) {
           if (l.status === "Completato") emoji = "✅";
 
           lines.push(
-            `<b>${i + 1}.</b> ${emoji} <b>${escapeHtml(l.name || "N/D")}</b> — ${escapeHtml(l.business || "Attività")}\n` +
+            `<b>${from + i + 1}.</b> ${emoji} <b>${escapeHtml(l.name || "N/D")}</b> — ${escapeHtml(l.business || "Attività")}\n` +
             `    📱 <code>${escapeHtml(l.phone || "No tel")}</code> • ${escapeHtml(l.plan || "Bozza")}\n` +
             `    Stato: <b>${escapeHtml(l.status || "Nuovo")}</b>`
           );
@@ -353,18 +544,23 @@ export async function handleTelegramWebhook(update: any) {
         }
 
         keyboard.push([
-          { text: "📊 Statistiche Rapide", callback_data: "stats:0" },
+          { text: "📊 Statistiche", callback_data: "stats:0" },
+          { text: "🏠 Menu", callback_data: "menu:show" },
+        ]);
+
+        keyboard.push([
+          { text: "🗑️ Elimina Tutte le Richieste", callback_data: "del_all:prompt" },
         ]);
 
         await answerTelegramCallback(cq.id, `Pagina ${page + 1}`);
-        await sendTelegramMessage(lines.join("\n\n"), { inline_keyboard: keyboard });
+        await sendOrEditMessage(messageId, lines.join("\n\n"), { inline_keyboard: keyboard });
       } else {
-        await answerTelegramCallback(cq.id, "Database non disponibile.");
+        await answerTelegramCallback(cq.id, "Database non disponibile.", true);
       }
       return { ok: true };
     }
 
-    // D. Stats
+    // I. Stats
     if (data.startsWith("stats")) {
       if (supabase) {
         const { data: allLeads } = await supabase.from("leads").select("status");
@@ -386,10 +582,12 @@ export async function handleTelegramWebhook(update: any) {
         ].join("\n");
 
         await answerTelegramCallback(cq.id, "Statistiche caricate");
-        await sendTelegramMessage(text, {
+        await sendOrEditMessage(messageId, text, {
           inline_keyboard: [
-            [{ text: "🟡 Vedi quelle da lavorare", callback_data: "filter:pending:0" }],
+            [{ text: "🟡 Vedi da lavorare", callback_data: "filter:pending:0" }],
             [{ text: "📋 Vedi tutte le richieste", callback_data: "list:0" }],
+            [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+            [{ text: "🗑️ Elimina Tutte le Richieste", callback_data: "del_all:prompt" }],
           ],
         });
       }
@@ -410,21 +608,8 @@ export async function handleTelegramWebhook(update: any) {
     const text = (msg.text || "").trim();
 
     if (text === "/start" || text === "/menu" || text === "/aiuto") {
-      const welcome = [
-        "👋 <b>Benvenuto nel pannello di controllo southdv.studio!</b>",
-        "",
-        "Da qui puoi gestire tutte le richieste di bozza arrivate sul sito, passate e future.",
-        "",
-        "Scegli un'opzione qui sotto:",
-      ].join("\n");
-
-      await sendTelegramMessage(welcome, {
-        inline_keyboard: [
-          [{ text: "📋 Tutte le Richieste Passate", callback_data: "list:0" }],
-          [{ text: "🟡 Solo Richieste da Lavorare", callback_data: "filter:pending:0" }],
-          [{ text: "📊 Statistiche & Conteggi", callback_data: "stats:0" }],
-        ],
-      });
+      const menu = getMainMenu();
+      await sendTelegramMessage(menu.text, menu.reply_markup);
       return { ok: true };
     }
 
