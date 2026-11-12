@@ -234,6 +234,49 @@ export async function sendOrEditMessage(
   return await sendTelegramMessage(text, replyMarkup);
 }
 
+export async function clearRecentTelegramMessages(
+  fromMessageId: number,
+  count: number = 80
+): Promise<void> {
+  const { botToken, chatId } = getTelegramConfig();
+  if (!botToken || !chatId) return;
+
+  const messageIds: number[] = [];
+  for (let id = fromMessageId; id >= Math.max(1, fromMessageId - count); id--) {
+    messageIds.push(id);
+  }
+
+  // Attempt delete in batches of 50
+  for (let i = 0; i < messageIds.length; i += 50) {
+    const batch = messageIds.slice(i, i + 50);
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/deleteMessages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          message_ids: batch,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        // Fallback: delete each message individually
+        await Promise.allSettled(
+          batch.map((mid) =>
+            fetch(`https://api.telegram.org/bot${botToken}/deleteMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: chatId, message_id: mid }),
+            })
+          )
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }
+}
+
 export function getMainMenu() {
   const text = [
     "👋 <b>Pannello di Controllo southdv.studio</b>",
@@ -248,7 +291,10 @@ export function getMainMenu() {
       [{ text: "📋 Tutte le Richieste Passate", callback_data: "list:0" }],
       [{ text: "🟡 Solo Richieste da Lavorare", callback_data: "filter:pending:0" }],
       [{ text: "📊 Statistiche & Conteggi", callback_data: "stats:0" }],
-      [{ text: "🗑️ Elimina Tutte le Richieste", callback_data: "del_all:prompt" }],
+      [
+        { text: "🧹 Pulisci Chat", callback_data: "chat:clear" },
+        { text: "🗑️ Elimina Tutte", callback_data: "del_all:prompt" },
+      ],
     ],
   };
 
@@ -594,6 +640,20 @@ export async function handleTelegramWebhook(update: any) {
       return { ok: true };
     }
 
+    // J. Clear Chat
+    if (data === "chat:clear") {
+      await answerTelegramCallback(cq.id, "🧹 Pulizia chat in corso...");
+      if (messageId) {
+        await clearRecentTelegramMessages(messageId, 80);
+      }
+      const menu = getMainMenu();
+      await sendTelegramMessage(
+        "🧹 <b>Chat ripulita con successo!</b>\n\nEcco il tuo pannello di controllo:",
+        menu.reply_markup
+      );
+      return { ok: true };
+    }
+
     return { ok: true };
   }
 
@@ -610,6 +670,16 @@ export async function handleTelegramWebhook(update: any) {
     if (text === "/start" || text === "/menu" || text === "/aiuto") {
       const menu = getMainMenu();
       await sendTelegramMessage(menu.text, menu.reply_markup);
+      return { ok: true };
+    }
+
+    if (text === "/pulisci" || text === "/clear" || text === "/cancella") {
+      await clearRecentTelegramMessages(msg.message_id, 80);
+      const menu = getMainMenu();
+      await sendTelegramMessage(
+        "🧹 <b>Chat ripulita con successo!</b>\n\nEcco il tuo pannello di controllo:",
+        menu.reply_markup
+      );
       return { ok: true };
     }
 
