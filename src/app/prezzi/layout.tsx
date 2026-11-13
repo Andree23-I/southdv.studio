@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
   description:
-    "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+    "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
   alternates: {
     canonical: "/prezzi",
   },
   openGraph: {
     title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
     description:
-      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
     url: "https://southdvstudio.eu/prezzi",
     images: [
       {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
     description:
-      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 640€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
     images: ["https://southdvstudio.eu/images/hero_showcase_devices.jpg"],
   },
 };
@@ -41,7 +41,7 @@ const jsonLdFaqAndPricing = {
           name: "Qual è la differenza tra l'Abbonamento e l'Acquisto Una Tantum?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Con l'Acquisto Una Tantum (da 640€) compri il sito chiavi in mano una volta sola: il codice sorgente è al 100% di tua proprietà, non hai canoni mensili obbligatori e puoi ospitarlo dove preferisci. Con la Formula Abbonamento (da 59,99€/mese) hai ZERO anticipo e nel canone fisso sono inclusi hosting cloud, sicurezza e ore di modifiche continue ogni mese.",
+            text: "Con l'Acquisto Una Tantum (da 599,99€) compri il sito chiavi in mano una volta sola: il codice sorgente è al 100% di tua proprietà, non hai canoni mensili obbligatori e puoi ospitarlo dove preferisci. Con la Formula Abbonamento (da 59,99€/mese) hai ZERO anticipo e nel canone fisso sono inclusi hosting cloud, sicurezza e ore di modifiche continue ogni mese.",
           },
         },
         {
@@ -97,7 +97,7 @@ const jsonLdFaqAndPricing = {
       },
       offers: {
         "@type": "Offer",
-        price: "640.00",
+        price: "599.99",
         priceCurrency: "EUR",
         priceValidUntil: "2027-12-31",
         url: "https://southdvstudio.eu/prezzi",

@@ -73,27 +73,27 @@ const SUBSCRIPTION_PLANS = [
 
 const ONETIME_PLANS = [
   {
-    id: "Vetrina Ready (640€ Una Tantum)",
+    id: "Vetrina Ready (599,99€ Una Tantum)",
     name: "Vetrina Ready",
-    price: "640€",
+    price: "599,99€",
     subtext: "una tantum",
     desc: "Sito One-Page chiavi in mano, codice proprietario, zero canoni mensili",
     badge: "Senza Abbonamento",
     highlight: false,
   },
   {
-    id: "Business Pro (1.040€ Una Tantum)",
+    id: "Business Pro (999,99€ Una Tantum)",
     name: "Business Pro",
-    price: "1.040€",
+    price: "999,99€",
     subtext: "una tantum",
     desc: "Fino a 8 pagine, SEO locale, recensioni Google, codice consegnato al 100%",
     badge: "Consigliato",
     highlight: true,
   },
   {
-    id: "E-Commerce Store (1.640€ Una Tantum)",
+    id: "E-Commerce Store (1.999,99€ Una Tantum)",
     name: "E-Commerce Store",
-    price: "1.640€",
+    price: "1.999,99€",
     subtext: "una tantum",
     desc: "Store completo di proprietà, pagamenti Stripe, 0% commissioni sul fatturato",
     badge: "Negozio Autonomo",

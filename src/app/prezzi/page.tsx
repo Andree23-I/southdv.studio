@@ -107,7 +107,7 @@ const oneTimePlans: OneTimePlan[] = [
     id: "onetime-ready",
     num: "01",
     name: "Vetrina Ready",
-    price: "640€",
+    price: "599,99€",
     tagColor: "bg-[#1c9cf0]",
     shadowColor: "shadow-[6px_6px_0px_0px_#000000]",
     tagline: "Per freelance, bar e negozi che vogliono un sito pronto",
@@ -128,7 +128,7 @@ const oneTimePlans: OneTimePlan[] = [
     id: "onetime-pro",
     num: "02",
     name: "Business Pro",
-    price: "1.040€",
+    price: "999,99€",
     highlight: true,
     tagColor: "bg-[#1c9cf0]",
     shadowColor: "shadow-[6px_6px_0px_0px_#1c9cf0]",
@@ -150,7 +150,7 @@ const oneTimePlans: OneTimePlan[] = [
     id: "onetime-ecommerce",
     num: "03",
     name: "E-Commerce Store",
-    price: "1.640€",
+    price: "1.999,99€",
     tagColor: "bg-[#f4212e]",
     shadowColor: "shadow-[6px_6px_0px_0px_#000000]",
     tagline: "Per negozi e brand che vogliono vendere online in autonomia",
@@ -173,7 +173,7 @@ const oneTimePlans: OneTimePlan[] = [
 const faqs = [
   {
     q: "Qual è la differenza tra l'Abbonamento e l'Acquisto Una Tantum?",
-    a: "Con l'Acquisto Una Tantum (da 640€) compri il sito chiavi in mano una volta sola: il codice sorgente è al 100% di tua proprietà, non hai canoni mensili obbligatori e puoi ospitarlo dove preferisci. Con la Formula Abbonamento (da 59,99€/mese) hai ZERO anticipo e nel canone fisso sono inclusi hosting cloud, sicurezza e ore di modifiche continue ogni mese.",
+    a: "Con l'Acquisto Una Tantum (da 599,99€) compri il sito chiavi in mano una volta sola: il codice sorgente è al 100% di tua proprietà, non hai canoni mensili obbligatori e puoi ospitarlo dove preferisci. Con la Formula Abbonamento (da 59,99€/mese) hai ZERO anticipo e nel canone fisso sono inclusi hosting cloud, sicurezza e ore di modifiche continue ogni mese.",
   },
   {
     q: "Come funziona esattamente il 'Zero Anticipo' sull'abbonamento?",

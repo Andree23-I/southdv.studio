@@ -20,7 +20,7 @@ interface Project {
 const projects: Project[] = [
   {
     id: "iacolareandrea",
-    client: "iacolareandrea.eu",
+    client: "andreaiacolare.eu",
     category: "Professionisti",
     categoryBadge: "bg-[#1c9cf0] text-white",
     image: "/images/iacolareandrea_showcase.jpg",
@@ -28,7 +28,7 @@ const projects: Project[] = [
     description:
       "Sito portfolio e vetrina professionale per software engineer e consulente IT. Architettura headless ultra-veloce, visualizzazione progetti e contatto diretto.",
     tags: ["Personal Portfolio", "Next.js", "Ultra-Fast 0.3s"],
-    link: "https://iacolareandrea.eu",
+    link: "https://andreaiacolare.eu",
   },
   {
     id: "fotoextracolor",
@@ -40,51 +40,7 @@ const projects: Project[] = [
     description:
       "Piattaforma digitale per laboratorio fotografico e stampe d'autore. Presentazione servizi per matrimoni ed eventi, catalogo fotolibri e contatto rapido via email.",
     tags: ["Studio Fotografico", "Stampa Professionale", "Contatto Rapido"],
-    link: "/portfolio/fotoextracolor",
-  },
-  {
-    id: "osteria-del-mare",
-    client: "Bistrot & Lounge Salerno",
-    category: "Ristorazione",
-    categoryBadge: "bg-[#f4212e] text-white",
-    image: "/images/demo_food_restaurant.jpg",
-    plan: "Vetrina Smart (59,99€)",
-    description:
-      "Esperienza culinaria moderna: menu serale dinamico tramite QR Code, prenotazione rapida e galleria fotografica ad alta fedeltà.",
-    tags: ["Menu QR Smart", "Prenotazione Rapida", "Mobile 0.3s"],
-  },
-  {
-    id: "studio-legale",
-    client: "Apex Studio Legale Associato",
-    category: "Professionisti",
-    categoryBadge: "bg-[#1c9cf0] text-white",
-    image: "/images/hero_showcase_devices.jpg",
-    plan: "Vetrina Pro (79,99€)",
-    description:
-      "Sito istituzionale con prenotazione consulenze, recensioni Google certificate e posizionamento organico per il ramo civile e societario.",
-    tags: ["Form Pre-Consulenza", "Google Maps", "SEO Locale"],
-  },
-  {
-    id: "ceramiche-vietri",
-    client: "Ceramiche Artistiche Vietri",
-    category: "E-Commerce",
-    categoryBadge: "bg-[#1c9cf0] text-white",
-    image: "/images/demo_ecommerce.jpg",
-    plan: "E-Commerce (109,99€)",
-    description:
-      "Store per la vendita di ceramiche artigianali della Costiera con spedizioni tracciate in tutto il mondo e pagamenti Apple Pay / carte senza commissioni.",
-    tags: ["Zero Commissioni", "Apple Pay & Stripe", "Gestione Magazzino"],
-  },
-  {
-    id: "clinica-dentale",
-    client: "Clinica Dentale Dott. De Rosa",
-    category: "Local Business",
-    categoryBadge: "bg-[#f4212e] text-white",
-    image: "/images/hero_showcase_devices.jpg",
-    plan: "Vetrina Pro (79,99€)",
-    description:
-      "Piattaforma sanitaria orientata alla fiducia: recensioni Google verificate, presentazione del team medico e modulo per richiedere la prima visita.",
-    tags: ["Richiesta Prima Visita", "Recensioni Certificate", "Layout Medico"],
+    link: "https://fotoextracolor.com",
   },
 ];
 

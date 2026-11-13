@@ -39,7 +39,7 @@ export default function Footer() {
     };
   }, []);
 
-  const oneTimeStarting = pricing.oneTime?.[0]?.price || "640€";
+  const oneTimeStarting = pricing.oneTime?.[0]?.price || "599,99€";
   const subSmart = pricing.subscription?.[0] || { name: "Vetrina Smart", priceMonthly: "59,99€" };
   const subPro = pricing.subscription?.[1] || { name: "Vetrina Pro", priceMonthly: "79,99€" };
   const subStore = pricing.subscription?.[2] || { name: "E-Commerce Store", priceMonthly: "109,99€" };

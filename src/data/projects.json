@@ -1,7 +1,7 @@
 [
   {
     "id": "iacolareandrea",
-    "client": "iacolareandrea.eu",
+    "client": "andreaiacolare.eu",
     "category": "Professionisti",
     "categoryBadge": "bg-[#1c9cf0] text-white",
     "image": "/images/iacolareandrea_showcase.jpg",
@@ -13,7 +13,7 @@
       "Ultra-Fast 0.3s"
     ],
     "featuredInHome": true,
-    "link": "https://iacolareandrea.eu"
+    "link": "https://andreaiacolare.eu"
   },
   {
     "id": "fotoextracolor",
@@ -29,38 +29,6 @@
       "Contatto Rapido"
     ],
     "featuredInHome": true,
-    "link": "/portfolio/fotoextracolor"
-  },
-  {
-    "id": "ceramiche-vietri",
-    "client": "Ceramiche Artistiche Vietri",
-    "category": "E-Commerce",
-    "categoryBadge": "bg-[#1c9cf0] text-white",
-    "image": "/images/demo_ecommerce.jpg",
-    "plan": "E-Commerce (109,99€)",
-    "description": "Store per la vendita di ceramiche artigianali della Costiera con spedizioni tracciate in tutto il mondo e pagamenti Apple Pay / carte senza commissioni.",
-    "tags": [
-      "Zero Commissioni",
-      "Apple Pay & Stripe",
-      "Gestione Magazzino"
-    ],
-    "featuredInHome": false,
-    "link": "/portfolio/ceramiche-vietri"
-  },
-  {
-    "id": "clinica-dentale",
-    "client": "Clinica Dentale Dott. De Rosa",
-    "category": "Local Business",
-    "categoryBadge": "bg-[#f4212e] text-white",
-    "image": "/images/hero_showcase_devices.jpg",
-    "plan": "Vetrina Pro (79,99€)",
-    "description": "Piattaforma sanitaria orientata alla fiducia: recensioni Google verificate, presentazione del team medico e modulo per richiedere la prima visita.",
-    "tags": [
-      "Richiesta Prima Visita",
-      "Recensioni Certificate",
-      "Layout Medico"
-    ],
-    "featuredInHome": false,
-    "link": "/portfolio/clinica-dentale"
+    "link": "https://fotoextracolor.com"
   }
 ]

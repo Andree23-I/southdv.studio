@@ -29,7 +29,7 @@ const oneTimeServices = [
   {
     num: "01",
     title: "Vetrina Ready",
-    price: "640€",
+    price: "599,99€",
     period: "una tantum",
     tagColor: "bg-[#1c9cf0]",
     tagline: "Per freelance, bar, ristoranti e attività locali",
@@ -46,7 +46,7 @@ const oneTimeServices = [
   {
     num: "02",
     title: "Business Pro",
-    price: "1.040€",
+    price: "999,99€",
     period: "una tantum",
     highlight: true,
     tagColor: "bg-[#1c9cf0]",
@@ -64,7 +64,7 @@ const oneTimeServices = [
   {
     num: "03",
     title: "E-Commerce Store",
-    price: "1.640€",
+    price: "1.999,99€",
     period: "una tantum",
     tagColor: "bg-[#f4212e]",
     tagline: "Per negozi e brand che vogliono vendere online in autonomia",
@@ -144,7 +144,7 @@ const featuredProjects = [
     image: "/images/iacolareandrea_showcase.jpg",
     description:
       "Sito portfolio e vetrina professionale per software engineer. Architettura moderna, showcase progetti e navigazione ad alte prestazioni.",
-    link: "https://iacolareandrea.eu",
+    link: "https://andreaiacolare.eu",
   },
   {
     id: "fotoextracolor",
@@ -154,17 +154,7 @@ const featuredProjects = [
     image: "/images/fotoextracolor_showcase.jpg",
     description:
       "Piattaforma digitale per laboratorio fotografico e stampe d'autore. Presentazione servizi per eventi, shooting e contatto rapido via email.",
-    link: "/portfolio/fotoextracolor",
-  },
-  {
-    id: "bistrot-vesuvio",
-    title: "Bistrot & Lounge Salerno",
-    category: "Ristorazione & Food",
-    categoryBadgeColor: "bg-[#f4212e] text-white",
-    image: "/images/demo_food_restaurant.jpg",
-    description:
-      "Menu digitale con QR Code dinamico, prenotazione tavoli rapida e visualizzazione istantanea da smartphone.",
-    link: "/portfolio/osteria-del-mare",
+    link: "https://fotoextracolor.com",
   },
 ];
 
@@ -267,7 +257,7 @@ export default function HomePage() {
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
               Il tuo nuovo sito web. <br />
               <span className="bg-[#1c9cf0] text-white px-2 py-0.5 inline-block my-1 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-                Tuo al 100%. Da {oneTimeList[0]?.price || "640€"}.
+                Tuo al 100%. Da {oneTimeList[0]?.price || "599,99€"}.
               </span> <br />
               <span className="text-[#1c9cf0]">Zero canoni obbligatori.</span>
             </h1>
