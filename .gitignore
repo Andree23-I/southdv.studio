@@ -38,6 +38,7 @@ next-env.d.ts
 
 # ide & agent caches
 .agents/
+skills-lock.json
 
 # local flyers & scripts
 volantino*

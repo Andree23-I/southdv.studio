@@ -106,7 +106,7 @@ export default function ProjectDetailPage({
 
   return (
     <div className="pt-20 pb-28 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 bg-transparent text-black font-mono">
-      <title>southdv.studio | Sviluppo Web ad Abbonamento Mensile</title>
+      <title>{`${activeProject.client} | southdv.studio Portfolio`}</title>
       {/* Back Link */}
       <div className="mb-8">
         <Link

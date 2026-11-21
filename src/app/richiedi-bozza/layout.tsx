@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  title: "Richiedi Bozza Gratuita Senza Anticipo | southdv.studio",
   description:
     "Inviaci la tua idea in 3 passaggi: prepariamo una bozza reale e navigabile del tuo nuovo sito web in 7 giorni senza anticipo e senza vincoli.",
   alternates: {
     canonical: "/richiedi-bozza",
   },
   openGraph: {
+    title: "Richiedi Bozza Gratuita Senza Anticipo | southdv.studio",
     description:
       "Inviaci la tua idea in 3 passaggi: prepariamo una bozza reale e navigabile del tuo nuovo sito web in 7 giorni senza anticipo e senza vincoli.",
     url: "https://southdvstudio.eu/richiedi-bozza",

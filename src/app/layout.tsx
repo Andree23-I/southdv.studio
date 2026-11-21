@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://southdvstudio.eu"),
   title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
   description:
-    "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Bozza reale in 24-48 ore e sito online in 3 giorni. Nessun anticipo e zero vincoli se non ti convince.",
+    "Creiamo siti web moderni e ultra-veloci in Next.js. Codice 100% tuo da 599,99€ o formula all-inclusive. Bozza reale in 7 giorni senza nessun anticipo.",
   keywords: [
     "sviluppo siti web Salerno",
     "creazione siti web Next.js",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: "southdv.studio",
     title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
     description:
-      "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Bozza reale in 24-48 ore e sito online in 3 giorni. Nessun anticipo e zero vincoli se non ti convince.",
+      "Creiamo siti web moderni e ultra-veloci in Next.js. Codice 100% tuo da 599,99€ o formula all-inclusive. Bozza reale in 7 giorni senza nessun anticipo.",
     images: [
       {
         url: "/images/hero_showcase_devices.jpg",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
     description:
-      "Creiamo siti web ultra-veloci in Next.js per attività locali e professionisti. Bozza reale in 24-48 ore e sito online in 3 giorni. Nessun anticipo e zero vincoli se non ti convince.",
+      "Creiamo siti web moderni e ultra-veloci in Next.js. Codice 100% tuo da 599,99€ o formula all-inclusive. Bozza reale in 7 giorni senza nessun anticipo.",
     images: ["/images/hero_showcase_devices.jpg"],
   },
   manifest: "/site.webmanifest",

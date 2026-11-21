@@ -241,7 +241,6 @@ export default function HomePage() {
 
   return (
     <div className="relative bg-transparent text-black">
-      <title>southdv.studio | Sviluppo Web ad Abbonamento Mensile</title>
       {/* =========================================================================
           HERO SECTION (NEO-BRUTALISM THEME BY @SERAFIMCLOUD)
          ========================================================================= */}
