@@ -47,3 +47,6 @@ preview.png
 
 .vscode/
 .idea/
+
+video-studio/node_modules/
+video-studio/test.png
