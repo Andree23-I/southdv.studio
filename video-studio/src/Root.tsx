@@ -1,13 +1,13 @@
 import "./index.css";
 import { Composition } from "remotion";
-import { AuditReelBold } from "./AuditReelBold";
+import { AuditReelWithAvatar } from "./AuditReelWithAvatar";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="AuditReelBold"
-        component={AuditReelBold}
+        id="AuditReelWithAvatar"
+        component={AuditReelWithAvatar}
         durationInFrames={888}
         fps={30}
         width={1080}
