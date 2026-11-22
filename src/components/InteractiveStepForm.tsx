@@ -179,7 +179,7 @@ export default function InteractiveStepForm({
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
-  const [contactPreference, setContactPreference] = useState<string>("Solo via Email");
+  const [contactPreference, setContactPreference] = useState<string>("WhatsApp");
 
   // Submission Status
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -433,6 +433,7 @@ export default function InteractiveStepForm({
                       <input
                         type="text"
                         required
+                        autoComplete="organization"
                         placeholder="es. Foto Extracolor, Ristorante Da Mario, Avv. Rossi..."
                         value={businessName}
                         onChange={(e) => {
@@ -702,6 +703,7 @@ export default function InteractiveStepForm({
                         <input
                           type="text"
                           required
+                          autoComplete="name"
                           placeholder="es. Mario Rossi"
                           value={name}
                           onChange={(e) => {
@@ -722,6 +724,8 @@ export default function InteractiveStepForm({
                         <input
                           type="email"
                           required
+                          inputMode="email"
+                          autoComplete="email"
                           placeholder="es. info@tuodominio.it"
                           value={email}
                           onChange={(e) => {
@@ -737,13 +741,17 @@ export default function InteractiveStepForm({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-black uppercase mb-1.5 text-black flex items-center justify-between">
-                        <span>Telefono / Cellulare</span>
-                        <span className="text-zinc-500 font-normal text-[10px]">Opzionale</span>
+                        <span>Telefono / WhatsApp</span>
+                        <span className="text-zinc-500 font-normal text-[10px]">
+                          {contactPreference === "WhatsApp" ? "Consigliato per link immediato" : "Opzionale"}
+                        </span>
                       </label>
                       <div className="relative">
                         <Phone className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
                         <input
                           type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
                           placeholder="es. +39 340 1234567"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
@@ -754,15 +762,15 @@ export default function InteractiveStepForm({
 
                     <div>
                       <label className="block text-xs font-black uppercase mb-1.5 text-black">
-                        Come preferisci essere ricontattato?
+                        Canale preferito per ricevere il link:
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {["Solo via Email", "Anche via Telefono"].map((pref) => (
+                      <div className="grid grid-cols-3 gap-2">
+                        {["WhatsApp", "Email", "Telefono"].map((pref) => (
                           <button
                             key={pref}
                             type="button"
                             onClick={() => setContactPreference(pref)}
-                            className={`p-3 border-2 border-black text-xs font-bold text-center transition-all ${
+                            className={`py-3 px-1 border-2 border-black text-xs font-bold text-center transition-all ${
                               contactPreference === pref
                                 ? "bg-black text-white shadow-[2px_2px_0px_0px_#1c9cf0]"
                                 : "bg-white hover:bg-zinc-50 text-black shadow-[1px_1px_0px_0px_#000000]"

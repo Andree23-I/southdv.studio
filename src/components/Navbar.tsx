@@ -200,6 +200,13 @@ export default function Navbar() {
 
           {/* Right Action Button */}
           <div className="flex items-center gap-3">
+            <Link
+              href="/audit-gratuito"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-zinc-50 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+            >
+              <Zap className="w-3.5 h-3.5 text-[#f4212e] fill-current" />
+              <span>Test Velocità 0€</span>
+            </Link>
             <a
               href={contactUrl}
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"

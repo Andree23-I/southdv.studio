@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ParallaxScrollSection from "@/components/ParallaxScrollSection";
 import InteractiveStepForm from "@/components/InteractiveStepForm";
+import SpeedAuditLeadMagnet from "@/components/SpeedAuditLeadMagnet";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -594,6 +595,13 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* =========================================================================
+          SPEED AUDIT LEAD MAGNET SECTION (INBOUND ATTRACTION)
+         ========================================================================= */}
+      <section id="audit-gratuito" className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t-2 border-black scroll-mt-24 content-auto">
+        <SpeedAuditLeadMagnet />
       </section>
 
       {/* =========================================================================
