@@ -1,14 +1,14 @@
 import "./index.css";
 import { Composition } from "remotion";
-import { AuditReel } from "./AuditReel";
+import { AuditReelFriendly } from "./AuditReelFriendly";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="AuditReel"
-        component={AuditReel}
-        durationInFrames={840}
+        id="AuditReelFriendly"
+        component={AuditReelFriendly}
+        durationInFrames={966}
         fps={30}
         width={1080}
         height={1920}
