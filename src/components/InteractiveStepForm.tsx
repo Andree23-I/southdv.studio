@@ -22,6 +22,8 @@ import {
   Phone,
   Building,
   Check,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -184,6 +186,8 @@ export default function InteractiveStepForm({
   // Submission Status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submittedLeadId, setSubmittedLeadId] = useState<string | null>(null);
+  const [copiedTracking, setCopiedTracking] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Validation
@@ -247,6 +251,8 @@ export default function InteractiveStepForm({
         throw new Error(data.error || "Errore durante l'invio della richiesta.");
       }
 
+      setSubmittedLeadId(data.id || null);
+      setCopiedTracking(false);
       setIsSuccess(true);
     } catch (err: any) {
       setErrorMessage(err.message || "Si è verificato un errore. Riprova più tardi.");
@@ -257,6 +263,8 @@ export default function InteractiveStepForm({
 
   const resetForm = () => {
     setIsSuccess(false);
+    setSubmittedLeadId(null);
+    setCopiedTracking(false);
     setCurrentStep(1);
     setBusinessName("");
     setName("");
@@ -334,6 +342,55 @@ export default function InteractiveStepForm({
                 {email}
               </span>
             </p>
+
+            {/* Tracking Link Box */}
+            {submittedLeadId && (
+              <div className="max-w-xl mx-auto mb-8 p-5 border-2 border-black bg-[#f8fafc] shadow-[4px_4px_0px_0px_#1c9cf0] text-left">
+                <div className="text-xs font-black uppercase tracking-wider text-black mb-1.5">
+                  ✦ Segui lo stato della tua bozza in tempo reale:
+                </div>
+                <p className="text-[11px] text-zinc-600 mb-3">
+                  Salva questo link privato per controllare in ogni momento a che punto è il tuo sito web:
+                </p>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <div className="flex-1 px-3 py-2 bg-white border-2 border-black text-xs font-bold text-black truncate select-all">
+                    https://southdvstudio.eu/stato-bozza?id={submittedLeadId}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(
+                        `https://southdvstudio.eu/stato-bozza?id=${submittedLeadId}`
+                      );
+                      setCopiedTracking(true);
+                      setTimeout(() => setCopiedTracking(false), 2500);
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white hover:bg-zinc-100 text-black text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000000] shrink-0"
+                  >
+                    {copiedTracking ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[3]" />
+                        <span>Copiato!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copia Link</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="mt-3">
+                  <a
+                    href={`/stato-bozza?id=${encodeURIComponent(submittedLeadId)}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-black text-[#1c9cf0] hover:underline"
+                  >
+                    <span>Apri pagina Tracking Stato Bozza</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            )}
 
             {/* Reassurance Badges */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mb-8 text-left text-xs">

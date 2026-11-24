@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
-import { sendLeadNotification } from "@/lib/mailer";
+import { sendLeadNotification, sendClientTrackingEmail } from "@/lib/mailer";
 import { sendTelegramNotification } from "@/lib/telegram";
 import fs from "fs";
 import path from "path";
@@ -107,8 +107,9 @@ export async function POST(req: Request) {
     };
 
     try {
-      const [emailRes, telegramRes] = await Promise.allSettled([
+      const [emailRes, clientEmailRes, telegramRes] = await Promise.allSettled([
         sendLeadNotification(leadPayload),
+        sendClientTrackingEmail(leadPayload),
         sendTelegramNotification(leadPayload),
       ]);
 
@@ -117,6 +118,10 @@ export async function POST(req: Request) {
         if (!emailRes.value.success) {
           emailError = emailRes.value.error || "Email non inviata";
         }
+      }
+
+      if (clientEmailRes.status === "fulfilled" && !clientEmailRes.value.success) {
+        console.warn("Client tracking email warning:", clientEmailRes.value.error);
       }
 
       if (telegramRes.status === "fulfilled") {
@@ -129,6 +134,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       id: leadId,
+      trackingUrl: `https://southdvstudio.eu/stato-bozza?id=${leadId}`,
       savedToCloud,
       emailSent,
       telegramSent,

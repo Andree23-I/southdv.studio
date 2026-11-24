@@ -315,3 +315,117 @@ export async function sendCustomEmail({
     error: "Configurazione SMTP non attiva (.env con SMTP_USER e SMTP_PASS). Puoi comunque usare 'Apri in Gmail Web'!",
   };
 }
+
+/**
+ * Invia email di conferma al cliente con il link per seguire lo stato della bozza
+ */
+export async function sendClientTrackingEmail(lead: LeadEmailData): Promise<{ success: boolean; error?: string }> {
+  if (!lead.email || !lead.id) {
+    return { success: false, error: "Email o ID bozza mancanti." };
+  }
+
+  const trackingUrl = `https://southdvstudio.eu/stato-bozza?id=${encodeURIComponent(lead.id)}`;
+  const senderEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || "management@southdvstudio.eu";
+  const subject = `✅ Richiesta Bozza Ricevuta: segui lo stato di ${lead.business || "il tuo sito"} | southdv.studio`;
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>${subject}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 24px; color: #09090b; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 3px solid #09090b; box-shadow: 6px 6px 0px #09090b; overflow: hidden; }
+    .header { background: #09090b; color: #ffffff; padding: 24px; border-bottom: 3px solid #1c9cf0; }
+    .badge { display: inline-block; background: #1c9cf0; color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .title { font-size: 22px; font-weight: 900; margin: 0; }
+    .content { padding: 24px; font-size: 15px; line-height: 1.6; color: #18181b; }
+    .tracking-box { background: #f8fafc; border: 2px solid #09090b; padding: 18px; margin: 20px 0; text-align: center; }
+    .code { display: inline-block; background: #e4e4e7; border: 1px solid #09090b; padding: 4px 10px; font-family: monospace; font-weight: 800; font-size: 13px; margin-bottom: 12px; }
+    .btn { display: inline-block; padding: 14px 26px; background: #1c9cf0; color: #ffffff !important; font-weight: 900; font-size: 14px; text-decoration: none; border: 2px solid #09090b; box-shadow: 4px 4px 0px #09090b; text-transform: uppercase; }
+    .footer { padding: 16px; font-size: 12px; color: #71717a; text-align: center; border-top: 1px solid #e4e4e7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">southdv.studio • Tracking Bozza</div>
+      <h1 class="title">Abbiamo ricevuto la tua richiesta!</h1>
+    </div>
+    <div class="content">
+      <p>Ciao <strong>${lead.name}</strong>,</p>
+      <p>
+        grazie per aver richiesto una bozza gratuita per <strong>${lead.business || "la tua attività"}</strong> (${lead.plan || "Bozza Personalizzata"}).
+        Il nostro team è già al lavoro per preparare la tua anteprima reale entro 7 giorni, senza alcun anticipo o vincolo.
+      </p>
+      <div class="tracking-box">
+        <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Il tuo Codice Bozza:</div>
+        <div class="code">${lead.id}</div>
+        <br />
+        <a href="${trackingUrl}" target="_blank" class="btn">
+          Segui Stato Bozza in Tempo Reale →
+        </a>
+      </div>
+      <p style="font-size: 13px; color: #52525b;">
+        Puoi aprire il link qui sopra in qualsiasi momento per vedere l'avanzamento dei lavori e provare subito la tua bozza appena sarà pronta.
+      </p>
+    </div>
+    <div class="footer">
+      <strong>southdv.studio</strong> • <a href="https://southdvstudio.eu" style="color: #1c9cf0; text-decoration: none;">southdvstudio.eu</a>
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const res = await resend.emails.send({
+        from: senderEmail.includes("@") ? senderEmail : "onboarding@resend.dev",
+        to: lead.email,
+        subject,
+        html: htmlContent,
+      });
+      if (res.error) {
+        return { success: false, error: res.error.message };
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    try {
+      const host = process.env.SMTP_HOST || "smtps.aruba.it";
+      const port = Number(process.env.SMTP_PORT) || 465;
+      const secure = port === 465;
+
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+        tls: { rejectUnauthorized: false },
+        connectionTimeout: 10000,
+      });
+
+      await transporter.sendMail({
+        from: `"${process.env.EMAIL_FROM_NAME || "southdv.studio"}" <${process.env.SMTP_USER}>`,
+        to: lead.email,
+        subject,
+        html: htmlContent,
+      });
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  return { success: false, error: "Configurazione email non attiva sul server." };
+}
