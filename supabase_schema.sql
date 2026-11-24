@@ -139,3 +139,32 @@ VALUES
   5
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- =========================================================================
+-- 5. Tabella Abbonamenti & Clienti Ricorrenti (Subscriptions)
+-- =========================================================================
+CREATE TABLE IF NOT EXISTS public.subscriptions (
+  id TEXT PRIMARY KEY,
+  client_name TEXT NOT NULL,
+  business_name TEXT,
+  email TEXT NOT NULL,
+  phone TEXT,
+  domain TEXT,
+  plan TEXT NOT NULL,
+  billing_cycle TEXT DEFAULT 'mensile',
+  amount NUMERIC(10,2) DEFAULT 0,
+  start_date TEXT,
+  renewal_date TEXT,
+  payment_method TEXT DEFAULT 'Bonifico',
+  status TEXT DEFAULT 'Attivo',
+  notes TEXT,
+  auto_renew BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow all on subscriptions" ON public.subscriptions
+  FOR ALL USING (true) WITH CHECK (true);
+

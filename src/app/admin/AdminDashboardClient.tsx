@@ -44,6 +44,8 @@ import {
 } from "@/lib/glassTypes";
 import { AdjustableGlassDashboard } from "@/components/ui/adjustable-glass-dashboard";
 import { applyGlassCssVariables } from "@/components/GlassStyleSync";
+import { AdminSubscriptionsSection } from "@/components/admin/AdminSubscriptionsSection";
+import { SubscriptionItem } from "@/lib/subscriptions";
 
 export interface Lead {
   id: string;
@@ -99,7 +101,9 @@ const INITIAL_EMPTY_LEADS: Lead[] = [];
 
 export default function AdminDashboardClient() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"leads" | "projects" | "plans" | "glass" | "security">("leads");
+  const [activeTab, setActiveTab] = useState<
+    "leads" | "subscriptions" | "projects" | "plans" | "glass" | "security"
+  >("leads");
 
   // State with LocalStorage Persistence
   const [leads, setLeads] = useState<Lead[]>(INITIAL_EMPTY_LEADS);
@@ -109,6 +113,12 @@ export default function AdminDashboardClient() {
     ecom: 0,
   });
   const [isLoaded, setIsLoaded] = useState(false);
+
+  // Subscriptions State
+  const [subscriptions, setSubscriptions] = useState<SubscriptionItem[]>([]);
+  const [isLoadingSubscriptions, setIsLoadingSubscriptions] = useState(false);
+  const [isCloudSubscriptions, setIsCloudSubscriptions] = useState(false);
+  const [prefilledSub, setPrefilledSub] = useState<Partial<SubscriptionItem> | null>(null);
 
   // Projects State
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -231,6 +241,87 @@ export default function AdminDashboardClient() {
   useEffect(() => {
     loadProjects();
   }, []);
+
+  // Fetch Subscriptions from API
+  const loadSubscriptions = () => {
+    setIsLoadingSubscriptions(true);
+    fetch("/api/admin/subscriptions")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.subscriptions)) {
+          setSubscriptions(data.subscriptions);
+        }
+        setIsCloudSubscriptions(Boolean(data.isCloud));
+      })
+      .catch((err) => console.error("Error loading subscriptions:", err))
+      .finally(() => setIsLoadingSubscriptions(false));
+  };
+
+  useEffect(() => {
+    loadSubscriptions();
+  }, []);
+
+  const handleSaveSubscription = async (item: SubscriptionItem): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/admin/subscriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: item }),
+      });
+      if (res.ok) {
+        setSubscriptions((prev) => {
+          const idx = prev.findIndex((s) => s.id === item.id);
+          if (idx >= 0) {
+            const copy = [...prev];
+            copy[idx] = item;
+            return copy;
+          }
+          return [item, ...prev];
+        });
+        return true;
+      }
+    } catch (err) {
+      console.error("Error saving subscription:", err);
+    }
+    return false;
+  };
+
+  const handleDeleteSubscription = async (id: string): Promise<boolean> => {
+    try {
+      const res = await fetch(`/api/admin/subscriptions?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setSubscriptions((prev) => prev.filter((s) => s.id !== id));
+        return true;
+      }
+    } catch (err) {
+      console.error("Error deleting subscription:", err);
+    }
+    return false;
+  };
+
+  const convertLeadToSubscription = (lead: Lead) => {
+    let amount = 59.99;
+    if (lead.plan.includes("79,99")) amount = 79.99;
+    else if (lead.plan.includes("109,99")) amount = 109.99;
+    else if (lead.plan.includes("29,99")) amount = 29.99;
+
+    setPrefilledSub({
+      clientName: lead.name,
+      businessName: lead.business || "",
+      email: lead.email,
+      phone: lead.phone || "",
+      plan: lead.plan || "Vetrina Smart (59,99€/mese)",
+      amount,
+      billingCycle: "mensile",
+      notes: lead.notes
+        ? `Convertito da richiesta del ${lead.date || "sito"}. Note: ${lead.notes}`
+        : `Convertito da richiesta lead del ${lead.date || "sito"}`,
+      status: "Attivo",
+    });
+    setActiveTab("subscriptions");
+  };
 
   // Fetch setup info for 2FA tab
   useEffect(() => {
@@ -933,6 +1024,23 @@ export default function AdminDashboardClient() {
           </button>
 
           <button
+            onClick={() => setActiveTab("subscriptions")}
+            className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
+              activeTab === "subscriptions"
+                ? "bg-[#1c9cf0] text-white shadow-[3px_3px_0px_0px_#000000]"
+                : "bg-white text-black shadow-[3px_3px_0px_0px_#e5e7eb] hover:shadow-[3px_3px_0px_0px_#000000]"
+            }`}
+          >
+            💳 Clienti in Abbonamento (
+            {
+              subscriptions.filter(
+                (s) => s.status === "Attivo" || s.status === "In Rinnovo"
+              ).length
+            }
+            )
+          </button>
+
+          <button
             onClick={() => setActiveTab("projects")}
             className={`px-5 py-2.5 font-black uppercase tracking-wider border-2 border-black transition-all ${
               activeTab === "projects"
@@ -1489,6 +1597,16 @@ export default function AdminDashboardClient() {
 
                               <button
                                 type="button"
+                                onClick={() => convertLeadToSubscription(lead)}
+                                title="Trasforma questa richiesta in cliente abbonato"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-mono text-[11px] font-black uppercase border border-black shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                              >
+                                <CreditCard className="w-3 h-3" />
+                                <span className="hidden sm:inline">Abbonato</span>
+                              </button>
+
+                              <button
+                                type="button"
                                 onClick={() => openEditModal(lead)}
                                 title="Modifica cliente"
                                 className="p-1.5 bg-zinc-100 hover:bg-zinc-200 text-black border border-black shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
@@ -1514,6 +1632,22 @@ export default function AdminDashboardClient() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* =========================================================================
+            TAB: CLIENTS WITH SUBSCRIPTION (ABBONATI & CANONI)
+           ========================================================================= */}
+        {activeTab === "subscriptions" && (
+          <AdminSubscriptionsSection
+            subscriptions={subscriptions}
+            isCloud={isCloudSubscriptions}
+            isLoading={isLoadingSubscriptions}
+            onRefresh={loadSubscriptions}
+            onSave={handleSaveSubscription}
+            onDelete={handleDeleteSubscription}
+            prefilledNewItem={prefilledSub}
+            onClearPrefill={() => setPrefilledSub(null)}
+          />
         )}
 
         {/* =========================================================================
