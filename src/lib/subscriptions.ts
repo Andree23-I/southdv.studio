@@ -158,7 +158,7 @@ export async function saveSubscription(
 
   if (supabase) {
     try {
-      // 1. Try dedicated table first
+      // 1. Try dedicated table
       const { error: tableError } = await supabase.from("subscriptions").upsert(
         {
           id: itemToSave.id,
@@ -181,19 +181,18 @@ export async function saveSubscription(
         { onConflict: "id" }
       );
 
-      if (!tableError) {
+      // 2. Always also sync to admin_settings as guarantee
+      const { error: settingsError } = await supabase.from("admin_settings").upsert(
+        {
+          key: "subscriptions",
+          value: updatedList,
+          updated_at: now,
+        },
+        { onConflict: "key" }
+      );
+
+      if (!tableError || !settingsError) {
         isCloud = true;
-      } else {
-        // Fallback to admin_settings
-        const { error: settingsError } = await supabase.from("admin_settings").upsert(
-          {
-            key: "subscriptions",
-            value: updatedList,
-            updated_at: now,
-          },
-          { onConflict: "key" }
-        );
-        if (!settingsError) isCloud = true;
       }
     } catch (err) {
       console.error("Error saving subscription to Supabase:", err);

@@ -323,6 +323,31 @@ export default function AdminDashboardClient() {
     setActiveTab("subscriptions");
   };
 
+  const convertProjectToSubscription = (p: ProjectItem) => {
+    let amount = 59.99;
+    let plan = "Vetrina Smart (59,99€/mese)";
+    if (p.plan.includes("79,99") || p.plan.includes("Pro")) {
+      amount = 79.99;
+      plan = "Vetrina Pro (79,99€/mese)";
+    } else if (p.plan.includes("109,99") || p.plan.includes("Commerce")) {
+      amount = 109.99;
+      plan = "E-Commerce (109,99€/mese)";
+    }
+
+    setPrefilledSub({
+      clientName: p.client,
+      businessName: p.client,
+      email: "",
+      domain: p.link ? p.link.replace(/^https?:\/\//, "") : "",
+      plan,
+      amount,
+      billingCycle: "mensile",
+      notes: `Lavoro Portfolio (${p.category}): ${p.description}`,
+      status: "Attivo",
+    });
+    setActiveTab("subscriptions");
+  };
+
   // Fetch setup info for 2FA tab
   useEffect(() => {
     fetch("/api/admin/setup")
@@ -1308,6 +1333,16 @@ export default function AdminDashboardClient() {
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
+                          onClick={() => convertProjectToSubscription(p)}
+                          className="px-2.5 py-1.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-[11px] font-black uppercase border border-black shadow-[2px_2px_0px_0px_#000000] flex items-center gap-1 transition-all"
+                          title="Attiva canone abbonamento per questo lavoro"
+                        >
+                          <CreditCard className="w-3 h-3" />
+                          <span>Abbonamento</span>
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => openEditProjectModal(p)}
                           className="px-3 py-1.5 bg-black hover:bg-zinc-800 text-white font-mono text-[11px] font-black uppercase border border-black shadow-[2px_2px_0px_0px_#000000] flex items-center gap-1 transition-all"
                         >
@@ -1640,6 +1675,7 @@ export default function AdminDashboardClient() {
         {activeTab === "subscriptions" && (
           <AdminSubscriptionsSection
             subscriptions={subscriptions}
+            projects={projects}
             isCloud={isCloudSubscriptions}
             isLoading={isLoadingSubscriptions}
             onRefresh={loadSubscriptions}

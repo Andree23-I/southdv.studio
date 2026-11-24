@@ -39,8 +39,18 @@ import {
   calculateSubscriptionMetrics,
 } from "@/lib/subscriptionTypes";
 
+export interface ProjectItemMini {
+  id: string;
+  client: string;
+  category: string;
+  plan: string;
+  link?: string;
+  description: string;
+}
+
 interface AdminSubscriptionsSectionProps {
   subscriptions: SubscriptionItem[];
+  projects?: ProjectItemMini[];
   isCloud: boolean;
   isLoading: boolean;
   onRefresh: () => void;
@@ -52,6 +62,7 @@ interface AdminSubscriptionsSectionProps {
 
 export function AdminSubscriptionsSection({
   subscriptions,
+  projects = [],
   isCloud,
   isLoading,
   onRefresh,
@@ -319,7 +330,7 @@ export function AdminSubscriptionsSection({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex items-center gap-3 w-full md:w-auto flex-wrap">
           <button
             onClick={onRefresh}
             disabled={isLoading}
@@ -331,6 +342,17 @@ export function AdminSubscriptionsSection({
             />
             <span className="hidden sm:inline">Ricarica</span>
           </button>
+
+          {projects.length > 0 && (
+            <button
+              onClick={handleOpenAdd}
+              className="px-4 py-2.5 bg-amber-300 hover:bg-amber-400 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-1.5"
+              title="Importa da un lavoro svolto del portfolio"
+            >
+              <Sparkles className="w-4 h-4 text-black" />
+              <span>Da Lavoro Svolto</span>
+            </button>
+          )}
 
           <button
             onClick={handleOpenAdd}
@@ -761,6 +783,72 @@ export function AdminSubscriptionsSection({
 
             {/* Form */}
             <form onSubmit={handleSubmitForm} className="space-y-4">
+              {/* Quick Import from Completed Portfolio Works */}
+              {projects.length > 0 && (
+                <div className="p-3.5 bg-amber-50 border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-xs font-black uppercase text-black flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-amber-600" />
+                      Importa da un Lavoro Svolto (Portfolio)
+                    </span>
+                    <span className="text-[10px] font-mono text-zinc-500">
+                      Compila in 1 click
+                    </span>
+                  </div>
+                  <select
+                    onChange={(e) => {
+                      const selectedId = e.target.value;
+                      if (!selectedId) return;
+                      const proj = projects.find((p) => p.id === selectedId);
+                      if (!proj) return;
+
+                      let autoPlan = "Vetrina Smart (59,99€/mese)";
+                      let autoAmount = 59.99;
+                      if (
+                        proj.plan.includes("79,99") ||
+                        proj.plan.includes("Pro")
+                      ) {
+                        autoPlan = "Vetrina Pro (79,99€/mese)";
+                        autoAmount = 79.99;
+                      } else if (
+                        proj.plan.includes("109,99") ||
+                        proj.plan.includes("Commerce")
+                      ) {
+                        autoPlan = "E-Commerce (109,99€/mese)";
+                        autoAmount = 109.99;
+                      }
+
+                      setFormData((prev) => ({
+                        ...prev,
+                        businessName: proj.client,
+                        clientName: prev.clientName || proj.client,
+                        domain: proj.link
+                          ? proj.link.replace(/^https?:\/\//, "")
+                          : prev.domain,
+                        plan: autoPlan,
+                        amount: autoAmount,
+                        notes: `Lavoro Portfolio (${proj.category}): ${proj.description.slice(
+                          0,
+                          120
+                        )}...`,
+                      }));
+                      showToast(`Dati importati da "${proj.client}"`);
+                    }}
+                    className="w-full px-3 py-2 border-2 border-black bg-white font-mono text-xs font-bold text-black focus:outline-none focus:shadow-[2px_2px_0px_0px_#1c9cf0]"
+                    defaultValue=""
+                  >
+                    <option value="">
+                      -- Scegli un lavoro svolto per autocompilare la scheda --
+                    </option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        📁 {p.client} — {p.category} ({p.plan})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Referente */}
                 <div>
