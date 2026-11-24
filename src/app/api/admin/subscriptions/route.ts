@@ -8,6 +8,9 @@ import {
   SubscriptionItem,
 } from "@/lib/subscriptions";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function GET() {
   const isAdmin = await isUserAdmin();
   if (!isAdmin) {

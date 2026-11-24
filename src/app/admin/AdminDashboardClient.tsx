@@ -245,11 +245,14 @@ export default function AdminDashboardClient() {
   // Fetch Subscriptions from API
   const loadSubscriptions = () => {
     setIsLoadingSubscriptions(true);
-    fetch("/api/admin/subscriptions")
+    fetch("/api/admin/subscriptions", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data.subscriptions)) {
-          setSubscriptions(data.subscriptions);
+          const clean = data.subscriptions.filter(
+            (s: any) => s && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
+          );
+          setSubscriptions(clean);
         }
         setIsCloudSubscriptions(Boolean(data.isCloud));
       })
@@ -259,6 +262,8 @@ export default function AdminDashboardClient() {
 
   useEffect(() => {
     loadSubscriptions();
+    const interval = setInterval(loadSubscriptions, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleSaveSubscription = async (item: SubscriptionItem): Promise<boolean> => {
@@ -270,14 +275,18 @@ export default function AdminDashboardClient() {
       });
       if (res.ok) {
         setSubscriptions((prev) => {
-          const idx = prev.findIndex((s) => s.id === item.id);
+          const cleanPrev = prev.filter(
+            (s) => s && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
+          );
+          const idx = cleanPrev.findIndex((s) => s.id === item.id);
           if (idx >= 0) {
-            const copy = [...prev];
+            const copy = [...cleanPrev];
             copy[idx] = item;
             return copy;
           }
-          return [item, ...prev];
+          return [item, ...cleanPrev];
         });
+        loadSubscriptions();
         return true;
       }
     } catch (err) {
@@ -288,11 +297,12 @@ export default function AdminDashboardClient() {
 
   const handleDeleteSubscription = async (id: string): Promise<boolean> => {
     try {
+      setSubscriptions((prev) => prev.filter((s) => s.id !== id));
       const res = await fetch(`/api/admin/subscriptions?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
       if (res.ok) {
-        setSubscriptions((prev) => prev.filter((s) => s.id !== id));
+        loadSubscriptions();
         return true;
       }
     } catch (err) {

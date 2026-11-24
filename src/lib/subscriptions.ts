@@ -1,10 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getSupabaseClient } from "./supabase";
-import {
-  SubscriptionItem,
-  INITIAL_DEMO_SUBSCRIPTIONS,
-} from "./subscriptionTypes";
+import { SubscriptionItem } from "./subscriptionTypes";
 
 export * from "./subscriptionTypes";
 
@@ -16,25 +13,15 @@ function getLocalSubscriptions(): SubscriptionItem[] {
       const content = fs.readFileSync(DATA_FILE, "utf-8");
       const parsed = JSON.parse(content);
       if (Array.isArray(parsed)) {
-        return parsed;
+        return parsed.filter(
+          (s: any) => s && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
+        );
       }
-    } else {
-      // Initialize with demo data
-      const dir = path.dirname(DATA_FILE);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-      }
-      fs.writeFileSync(
-        DATA_FILE,
-        JSON.stringify(INITIAL_DEMO_SUBSCRIPTIONS, null, 2),
-        "utf-8"
-      );
-      return INITIAL_DEMO_SUBSCRIPTIONS;
     }
   } catch (err) {
-    console.error("Error reading local subscriptions.json:", err);
+    // ignore
   }
-  return INITIAL_DEMO_SUBSCRIPTIONS;
+  return [];
 }
 
 function writeLocalSubscriptions(items: SubscriptionItem[]): void {
@@ -43,57 +30,64 @@ function writeLocalSubscriptions(items: SubscriptionItem[]): void {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(items, null, 2), "utf-8");
+    const cleanItems = items.filter(
+      (s) => s && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
+    );
+    fs.writeFileSync(DATA_FILE, JSON.stringify(cleanItems, null, 2), "utf-8");
   } catch (err) {
-    console.error("Error writing local subscriptions.json:", err);
+    // on read-only environments (e.g. Vercel), ignore local write
   }
 }
 
 /**
- * Fetch all subscriptions.
- * Prioritizes Supabase (table or admin_settings fallback), merges with local storage.
+ * Fetch all subscriptions from Supabase.
  */
 export async function getSubscriptions(): Promise<{
   subscriptions: SubscriptionItem[];
   isCloud: boolean;
 }> {
-  const localList = getLocalSubscriptions();
   const supabase = getSupabaseClient();
 
   if (!supabase) {
-    return { subscriptions: localList, isCloud: false };
+    return { subscriptions: getLocalSubscriptions(), isCloud: false };
   }
 
   try {
-    // 1. Try dedicated `subscriptions` table
+    // 1. Dedicated `subscriptions` table in Supabase
     const { data: tableData, error: tableError } = await supabase
       .from("subscriptions")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (!tableError && Array.isArray(tableData) && tableData.length > 0) {
-      // Map db snake_case to camelCase if necessary
-      const mapped = tableData.map((row: any) => ({
-        id: row.id,
-        clientName: row.client_name ?? row.clientName,
-        businessName: row.business_name ?? row.businessName ?? "",
-        email: row.email,
-        phone: row.phone ?? "",
-        domain: row.domain ?? "",
-        plan: row.plan,
-        billingCycle: (row.billing_cycle ?? row.billingCycle ?? "mensile") as any,
-        amount: Number(row.amount ?? 0),
-        startDate: row.start_date ?? row.startDate ?? "",
-        renewalDate: row.renewal_date ?? row.renewalDate ?? "",
-        paymentMethod: (row.payment_method ?? row.paymentMethod ?? "Bonifico") as any,
-        status: (row.status ?? "Attivo") as any,
-        autoRenew: row.auto_renew ?? row.autoRenew ?? true,
-        notes: row.notes ?? "",
-        createdAt: row.created_at ?? row.createdAt,
-        updatedAt: row.updated_at ?? row.updatedAt,
-      }));
+    if (!tableError && Array.isArray(tableData)) {
+      const mapped: SubscriptionItem[] = tableData
+        .filter((row: any) => row.id !== "sub-1" && row.id !== "sub-2" && row.id !== "sub-3")
+        .map((row: any) => ({
+          id: String(row.id),
+          clientName: row.client_name ?? row.clientName ?? "",
+          businessName: row.business_name ?? row.businessName ?? "",
+          email: row.email ?? "",
+          phone: row.phone ?? "",
+          domain: row.domain ?? "",
+          plan: row.plan ?? "",
+          billingCycle: (row.billing_cycle ?? row.billingCycle ?? "mensile") as any,
+          amount: Number(row.amount ?? 0),
+          startDate: row.start_date ?? row.startDate ?? "",
+          renewalDate: row.renewal_date ?? row.renewalDate ?? "",
+          paymentMethod: (row.payment_method ?? row.paymentMethod ?? "Bonifico") as any,
+          status: (row.status ?? "Attivo") as any,
+          autoRenew: row.auto_renew !== false,
+          notes: row.notes ?? "",
+          createdAt: row.created_at ?? row.createdAt,
+          updatedAt: row.updated_at ?? row.updatedAt,
+        }));
+
       writeLocalSubscriptions(mapped);
       return { subscriptions: mapped, isCloud: true };
+    }
+
+    if (tableError) {
+      console.warn("Table 'subscriptions' query error:", tableError.message);
     }
 
     // 2. Fallback to `admin_settings` key "subscriptions"
@@ -104,26 +98,17 @@ export async function getSubscriptions(): Promise<{
       .maybeSingle();
 
     if (!settingsError && settingsData?.value && Array.isArray(settingsData.value)) {
-      writeLocalSubscriptions(settingsData.value);
-      return { subscriptions: settingsData.value as SubscriptionItem[], isCloud: true };
-    }
-
-    // If Supabase is connected but empty, initialize it with local data
-    if (localList.length > 0) {
-      await supabase.from("admin_settings").upsert(
-        {
-          key: "subscriptions",
-          value: localList,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "key" }
+      const cleanList = (settingsData.value as SubscriptionItem[]).filter(
+        (s) => s && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
       );
+      writeLocalSubscriptions(cleanList);
+      return { subscriptions: cleanList, isCloud: true };
     }
 
-    return { subscriptions: localList, isCloud: true };
+    return { subscriptions: [], isCloud: true };
   } catch (err) {
-    console.error("Error getting subscriptions:", err);
-    return { subscriptions: localList, isCloud: false };
+    console.error("Error getting subscriptions from Supabase:", err);
+    return { subscriptions: getLocalSubscriptions(), isCloud: false };
   }
 }
 
@@ -133,32 +118,35 @@ export async function getSubscriptions(): Promise<{
 export async function saveSubscription(
   item: SubscriptionItem
 ): Promise<{ success: boolean; isCloud: boolean }> {
-  const localList = getLocalSubscriptions();
-  const existingIndex = localList.findIndex((s) => s.id === item.id);
+  const supabase = getSupabaseClient();
   const now = new Date().toISOString();
 
   const itemToSave: SubscriptionItem = {
     ...item,
-    updatedAt: now,
+    id: String(item.id || `sub-${Date.now()}`),
+    clientName: item.clientName.trim(),
+    businessName: item.businessName?.trim() || "",
+    email: item.email.trim(),
+    phone: item.phone?.trim() || "",
+    domain: item.domain?.trim() || "",
+    plan: item.plan || "Vetrina Smart (59,99€/mese)",
+    billingCycle: item.billingCycle || "mensile",
+    amount: Number(item.amount) || 0,
+    startDate: item.startDate || now.split("T")[0],
+    renewalDate: item.renewalDate || "",
+    paymentMethod: item.paymentMethod || "Bonifico",
+    status: item.status || "Attivo",
+    autoRenew: item.autoRenew !== false,
+    notes: item.notes?.trim() || "",
     createdAt: item.createdAt || now,
+    updatedAt: now,
   };
 
-  let updatedList: SubscriptionItem[];
-  if (existingIndex >= 0) {
-    updatedList = [...localList];
-    updatedList[existingIndex] = itemToSave;
-  } else {
-    updatedList = [itemToSave, ...localList];
-  }
-
-  writeLocalSubscriptions(updatedList);
-
-  const supabase = getSupabaseClient();
   let isCloud = false;
 
   if (supabase) {
     try {
-      // 1. Try dedicated table
+      // 1. Upsert into Supabase `subscriptions` table
       const { error: tableError } = await supabase.from("subscriptions").upsert(
         {
           id: itemToSave.id,
@@ -181,23 +169,59 @@ export async function saveSubscription(
         { onConflict: "id" }
       );
 
-      // 2. Always also sync to admin_settings as guarantee
+      if (!tableError) {
+        isCloud = true;
+      } else {
+        console.error("Supabase table 'subscriptions' upsert error:", tableError);
+      }
+
+      // 2. Also keep admin_settings key "subscriptions" in sync as clean backup
+      const { data: currentSettings } = await supabase
+        .from("admin_settings")
+        .select("value")
+        .eq("key", "subscriptions")
+        .maybeSingle();
+
+      let currentList: SubscriptionItem[] = [];
+      if (currentSettings?.value && Array.isArray(currentSettings.value)) {
+        currentList = (currentSettings.value as SubscriptionItem[]).filter(
+          (s) => s && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
+        );
+      }
+
+      const existIdx = currentList.findIndex((s) => s.id === itemToSave.id);
+      if (existIdx >= 0) {
+        currentList[existIdx] = itemToSave;
+      } else {
+        currentList = [itemToSave, ...currentList];
+      }
+
       const { error: settingsError } = await supabase.from("admin_settings").upsert(
         {
           key: "subscriptions",
-          value: updatedList,
+          value: currentList,
           updated_at: now,
         },
         { onConflict: "key" }
       );
 
-      if (!tableError || !settingsError) {
-        isCloud = true;
-      }
+      if (!settingsError) isCloud = true;
     } catch (err) {
       console.error("Error saving subscription to Supabase:", err);
     }
   }
+
+  // Update local file for development
+  const localList = getLocalSubscriptions();
+  const existIdx = localList.findIndex((s) => s.id === itemToSave.id);
+  let updatedLocal: SubscriptionItem[];
+  if (existIdx >= 0) {
+    updatedLocal = [...localList];
+    updatedLocal[existIdx] = itemToSave;
+  } else {
+    updatedLocal = [itemToSave, ...localList];
+  }
+  writeLocalSubscriptions(updatedLocal);
 
   return { success: true, isCloud };
 }
@@ -208,32 +232,47 @@ export async function saveSubscription(
 export async function deleteSubscription(
   id: string
 ): Promise<{ success: boolean; isCloud: boolean }> {
-  const localList = getLocalSubscriptions();
-  const updatedList = localList.filter((s) => s.id !== id);
-  writeLocalSubscriptions(updatedList);
-
   const supabase = getSupabaseClient();
   let isCloud = false;
 
   if (supabase) {
     try {
-      // Try table delete
-      await supabase.from("subscriptions").delete().eq("id", id);
-      // Also update admin_settings fallback
-      await supabase.from("admin_settings").upsert(
-        {
-          key: "subscriptions",
-          value: updatedList,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "key" }
-      );
-      isCloud = true;
+      // 1. Delete from dedicated table
+      const { error: tableError } = await supabase
+        .from("subscriptions")
+        .delete()
+        .eq("id", id);
+
+      if (!tableError) isCloud = true;
+
+      // 2. Also delete from admin_settings
+      const { data: currentSettings } = await supabase
+        .from("admin_settings")
+        .select("value")
+        .eq("key", "subscriptions")
+        .maybeSingle();
+
+      if (currentSettings?.value && Array.isArray(currentSettings.value)) {
+        const filtered = (currentSettings.value as SubscriptionItem[]).filter(
+          (s) => s && s.id !== id && s.id !== "sub-1" && s.id !== "sub-2" && s.id !== "sub-3"
+        );
+        await supabase.from("admin_settings").upsert(
+          {
+            key: "subscriptions",
+            value: filtered,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" }
+        );
+      }
     } catch (err) {
       console.error("Error deleting subscription from Supabase:", err);
     }
   }
 
+  const localList = getLocalSubscriptions();
+  const updatedLocal = localList.filter((s) => s.id !== id);
+  writeLocalSubscriptions(updatedLocal);
+
   return { success: true, isCloud };
 }
-
