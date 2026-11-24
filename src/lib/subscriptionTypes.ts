@@ -118,3 +118,55 @@ export const INITIAL_DEMO_SUBSCRIPTIONS: SubscriptionItem[] = [
     createdAt: "2026-03-10T09:15:00Z",
   },
 ];
+
+/**
+ * Calculates key subscription metrics.
+ */
+export function calculateSubscriptionMetrics(items: SubscriptionItem[]) {
+  const now = new Date();
+  const thirtyDaysLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+  let activeCount = 0;
+  let renewingCount = 0;
+  let suspendedCount = 0;
+  let cancelledCount = 0;
+  let mrr = 0;
+
+  for (const item of items) {
+    if (item.status === "Attivo") {
+      activeCount++;
+      const monthlyAmount =
+        item.billingCycle === "annuale" ? item.amount / 12 : item.amount;
+      mrr += monthlyAmount;
+    } else if (item.status === "In Rinnovo") {
+      renewingCount++;
+      const monthlyAmount =
+        item.billingCycle === "annuale" ? item.amount / 12 : item.amount;
+      mrr += monthlyAmount;
+    } else if (item.status === "In Sospeso") {
+      suspendedCount++;
+    } else if (item.status === "Cancellato") {
+      cancelledCount++;
+    }
+
+    if (item.renewalDate) {
+      const renDate = new Date(item.renewalDate);
+      if (renDate >= now && renDate <= thirtyDaysLater) {
+        // counted as upcoming renewal
+      }
+    }
+  }
+
+  const arr = mrr * 12;
+
+  return {
+    total: items.length,
+    activeCount,
+    renewingCount,
+    suspendedCount,
+    cancelledCount,
+    mrr: Math.round(mrr * 100) / 100,
+    arr: Math.round(arr * 100) / 100,
+  };
+}
+

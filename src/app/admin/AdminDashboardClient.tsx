@@ -45,7 +45,7 @@ import {
 import { AdjustableGlassDashboard } from "@/components/ui/adjustable-glass-dashboard";
 import { applyGlassCssVariables } from "@/components/GlassStyleSync";
 import { AdminSubscriptionsSection } from "@/components/admin/AdminSubscriptionsSection";
-import { SubscriptionItem } from "@/lib/subscriptions";
+import { SubscriptionItem } from "@/lib/subscriptionTypes";
 
 export interface Lead {
   id: string;

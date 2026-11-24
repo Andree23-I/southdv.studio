@@ -26,6 +26,7 @@ import {
   Sparkles,
   Receipt,
   Repeat,
+  RotateCcw,
 } from "lucide-react";
 import {
   SubscriptionItem,
@@ -36,7 +37,7 @@ import {
   PAYMENT_METHODS,
   SUBSCRIPTION_STATUSES,
   calculateSubscriptionMetrics,
-} from "@/lib/subscriptions";
+} from "@/lib/subscriptionTypes";
 
 interface AdminSubscriptionsSectionProps {
   subscriptions: SubscriptionItem[];
