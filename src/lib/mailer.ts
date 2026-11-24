@@ -202,3 +202,116 @@ export async function sendLeadNotification(lead: LeadEmailData): Promise<{ succe
     error: "Configurazione email non ancora impostata sul server.",
   };
 }
+
+/**
+ * Invia un'email a un'azienda o cliente (usato dal bot Telegram e dal CRM)
+ */
+export async function sendCustomEmail({
+  to,
+  subject,
+  message,
+  companyName,
+}: {
+  to: string;
+  subject: string;
+  message: string;
+  companyName?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  if (!to || !subject || !message) {
+    return { success: false, error: "Destinatario, oggetto e messaggio sono obbligatori." };
+  }
+
+  const senderEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || "management@southdvstudio.eu";
+  const htmlContent = `
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>${subject}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #0f172a; }
+    .container { max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    .header { background: #090a0c; color: #ffffff; padding: 24px; border-bottom: 3px solid #1c9cf0; }
+    .brand { font-size: 18px; font-weight: 900; letter-spacing: -0.5px; }
+    .brand span { color: #1c9cf0; }
+    .content { padding: 28px; font-size: 15px; line-height: 1.6; color: #334155; white-space: pre-wrap; }
+    .footer { padding: 20px; font-size: 12px; color: #64748b; background: #f8fafc; text-align: center; border-top: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">southdv<span>.studio</span></div>
+    </div>
+    <div class="content">${message}</div>
+    <div class="footer">
+      <p style="margin: 0 0 6px 0;"><strong>southdv.studio</strong> — Web Design & Sviluppo Moderno ad Alte Prestazioni</p>
+      <p style="margin: 0;">Salerno • <a href="https://southdvstudio.eu" style="color: #1c9cf0; text-decoration: none;">southdvstudio.eu</a></p>
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  // 1. Resend
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const res = await resend.emails.send({
+        from: senderEmail.includes("@") ? senderEmail : "onboarding@resend.dev",
+        to,
+        subject,
+        text: message,
+        html: htmlContent,
+      });
+
+      if (res.error) {
+        return { success: false, error: res.error.message };
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  // 2. SMTP (Aruba o custom)
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    try {
+      const host = process.env.SMTP_HOST || "smtps.aruba.it";
+      const port = Number(process.env.SMTP_PORT) || 465;
+      const secure = port === 465;
+
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+        tls: {
+          rejectUnauthorized: false,
+        },
+        connectionTimeout: 10000,
+      });
+
+      await transporter.sendMail({
+        from: `"${process.env.EMAIL_FROM_NAME || "southdv.studio"}" <${process.env.SMTP_USER}>`,
+        to,
+        subject,
+        text: message,
+        html: htmlContent,
+      });
+
+      return { success: true };
+    } catch (err: any) {
+      console.error("Nodemailer SMTP exception:", err);
+      return { success: false, error: err.message };
+    }
+  }
+
+  return {
+    success: false,
+    error: "Configurazione SMTP non attiva (.env con SMTP_USER e SMTP_PASS). Puoi comunque usare 'Apri in Gmail Web'!",
+  };
+}

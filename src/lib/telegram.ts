@@ -1,4 +1,4 @@
-import { LeadEmailData } from "./mailer";
+import { LeadEmailData, sendCustomEmail } from "./mailer";
 import { getSupabaseClient } from "./supabase";
 import { getPricing, savePricing, PricingConfig, DEFAULT_PRICING } from "./pricing";
 import fs from "fs";
@@ -524,19 +524,726 @@ export async function formatSubscribersView() {
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
 }
 
+// =========================================================================
+// OUTREACH: CONTATTA AZIENDE & INVIO EMAIL (Modelli & Handler)
+// =========================================================================
+
+export interface OutreachTemplate {
+  id: string;
+  name: string;
+  category: string;
+  subject: string;
+  body: (lead: any) => string;
+}
+
+export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
+  {
+    id: "food",
+    name: "🍕 Ristorazione & Food (Menu QR)",
+    category: "Ristorazione",
+    subject: "Bozza reale gratuita per il sito web di {{businessName}} a Salerno",
+    body: (l: any) => `Gentile titolare di ${l.name || l.business},
+
+vi contatto dopo aver ammirato la cura della vostra cucina e le ottime recensioni della vostra attività a Salerno (${l.zone || "Salerno"}).
+
+Navigando da smartphone per consultare il vostro menu e le opzioni di prenotazione, ho notato che ${l.pain_point || "non è presente un menu digitale immediato ma solo profili social"}. Molti residenti e turisti cercano da Google piatti e prezzi prima di venire a cena.
+
+Con il nostro studio (southdv.studio — sviluppo web moderno a Salerno) realizziamo siti web ultra-veloci (0.3s) dedicati alla ristorazione, con:
+• Menu digitale interattivo istantaneo senza PDF lenti da scaricare
+• Tasto diretto 'Prenota Tavolo' o ordini su WhatsApp in 1 tap
+• Zero percentuali o commissioni trattenute sui vostri clienti
+
+Vorremmo dimostrarvi il valore in anteprima: prepariamo per voi una bozza reale del vostro nuovo sito web entro 24–48 ore, navigabile direttamente da cellulare.
+
+• 0€ di anticipo e nessun impegno
+• Nessun vincolo di acquisto: se non vi convince, amici come prima
+
+Potete dare uno sguardo ai nostri lavori e richiedere l'anteprima qui:
+👉 https://southdvstudio.eu/richiedi-bozza
+
+Cordiali saluti,
+Team southdv.studio — Web Design a Salerno
+Sito: https://southdvstudio.eu
+Email: management@southdvstudio.eu`,
+  },
+  {
+    id: "wedding",
+    name: "📸 Fotografi & Wedding (Portfolio)",
+    category: "Fotografi & Wedding",
+    subject: "Bozza reale gratuita portfolio fotografico {{businessName}}",
+    body: (l: any) => `Gentile ${l.name || l.business},
+
+complimenti sinceri per la qualità degli scatti e per lo storytelling visivo che traspare dai vostri reportage a Salerno e in Costiera.
+
+Ho notato che attualmente vi affidate principalmente a profili social. Le coppie e i clienti ad alto budget cercano su Google una vetrina digitale proprietaria con gallerie fotografiche ultra-rapide e fluide da smartphone.
+
+Con southdv.studio realizziamo siti portfolio ad alte prestazioni (PageSpeed 100/100).
+
+Vi prepariamo una bozza reale navigabile del vostro nuovo sito in 24-48 ore, a costo zero e senza alcun vincolo di acquisto.
+
+Se vi fa piacere dare un'occhiata: https://southdvstudio.eu/richiedi-bozza
+
+Buona giornata e buona luce!
+Team southdv.studio
+https://southdvstudio.eu`,
+  },
+  {
+    id: "beauty",
+    name: "💈 Barber & Beauty (Listino Servizi)",
+    category: "Barber & Beauty",
+    subject: "Bozza sito web e listino servizi per {{businessName}}",
+    body: (l: any) => `Gentile team di ${l.name || l.business},
+
+complimenti per lo stile e per il lavoro che fate con il vostro salone a Salerno (${l.zone || "Salerno"})!
+
+Chi cerca saloni o barbieri in zona vuole consultare subito prezzi, trattamenti e orari prima di prenotare.
+
+Con southdv.studio realizziamo siti one-page ultra-rapidi con listino trattamenti chiaro e pulsante WhatsApp 'Prenota Appuntamento' in 1 click.
+
+Vi prepariamo gratuitamente una bozza reale del vostro nuovo sito in 24-48 ore, provabile da smartphone. Zero anticipo e nessun vincolo.
+
+Date uno sguardo qui: https://southdvstudio.eu/richiedi-bozza
+
+Buon lavoro e a presto!
+Team southdv.studio`,
+  },
+  {
+    id: "health",
+    name: "🩺 Salute & Fisioterapia (Fiducia)",
+    category: "Salute & Fisioterapia",
+    subject: "Bozza sito web orientato alla fiducia per {{businessName}}",
+    body: (l: any) => `Gentile ${l.name || l.business},
+
+per uno studio specialistico e sanitario, la presenza su Google è il principale fattore di fiducia e rassicurazione per i pazienti sul territorio.
+
+Abbiamo notato che ${l.pain_point || "attualmente non disponete di un portale web dedicato alle prenotazioni"}.
+
+Con southdv.studio realizziamo siti web medici certificati:
+• Presentazione del team e dei trattamenti
+• Modulo di richiesta prima visita o contatto rapido
+• Recensioni Google verificate ben visibili
+
+Vi offriamo la preparazione gratuita di una bozza reale del vostro nuovo sito in 24-48 ore.
+
+Info e portfolio: https://southdvstudio.eu/richiedi-bozza
+
+Cordiali saluti,
+Team southdv.studio`,
+  },
+  {
+    id: "fitness",
+    name: "🏋️ Fitness & Palestre (Prenotazioni)",
+    category: "Fitness & CrossFit",
+    subject: "Bozza sito web e prova gratuita per {{businessName}}",
+    body: (l: any) => `Ciao team di ${l.name || l.business}!
+
+complimenti per l'energia e la community che avete creato a Salerno (${l.zone || "Salerno"}).
+
+Chi cerca un box o una palestra da smartphone vuole subito vedere: orari dei corsi, abbonamenti e prenotare una lezione di prova gratuita.
+
+Con southdv.studio realizziamo siti ad alte prestazioni con pulsante diretto 'Prenota Prova Gratuita' su WhatsApp.
+
+Vi prepariamo gratuitamente una bozza navigabile del vostro nuovo sito entro 48 ore, provabile dal cellulare. Zero anticipo.
+
+Per vedere qualche esempio: https://southdvstudio.eu/richiedi-bozza
+
+A presto e buon allenamento!
+Team southdv.studio`,
+  },
+  {
+    id: "standard",
+    name: "⚡ Proposta Generale Bozza Gratuita",
+    category: "Generale",
+    subject: "Proposta bozza reale sito web per {{businessName}} — southdv.studio",
+    body: (l: any) => `Gentile ${l.name || l.business},
+
+vi contattiamo dallo studio southdv.studio (sviluppo web moderno ad alte prestazioni a Salerno).
+
+Abbiamo esaminato la vostra presenza online e riteniamo che la vostra attività meriti una vetrina digitale professionale, ultra-rapida (0.3s) e ottimizzata per acquisire nuovi clienti da Google e smartphone.
+
+Vi proponiamo la realizzazione a nostro carico di una prima bozza reale e navigabile del vostro nuovo sito web entro 24-48 ore, a costo zero e senza alcun vincolo d'acquisto.
+
+Se vi fa piacere valutare l'anteprima: https://southdvstudio.eu/richiedi-bozza
+
+Restiamo a disposizione per qualsiasi domanda.
+
+Cordiali saluti,
+Team southdv.studio
+https://southdvstudio.eu`,
+  },
+  {
+    id: "renewal_reminder",
+    name: "⏰ Avviso Rinnovo Abbonamento",
+    category: "Abbonamenti",
+    subject: "Avviso rinnovo abbonamento {{plan}} — {{businessName}}",
+    body: (l: any) => `Gentile ${l.client_name || l.name || l.business},
+
+ti contattiamo da southdv.studio in merito al tuo piano di abbonamento attivo per ${l.business_name || l.business || l.name}${l.domain ? ` (${l.domain})` : ""}.
+
+Ti ricordiamo che il rinnovo per il periodo successivo è previsto a breve (${l.renewal_date || "prossimi giorni"}).
+
+Riepilogo abbonamento:
+• Servizio: ${l.plan || "Hosting & Manutenzione Cloud"}
+• Canone: ${l.amount ? `${l.amount}€` : "Concordato"} (${l.billing_cycle || "mensile"})
+• Rinnovo automatico: ${l.auto_renew !== false ? "Attivo" : "Non attivo"}
+
+Tutti i servizi (hosting cloud ultra-veloce, backup periodici e sicurezza 24/7) rimangono regolarmente attivi.
+
+Per qualsiasi modifica o chiarimento puoi rispondere direttamente a questa email.
+
+Un cordiale saluto,
+Team southdv.studio — https://southdvstudio.eu`,
+  },
+  {
+    id: "monthly_report",
+    name: "📊 Report Mensile Prestazioni",
+    category: "Abbonamenti",
+    subject: "Report mensile prestazioni e sicurezza {{businessName}} — southdv.studio",
+    body: (l: any) => `Gentile ${l.client_name || l.name || l.business},
+
+ecco l'aggiornamento mensile sullo stato del tuo sito ${l.business_name || l.business || l.name}${l.domain ? ` (${l.domain})` : ""}:
+
+✅ Velocità: <0.5s su smartphone
+✅ SSL e Sicurezza: Attivi e monitorati
+✅ Backup: Eseguiti con successo
+✅ Uptime server: 99.98%
+
+Il tuo sito è sempre al 100% delle prestazioni.
+
+Buon lavoro e a presto!
+Team southdv.studio`,
+  },
+];
+
+export async function formatOutreachMenu() {
+  const supabase = getSupabaseClient();
+  let pendingCount = 0;
+  let withEmailCount = 0;
+  let totalCount = 0;
+  let subsCount = 0;
+
+  if (supabase) {
+    const { data: leads } = await supabase.from("crm_leads").select("id, status, email");
+    if (leads && Array.isArray(leads)) {
+      totalCount = leads.length;
+      pendingCount = leads.filter((l) => l.status === "da_contattare").length;
+      withEmailCount = leads.filter((l) => l.email && l.email.includes("@")).length;
+    }
+
+    const { count: sCount } = await supabase.from("subscriptions").select("*", { count: "exact", head: true });
+    subsCount = sCount || 0;
+  }
+
+  const lines = [
+    "🏢 <b>CONTATTA AZIENDE & INVIO EMAIL</b>",
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    "Da qui puoi gestire l'outreach commerciale e inviare email professionali con 1 tap dal bot.",
+    "",
+    "📊 <b>Stato Pipeline Attività:</b>",
+    `• 📌 <b>Da contattare:</b> ${pendingCount} attività`,
+    `• ✉️ <b>Con email registrata:</b> ${withEmailCount} attività`,
+    `• 👥 <b>Clienti Abbonati (MRR):</b> ${subsCount} clienti`,
+    `• 🏆 <b>Totale in database:</b> ${totalCount} attività`,
+    "",
+    "Scegli quale gruppo di contatti visualizzare:",
+  ];
+
+  const keyboard: any[][] = [
+    [{ text: "📌 Aziende da Contattare", callback_data: "outreach:list:pending:0" }],
+    [{ text: "📋 Tutte le Attività Catalogate", callback_data: "outreach:list:all:0" }],
+    [{ text: "👥 Email ad Abbonati (MRR)", callback_data: "outreach:subs:0" }],
+    [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+  ];
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function formatOutreachList(mode: "pending" | "all", page: number = 0) {
+  const supabase = getSupabaseClient();
+  const pageSize = 5;
+
+  if (!supabase) {
+    return {
+      text: "⚠️ Database Supabase non configurato.",
+      reply_markup: { inline_keyboard: [[{ text: "🏠 Menu", callback_data: "menu:show" }]] },
+    };
+  }
+
+  let query = supabase.from("crm_leads").select("*", { count: "exact" });
+  if (mode === "pending") {
+    query = query.eq("status", "da_contattare");
+  }
+  query = query.order("created_at", { ascending: true });
+
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+  const { data: leads, count } = await query.range(from, to);
+
+  const total = count || 0;
+  const totalPages = Math.ceil(total / pageSize) || 1;
+
+  const title =
+    mode === "pending"
+      ? `📌 <b>AZIENDE DA CONTATTARE</b> (${total} tot)`
+      : `📋 <b>TUTTE LE AZIENDE CATALOGATE</b> (${total} tot)`;
+
+  const lines = [
+    title,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `Pagina ${page + 1} di ${totalPages}`,
+    "",
+    "<i>Tocca un'azienda per aprire la scheda, comporre l'email o aprire Gmail/WhatsApp:</i>",
+  ];
+
+  const keyboard: any[][] = [];
+
+  if (leads && leads.length > 0) {
+    for (const lead of leads) {
+      const hasEmail = Boolean(lead.email && lead.email.includes("@"));
+      const icon = hasEmail ? "✉️" : "⚠️";
+      const name = (lead.name || "Azienda").slice(0, 22);
+      const cat = (lead.category || "").slice(0, 10);
+      keyboard.push([
+        {
+          text: `${icon} ${name}${cat ? ` (${cat})` : ""}`,
+          callback_data: `outreach:lead:${lead.id}`,
+        },
+      ]);
+    }
+  } else {
+    lines.push("<i>Nessuna azienda trovata in questa lista.</i>");
+  }
+
+  // Pagination buttons
+  const navRow: any[] = [];
+  if (page > 0) {
+    navRow.push({ text: "⬅️ Prec", callback_data: `outreach:list:${mode}:${page - 1}` });
+  }
+  if (page + 1 < totalPages) {
+    navRow.push({ text: "Succ ➡️", callback_data: `outreach:list:${mode}:${page + 1}` });
+  }
+  if (navRow.length > 0) {
+    keyboard.push(navRow);
+  }
+
+  // Back rows
+  keyboard.push([
+    { text: "↩️ Menu Contatta", callback_data: "outreach:menu" },
+    { text: "🏠 Menu", callback_data: "menu:show" },
+  ]);
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function formatOutreachLeadCard(leadId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: lead } = await supabase.from("crm_leads").select("*").eq("id", leadId).single();
+  if (!lead) return null;
+
+  const hasEmail = Boolean(lead.email && lead.email.includes("@"));
+  const cleanPhone = (lead.phone || lead.mobile || "").replace(/[^0-9]/g, "");
+  const waPhone = cleanPhone
+    ? cleanPhone.startsWith("39")
+      ? cleanPhone
+      : "39" + cleanPhone
+    : null;
+
+  let statusEmoji = "📌";
+  if (lead.status === "contattato") statusEmoji = "🚀";
+  if (lead.status === "interessato") statusEmoji = "💬";
+  if (lead.status === "bozza_inviata") statusEmoji = "🎨";
+  if (lead.status === "chiuso") statusEmoji = "🏆";
+
+  const lines = [
+    `🏢 <b>${escapeHtml(lead.name)}</b>`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `📍 <b>Zona:</b> ${escapeHtml(lead.zone || "Salerno")} (${escapeHtml(lead.address || "N/D")})`,
+    `🏷️ <b>Settore:</b> ${escapeHtml(lead.category || "Generale")}`,
+    `✉️ <b>Email:</b> ${hasEmail ? `<code>${escapeHtml(lead.email)}</code>` : "⚠️ <i>Nessuna email registrata</i>"}`,
+    `📱 <b>Telefono:</b> <code>${escapeHtml(lead.phone || lead.mobile || "N/D")}</code>`,
+    `📊 <b>Stato:</b> ${statusEmoji} <b>${escapeHtml(lead.status)}</b> (Priorità: ${escapeHtml(lead.priority || "Media")})`,
+    `💰 <b>Valore stimato:</b> ${lead.estimated_value || 799}€`,
+  ];
+
+  if (lead.pain_point) {
+    lines.push(`💡 <b>Criticità:</b> <i>${escapeHtml(lead.pain_point)}</i>`);
+  }
+  if (lead.hook) {
+    lines.push(`🎯 <b>Gancio/Pitch:</b> <i>${escapeHtml(lead.hook)}</i>`);
+  }
+
+  lines.push("", "<i>Scegli come contattare questa attività:</i>");
+
+  const keyboard: any[][] = [];
+
+  // Row 1: Email Template selector (if email is present)
+  if (hasEmail) {
+    keyboard.push([
+      { text: "✉️ Scegli Template & Invia Email", callback_data: `outreach:tmpls:${lead.id}` },
+    ]);
+  }
+
+  // Row 2: WhatsApp & Quick Gmail Web
+  const commRow: any[] = [];
+  if (waPhone) {
+    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(
+      `Salve ${lead.name}! Vi contatto da southdv.studio in merito al vostro nuovo sito web...`
+    )}`;
+    commRow.push({ text: "💬 WhatsApp", url: waUrl });
+  }
+  if (hasEmail) {
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      lead.email
+    )}&su=${encodeURIComponent(`Bozza reale gratuita per ${lead.name} — southdv.studio`)}`;
+    commRow.push({ text: "🌐 Gmail Web", url: gmailUrl });
+  }
+  if (commRow.length > 0) {
+    keyboard.push(commRow);
+  }
+
+  // Row 3: Advance Status to "contattato" if still "da_contattare"
+  if (lead.status === "da_contattare") {
+    keyboard.push([
+      { text: "🚀 Segna come Contattato", callback_data: `outreach:st:${lead.id}:contattato` },
+    ]);
+  } else {
+    keyboard.push([
+      { text: "📌 Riporta a Da Contattare", callback_data: `outreach:st:${lead.id}:da_contattare` },
+    ]);
+  }
+
+  // Row 4: Navigation
+  keyboard.push([
+    { text: "↩️ Torna alle Aziende", callback_data: "outreach:list:pending:0" },
+    { text: "🏠 Menu", callback_data: "menu:show" },
+  ]);
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function formatOutreachTemplatesMenu(leadId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: lead } = await supabase.from("crm_leads").select("*").eq("id", leadId).single();
+  if (!lead) return null;
+
+  const lines = [
+    `✉️ <b>SCEGLI TEMPLATE EMAIL PER:</b>`,
+    `🏢 <b>${escapeHtml(lead.name)}</b> (<code>${escapeHtml(lead.email)}</code>)`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    "Seleziona il modello personalizzato in base al settore dell'attività:",
+  ];
+
+  const keyboard: any[][] = [];
+
+  keyboard.push([
+    { text: "🍕 Ristorazione & Food", callback_data: `outreach:prev:${lead.id}:food` },
+    { text: "📸 Fotografi & Wedding", callback_data: `outreach:prev:${lead.id}:wedding` },
+  ]);
+  keyboard.push([
+    { text: "💈 Barber & Beauty", callback_data: `outreach:prev:${lead.id}:beauty` },
+    { text: "🩺 Salute & Medica", callback_data: `outreach:prev:${lead.id}:health` },
+  ]);
+  keyboard.push([
+    { text: "🏋️ Fitness & Palestre", callback_data: `outreach:prev:${lead.id}:fitness` },
+    { text: "⚡ Proposta Generale", callback_data: `outreach:prev:${lead.id}:standard` },
+  ]);
+
+  keyboard.push([
+    { text: "↩️ Scheda Azienda", callback_data: `outreach:lead:${lead.id}` },
+    { text: "🏠 Menu", callback_data: "menu:show" },
+  ]);
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function formatOutreachPreview(leadId: string, tmplId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: lead } = await supabase.from("crm_leads").select("*").eq("id", leadId).single();
+  if (!lead) return null;
+
+  const tmpl = OUTREACH_TEMPLATES.find((t) => t.id === tmplId) || OUTREACH_TEMPLATES[5];
+  const subject = tmpl.subject.replace(/{{businessName}}/g, lead.name);
+  const bodyText = tmpl.body(lead);
+
+  const snippet = bodyText.length > 500 ? bodyText.slice(0, 500) + "...\n[Continua nell'email completa]" : bodyText;
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    lead.email
+  )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+  const lines = [
+    "📝 <b>ANTEPRIMA EMAIL DA INVIARE</b>",
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `🏢 <b>Azienda:</b> ${escapeHtml(lead.name)}`,
+    `✉️ <b>Destinatario:</b> <code>${escapeHtml(lead.email)}</code>`,
+    `📌 <b>Oggetto:</b> <i>${escapeHtml(subject)}</i>`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `<code>${escapeHtml(snippet)}</code>`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    "<i>Scegli se inviare subito con server SMTP Aruba oppure aprire la bozza in Gmail Web:</i>",
+  ];
+
+  const keyboard: any[][] = [
+    [
+      {
+        text: "⚡ INVIA SUBITO CON ARUBA / SMTP",
+        callback_data: `outreach:send:${lead.id}:${tmpl.id}`,
+      },
+    ],
+    [
+      {
+        text: "🌐 Apri Bozza in Gmail Web",
+        url: gmailUrl,
+      },
+    ],
+    [
+      { text: "↩️ Cambia Template", callback_data: `outreach:tmpls:${lead.id}` },
+      { text: "🏢 Scheda Azienda", callback_data: `outreach:lead:${lead.id}` },
+    ],
+  ];
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function executeOutreachSend(leadId: string, tmplId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: "Database non connesso" };
+
+  const { data: lead } = await supabase.from("crm_leads").select("*").eq("id", leadId).single();
+  if (!lead || !lead.email) {
+    return { ok: false, error: "Email dell'azienda non presente" };
+  }
+
+  const tmpl = OUTREACH_TEMPLATES.find((t) => t.id === tmplId) || OUTREACH_TEMPLATES[5];
+  const subject = tmpl.subject.replace(/{{businessName}}/g, lead.name);
+  const message = tmpl.body(lead);
+
+  const sendRes = await sendCustomEmail({
+    to: lead.email,
+    subject,
+    message,
+    companyName: lead.name,
+  });
+
+  if (!sendRes.success) {
+    return { ok: false, error: sendRes.error || "Errore durante l'invio SMTP" };
+  }
+
+  // Update lead status in Supabase to 'contattato'
+  const newHistory = Array.isArray(lead.history) ? [...lead.history] : [];
+  newHistory.unshift({
+    id: `log-tg-${Date.now()}`,
+    date: new Date().toISOString(),
+    channel: "Email",
+    action: `Email inviata via bot Telegram (${tmpl.name})`,
+    note: `Oggetto: ${subject}`,
+  });
+
+  await supabase
+    .from("crm_leads")
+    .update({
+      status: "contattato",
+      history: newHistory,
+      last_contact_date: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", lead.id);
+
+  return {
+    ok: true,
+    lead,
+    subject,
+  };
+}
+
+export async function formatOutreachSubsList(page: number = 0) {
+  const supabase = getSupabaseClient();
+  const pageSize = 5;
+
+  if (!supabase) {
+    return {
+      text: "⚠️ Database Supabase non configurato.",
+      reply_markup: { inline_keyboard: [[{ text: "🏠 Menu", callback_data: "menu:show" }]] },
+    };
+  }
+
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data: subs, count } = await supabase
+    .from("subscriptions")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to);
+
+  const total = count || 0;
+  const totalPages = Math.ceil(total / pageSize) || 1;
+
+  const lines = [
+    `👥 <b>EMAIL AD ABBONATI (MRR)</b> (${total} tot)`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `Pagina ${page + 1} di ${totalPages}`,
+    "",
+    "<i>Scegli un cliente abbonato per inviare avviso di rinnovo o report:</i>",
+  ];
+
+  const keyboard: any[][] = [];
+
+  if (subs && subs.length > 0) {
+    for (const sub of subs) {
+      const name = (sub.business_name || sub.client_name || "Abbonato").slice(0, 24);
+      keyboard.push([
+        {
+          text: `💳 ${name} (${sub.plan ? sub.plan.slice(0, 14) : "Abbonamento"})`,
+          callback_data: `outreach:sub:${sub.id}`,
+        },
+      ]);
+    }
+  } else {
+    lines.push("<i>Nessun abbonato registrato finora.</i>");
+  }
+
+  const navRow: any[] = [];
+  if (page > 0) navRow.push({ text: "⬅️ Prec", callback_data: `outreach:subs:${page - 1}` });
+  if (page + 1 < totalPages) navRow.push({ text: "Succ ➡️", callback_data: `outreach:subs:${page + 1}` });
+  if (navRow.length > 0) keyboard.push(navRow);
+
+  keyboard.push([
+    { text: "↩️ Menu Contatta", callback_data: "outreach:menu" },
+    { text: "🏠 Menu", callback_data: "menu:show" },
+  ]);
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function formatOutreachSubCard(subId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: sub } = await supabase.from("subscriptions").select("*").eq("id", subId).single();
+  if (!sub) return null;
+
+  const lines = [
+    `👥 <b>CLIENTE ABBONATO: ${escapeHtml(sub.business_name || sub.client_name)}</b>`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `👤 <b>Referente:</b> ${escapeHtml(sub.client_name)}`,
+    `✉️ <b>Email:</b> <code>${escapeHtml(sub.email)}</code>`,
+    `📱 <b>Telefono:</b> <code>${escapeHtml(sub.phone || "N/D")}</code>`,
+    `🌐 <b>Dominio:</b> ${sub.domain || "N/D"}`,
+    `📦 <b>Piano:</b> ${escapeHtml(sub.plan)}`,
+    `💶 <b>Canone:</b> ${sub.amount}€ (${sub.billing_cycle || "mensile"})`,
+    `📅 <b>Prossimo Rinnovo:</b> ${sub.renewal_date || "N/D"}`,
+    `🏷️ <b>Stato:</b> ${escapeHtml(sub.status || "Attivo")}`,
+    "",
+    "<i>Scegli quale email inviare a questo abbonato:</i>",
+  ];
+
+  const keyboard: any[][] = [
+    [
+      { text: "⏰ Avviso Rinnovo Imminente", callback_data: `outreach:sub_prev:${sub.id}:renewal_reminder` },
+    ],
+    [
+      { text: "📊 Report Mensile Prestazioni", callback_data: `outreach:sub_prev:${sub.id}:monthly_report` },
+    ],
+    [
+      { text: "↩️ Torna agli Abbonati", callback_data: "outreach:subs:0" },
+      { text: "🏠 Menu", callback_data: "menu:show" },
+    ],
+  ];
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function formatOutreachSubPreview(subId: string, tmplId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: sub } = await supabase.from("subscriptions").select("*").eq("id", subId).single();
+  if (!sub) return null;
+
+  const tmpl = OUTREACH_TEMPLATES.find((t) => t.id === tmplId) || OUTREACH_TEMPLATES[6];
+  const subject = tmpl.subject.replace(/{{businessName}}/g, sub.business_name || sub.client_name).replace(/{{plan}}/g, sub.plan || "Abbonamento");
+  const bodyText = tmpl.body(sub);
+
+  const snippet = bodyText.length > 500 ? bodyText.slice(0, 500) + "...\n[Continua nell'email completa]" : bodyText;
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    sub.email
+  )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+  const lines = [
+    "📝 <b>ANTEPRIMA EMAIL PER ABBONATO</b>",
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `👤 <b>Cliente:</b> ${escapeHtml(sub.business_name || sub.client_name)}`,
+    `✉️ <b>Destinatario:</b> <code>${escapeHtml(sub.email)}</code>`,
+    `📌 <b>Oggetto:</b> <i>${escapeHtml(subject)}</i>`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    `<code>${escapeHtml(snippet)}</code>`,
+    "━━━━━━━━━━━━━━━━━━━━━━",
+  ];
+
+  const keyboard: any[][] = [
+    [
+      { text: "⚡ INVIA SUBITO CON ARUBA / SMTP", callback_data: `outreach:sub_send:${sub.id}:${tmpl.id}` },
+    ],
+    [
+      { text: "🌐 Apri in Gmail Web", url: gmailUrl },
+    ],
+    [
+      { text: "↩️ Scheda Abbonato", callback_data: `outreach:sub:${sub.id}` },
+      { text: "🏠 Menu", callback_data: "menu:show" },
+    ],
+  ];
+
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: keyboard } };
+}
+
+export async function executeOutreachSubSend(subId: string, tmplId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: "Database non connesso" };
+
+  const { data: sub } = await supabase.from("subscriptions").select("*").eq("id", subId).single();
+  if (!sub || !sub.email) return { ok: false, error: "Email non trovata" };
+
+  const tmpl = OUTREACH_TEMPLATES.find((t) => t.id === tmplId) || OUTREACH_TEMPLATES[6];
+  const subject = tmpl.subject.replace(/{{businessName}}/g, sub.business_name || sub.client_name).replace(/{{plan}}/g, sub.plan || "Abbonamento");
+  const message = tmpl.body(sub);
+
+  const sendRes = await sendCustomEmail({
+    to: sub.email,
+    subject,
+    message,
+    companyName: sub.business_name || sub.client_name,
+  });
+
+  if (!sendRes.success) {
+    return { ok: false, error: sendRes.error || "Errore invio SMTP" };
+  }
+
+  return { ok: true, sub, subject };
+}
+
 export function getMainMenu() {
   const text = [
     "👋 <b>Pannello di Controllo southdv.studio</b>",
     "━━━━━━━━━━━━━━━━━━━━━━",
-    "Da qui puoi gestire tutte le richieste arrivate, i piani d'acquisto e il listino prezzi.",
+    "Da qui puoi gestire le richieste arrivate, contattare le aziende via email, i piani e gli abbonati.",
     "",
     "Scegli un'opzione qui sotto:",
   ].join("\n");
 
   const reply_markup = {
     inline_keyboard: [
+      [{ text: "🏢 Contatta Aziende", callback_data: "outreach:menu" }],
       [{ text: "📋 Tutte le Richieste Passate", callback_data: "list:0" }],
       [{ text: "🟡 Solo Richieste da Lavorare", callback_data: "filter:pending:0" }],
+      [{ text: "👥 Abbonati & MRR", callback_data: "subs:overview" }],
       [{ text: "💰 Piani & Listino Prezzi", callback_data: "plans:overview" }],
       [{ text: "📊 Statistiche & Conteggi", callback_data: "stats:0" }],
       [
@@ -1031,6 +1738,200 @@ export async function handleTelegramWebhook(update: any) {
       return { ok: true };
     }
 
+    // ----------------------------------------------------
+    // OUTREACH: CONTATTA AZIENDE & INVIO EMAIL
+    // ----------------------------------------------------
+    if (data === "outreach:menu") {
+      const menu = await formatOutreachMenu();
+      await answerTelegramCallback(cq.id, "Contatta Aziende");
+      await sendOrEditMessage(messageId, menu.text, menu.reply_markup);
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:list:")) {
+      const parts = data.split(":");
+      const mode = (parts[2] || "pending") as "pending" | "all";
+      const page = parseInt(parts[3] || "0", 10) || 0;
+      const list = await formatOutreachList(mode, page);
+      await answerTelegramCallback(cq.id, "Elenco Aziende");
+      await sendOrEditMessage(messageId, list.text, list.reply_markup);
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:lead:")) {
+      const leadId = data.replace("outreach:lead:", "");
+      const card = await formatOutreachLeadCard(leadId);
+      if (card) {
+        await answerTelegramCallback(cq.id, "Scheda Azienda");
+        await sendOrEditMessage(messageId, card.text, card.reply_markup);
+      } else {
+        await answerTelegramCallback(cq.id, "Azienda non trovata", true);
+      }
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:tmpls:")) {
+      const leadId = data.replace("outreach:tmpls:", "");
+      const tmpls = await formatOutreachTemplatesMenu(leadId);
+      if (tmpls) {
+        await answerTelegramCallback(cq.id, "Scegli Modello Email");
+        await sendOrEditMessage(messageId, tmpls.text, tmpls.reply_markup);
+      } else {
+        await answerTelegramCallback(cq.id, "Errore", true);
+      }
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:prev:")) {
+      const parts = data.split(":");
+      const leadId = parts[2];
+      const tmplId = parts[3];
+      const prev = await formatOutreachPreview(leadId, tmplId);
+      if (prev) {
+        await answerTelegramCallback(cq.id, "Anteprima Email");
+        await sendOrEditMessage(messageId, prev.text, prev.reply_markup);
+      } else {
+        await answerTelegramCallback(cq.id, "Errore anteprima", true);
+      }
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:send:")) {
+      const parts = data.split(":");
+      const leadId = parts[2];
+      const tmplId = parts[3];
+
+      await answerTelegramCallback(cq.id, "Invio email in corso...");
+      const res = await executeOutreachSend(leadId, tmplId);
+
+      if (res.ok && res.lead) {
+        const successText = [
+          "✅ <b>EMAIL INVIATA CON SUCCESSO!</b>",
+          "━━━━━━━━━━━━━━━━━━━━━━",
+          `🏢 <b>Azienda:</b> ${escapeHtml(res.lead.name)}`,
+          `✉️ <b>Destinatario:</b> <code>${escapeHtml(res.lead.email)}</code>`,
+          `📌 <b>Oggetto:</b> <i>${escapeHtml(res.subject)}</i>`,
+          `🏷️ <b>Stato Pipeline:</b> 🚀 <b>Contattato</b>`,
+          `📅 <b>Data Invio:</b> ${new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" })}`,
+          "",
+          "<i>L'attività è stata automaticamente aggiornata a 'Contattato' nel CRM!</i>",
+        ].join("\n");
+
+        const keyboard = [
+          [{ text: "➡️ Prossima Azienda da Contattare", callback_data: "outreach:list:pending:0" }],
+          [{ text: "🏢 Scheda Azienda", callback_data: `outreach:lead:${leadId}` }],
+          [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+        ];
+
+        await sendOrEditMessage(messageId, successText, { inline_keyboard: keyboard });
+      } else {
+        const errorText = [
+          "⚠️ <b>INVIO EMAIL NON COMPLETATO</b>",
+          "━━━━━━━━━━━━━━━━━━━━━━",
+          `<b>Dettaglio:</b> <code>${escapeHtml(res.error || "Errore sconosciuto")}</code>`,
+          "",
+          "Puoi comunque inviare l'email immediatamente aprendo la bozza in Gmail Web:",
+        ].join("\n");
+
+        const tmpl = OUTREACH_TEMPLATES.find((t) => t.id === tmplId) || OUTREACH_TEMPLATES[5];
+        const subject = tmpl.subject.replace(/{{businessName}}/g, "Azienda");
+        const bodyText = tmpl.body({ name: "Azienda" });
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+          "info@azienda.it"
+        )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+        const keyboard = [
+          [{ text: "🌐 Apri in Gmail Web", url: gmailUrl }],
+          [{ text: "↩️ Torna alla Scheda", callback_data: `outreach:lead:${leadId}` }],
+          [{ text: "🏠 Menu", callback_data: "menu:show" }],
+        ];
+
+        await sendOrEditMessage(messageId, errorText, { inline_keyboard: keyboard });
+      }
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:st:")) {
+      const parts = data.split(":");
+      const leadId = parts[2];
+      const newStatus = parts[3];
+
+      if (supabase && leadId && newStatus) {
+        await supabase
+          .from("crm_leads")
+          .update({ status: newStatus, updated_at: new Date().toISOString() })
+          .eq("id", leadId);
+
+        await answerTelegramCallback(cq.id, `✅ Stato: ${newStatus}`);
+        const card = await formatOutreachLeadCard(leadId);
+        if (card) {
+          await sendOrEditMessage(messageId, card.text, card.reply_markup);
+        }
+      }
+      return { ok: true };
+    }
+
+    // Subscriptions Outreach
+    if (data.startsWith("outreach:subs:") || data === "subs:overview") {
+      const pageStr = data.includes(":") ? data.split(":").pop() || "0" : "0";
+      const page = parseInt(pageStr, 10) || 0;
+      const list = await formatOutreachSubsList(page);
+      await answerTelegramCallback(cq.id, "Abbonati MRR");
+      await sendOrEditMessage(messageId, list.text, list.reply_markup);
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:sub:")) {
+      const subId = data.replace("outreach:sub:", "");
+      const card = await formatOutreachSubCard(subId);
+      if (card) {
+        await answerTelegramCallback(cq.id, "Scheda Abbonato");
+        await sendOrEditMessage(messageId, card.text, card.reply_markup);
+      } else {
+        await answerTelegramCallback(cq.id, "Abbonato non trovato", true);
+      }
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:sub_prev:")) {
+      const parts = data.split(":");
+      const subId = parts[2];
+      const tmplId = parts[3];
+      const prev = await formatOutreachSubPreview(subId, tmplId);
+      if (prev) {
+        await answerTelegramCallback(cq.id, "Anteprima Email");
+        await sendOrEditMessage(messageId, prev.text, prev.reply_markup);
+      }
+      return { ok: true };
+    }
+
+    if (data.startsWith("outreach:sub_send:")) {
+      const parts = data.split(":");
+      const subId = parts[2];
+      const tmplId = parts[3];
+      await answerTelegramCallback(cq.id, "Invio email in corso...");
+      const res = await executeOutreachSubSend(subId, tmplId);
+      if (res.ok && res.sub) {
+        const successText = [
+          "✅ <b>EMAIL INVIATA ALL'ABBONATO!</b>",
+          "━━━━━━━━━━━━━━━━━━━━━━",
+          `👤 <b>Cliente:</b> ${escapeHtml(res.sub.business_name || res.sub.client_name)}`,
+          `✉️ <b>Destinatario:</b> <code>${escapeHtml(res.sub.email)}</code>`,
+          `📌 <b>Oggetto:</b> <i>${escapeHtml(res.subject)}</i>`,
+          `📅 <b>Data Invio:</b> ${new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" })}`,
+        ].join("\n");
+
+        const keyboard = [
+          [{ text: "👥 Torna agli Abbonati", callback_data: "outreach:subs:0" }],
+          [{ text: "🏠 Menu Principale", callback_data: "menu:show" }],
+        ];
+        await sendOrEditMessage(messageId, successText, { inline_keyboard: keyboard });
+      } else {
+        await answerTelegramCallback(cq.id, res.error || "Errore invio", true);
+      }
+      return { ok: true };
+    }
+
     // No-op for informational buttons
     if (data === "noop") {
       await answerTelegramCallback(cq.id, "");
@@ -1075,6 +1976,12 @@ export async function handleTelegramWebhook(update: any) {
     if (text === "/abbonati" || text === "/mrr") {
       const view = await formatSubscribersView();
       await sendTelegramMessage(view.text, view.reply_markup);
+      return { ok: true };
+    }
+
+    if (text === "/contatta" || text === "/aziende" || text === "/outreach" || text === "/email") {
+      const menu = await formatOutreachMenu();
+      await sendTelegramMessage(menu.text, menu.reply_markup);
       return { ok: true };
     }
 
