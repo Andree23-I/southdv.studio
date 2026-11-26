@@ -8,19 +8,20 @@ import { GradientWave } from "@/components/ui/gradient-wave";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://southdvstudio.eu"),
-  title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
+  title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
   description:
-    "Creiamo siti web moderni e ultra-veloci in Next.js. Codice 100% tuo da 599,99€ o formula all-inclusive. Bozza reale in 7 giorni senza nessun anticipo.",
+    "Sviluppo siti web ed e-commerce su misura a Salerno in Next.js. Bozza in 24-48 ore, consegna in 7 giorni e zero anticipo. Da 599,99€ o abbonamento.",
   keywords: [
+    "realizzazione siti web Salerno",
     "sviluppo siti web Salerno",
-    "creazione siti web Next.js",
+    "creazione siti web Salerno",
+    "web agency Salerno",
+    "siti web Next.js Salerno",
+    "e-commerce Salerno",
     "sito web una tantum",
     "sito web abbonamento",
-    "southdv studio",
-    "web agency Salerno",
     "siti web senza anticipo",
-    "bozza sito web gratis",
-    "e-commerce Salerno",
+    "southdv studio",
   ],
   authors: [{ name: "southdv.studio", url: "https://southdvstudio.eu" }],
   creator: "southdv.studio",
@@ -33,23 +34,23 @@ export const metadata: Metadata = {
     locale: "it_IT",
     url: "https://southdvstudio.eu",
     siteName: "southdv.studio",
-    title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
+    title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
     description:
-      "Creiamo siti web moderni e ultra-veloci in Next.js. Codice 100% tuo da 599,99€ o formula all-inclusive. Bozza reale in 7 giorni senza nessun anticipo.",
+      "Sviluppo siti web ed e-commerce su misura a Salerno in Next.js. Bozza in 24-48 ore, consegna in 7 giorni e zero anticipo. Da 599,99€ o abbonamento.",
     images: [
       {
         url: "/images/hero_showcase_devices.jpg",
         width: 1200,
         height: 630,
-        alt: "southdv.studio - Sviluppo Siti Web Moderni a Salerno e Online",
+        alt: "southdv.studio - Realizzazione e Sviluppo Siti Web a Salerno in Next.js",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "southdv.studio | Sviluppo Siti Web Moderni e Performanti",
+    title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
     description:
-      "Creiamo siti web moderni e ultra-veloci in Next.js. Codice 100% tuo da 599,99€ o formula all-inclusive. Bozza reale in 7 giorni senza nessun anticipo.",
+      "Sviluppo siti web ed e-commerce su misura a Salerno in Next.js. Bozza in 24-48 ore, consegna in 7 giorni e zero anticipo. Da 599,99€ o abbonamento.",
     images: ["/images/hero_showcase_devices.jpg"],
   },
   manifest: "/site.webmanifest",
@@ -96,10 +97,20 @@ const jsonLdOrganization = {
         addressRegion: "Campania",
         addressCountry: "IT",
       },
-      areaServed: {
-        "@type": "Country",
-        name: "Italy",
-      },
+      areaServed: [
+        {
+          "@type": "City",
+          name: "Salerno",
+        },
+        {
+          "@type": "AdministrativeArea",
+          name: "Campania",
+        },
+        {
+          "@type": "Country",
+          name: "Italy",
+        },
+      ],
       sameAs: ["https://www.instagram.com/southdvstudio"],
     },
     {
@@ -115,7 +126,7 @@ const jsonLdOrganization = {
     {
       "@type": "ProfessionalService",
       "@id": "https://southdvstudio.eu/#service",
-      name: "southdv.studio - Sviluppo Siti Web Salerno",
+      name: "southdv.studio - Realizzazione e Sviluppo Siti Web Salerno",
       url: "https://southdvstudio.eu",
       image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
       priceRange: "€€",
@@ -125,13 +136,15 @@ const jsonLdOrganization = {
         addressRegion: "Campania",
         addressCountry: "IT",
       },
+      areaServed: ["Salerno", "Provincia di Salerno", "Campania", "Italia"],
       openingHours: "Mo-Fr 09:00-19:00",
       serviceType: [
-        "Sviluppo Siti Web",
-        "Realizzazione E-Commerce",
+        "Realizzazione Siti Web Salerno",
+        "Sviluppo Siti Web Salerno",
+        "Realizzazione E-Commerce Salerno",
         "Web Design Next.js",
         "Siti Web ad Abbonamento",
-        "Creazione Siti Web Salerno",
+        "SEO Locale Salerno",
       ],
     },
   ],

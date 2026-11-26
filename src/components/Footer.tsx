@@ -123,6 +123,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
               <li><Link href="/" className="hover:text-[#1c9cf0] transition-colors">Home Studio Web</Link></li>
+              <li><Link href="/realizzazione-siti-web-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Salerno</Link></li>
               <li><Link href="/audit-gratuito" className="text-[#1c9cf0] font-black hover:underline transition-colors">✦ Test Velocità Gratuito</Link></li>
               <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">Piani e Servizi Web</Link></li>
               <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">Portfolio Siti Web</Link></li>
