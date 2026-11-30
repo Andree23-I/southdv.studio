@@ -3,36 +3,56 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Richiedi Bozza Gratuita Senza Anticipo | southdv.studio",
   description:
-    "Inviaci la tua idea in 3 passaggi: prepariamo una bozza reale e navigabile del tuo nuovo sito web in 7 giorni senza anticipo e senza vincoli.",
+    "Inviaci la tua idea in 3 passaggi: prepariamo una bozza funzionante in 24-48 ore e consegniamo il sito in 7 giorni senza anticipo.",
   alternates: {
     canonical: "/richiedi-bozza",
   },
   openGraph: {
     title: "Richiedi Bozza Gratuita Senza Anticipo | southdv.studio",
     description:
-      "Inviaci la tua idea in 3 passaggi: prepariamo una bozza reale e navigabile del tuo nuovo sito web in 7 giorni senza anticipo e senza vincoli.",
+      "Inviaci la tua idea in 3 passaggi: prepariamo una bozza funzionante in 24-48 ore e consegniamo il sito in 7 giorni senza anticipo.",
     url: "https://southdvstudio.eu/richiedi-bozza",
   },
 };
 
 const jsonLdContact = {
   "@context": "https://schema.org",
-  "@type": "ContactPage",
-  name: "Richiedi Preventivo e Bozza Reale Gratuita",
-  url: "https://southdvstudio.eu/richiedi-bozza",
-  description:
-    "Modulo interattivo guidato per richiedere un preventivo o una bozza navigabile per siti web ed e-commerce.",
-  mainEntity: {
-    "@type": "Service",
-    name: "Sviluppo Bozza Sito Web Reale",
-    provider: {
-      "@type": "Organization",
-      name: "southdv.studio",
-      url: "https://southdvstudio.eu",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://southdvstudio.eu",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Richiedi Bozza",
+          item: "https://southdvstudio.eu/richiedi-bozza",
+        },
+      ],
     },
-    serviceType: "Web Development",
-    termsOfService: "Zero anticipo prima della visualizzazione della bozza",
-  },
+    {
+      "@type": "ContactPage",
+      name: "Richiedi Preventivo e Bozza Reale Gratuita",
+      url: "https://southdvstudio.eu/richiedi-bozza",
+      description:
+        "Modulo interattivo guidato per richiedere una bozza navigabile in 24-48 ore per siti web ed e-commerce in Next.js a Salerno e in tutta Italia.",
+      mainEntity: {
+        "@type": "Service",
+        name: "Sviluppo Bozza Sito Web Reale",
+        provider: {
+          "@id": "https://southdvstudio.eu/#organization",
+        },
+        serviceType: "Web Development",
+        areaServed: ["Salerno", "Campania", "Italia"],
+        termsOfService: "Zero anticipo prima della visualizzazione della bozza",
+      },
+    },
+  ],
 };
 
 export default function RichiediBozzaLayout({

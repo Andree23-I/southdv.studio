@@ -17,16 +17,35 @@ export const metadata: Metadata = {
 
 const jsonLdPortfolio = {
   "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: "Portfolio Siti Web Realizzati da southdv.studio",
-  description:
-    "Collezione di progetti web, siti vetrina ed e-commerce realizzati con tecnologia Next.js e Tailwind CSS.",
-  url: "https://southdvstudio.eu/portfolio",
-  publisher: {
-    "@type": "Organization",
-    name: "southdv.studio",
-    url: "https://southdvstudio.eu",
-  },
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://southdvstudio.eu",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Portfolio",
+          item: "https://southdvstudio.eu/portfolio",
+        },
+      ],
+    },
+    {
+      "@type": "CollectionPage",
+      name: "Portfolio Siti Web Realizzati da southdv.studio",
+      description:
+        "Collezione di progetti web, siti vetrina ed e-commerce realizzati con tecnologia Next.js e Tailwind CSS.",
+      url: "https://southdvstudio.eu/portfolio",
+      publisher: {
+        "@id": "https://southdvstudio.eu/#organization",
+      },
+    },
+  ],
 };
 
 export default function PortfolioLayout({

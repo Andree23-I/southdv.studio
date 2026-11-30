@@ -111,6 +111,21 @@ const jsonLdOrganization = {
           name: "Italy",
         },
       ],
+      knowsAbout: [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Sviluppo Siti Web",
+        "Realizzazione E-Commerce",
+        "SEO Locale",
+        "Generative Engine Optimization",
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        url: "https://southdvstudio.eu/richiedi-bozza",
+        availableLanguage: ["Italian"],
+      },
       sameAs: ["https://www.instagram.com/southdvstudio"],
     },
     {
@@ -130,6 +145,9 @@ const jsonLdOrganization = {
       url: "https://southdvstudio.eu",
       image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
       priceRange: "€€",
+      parentOrganization: {
+        "@id": "https://southdvstudio.eu/#organization",
+      },
       address: {
         "@type": "PostalAddress",
         addressLocality: "Salerno",
@@ -137,7 +155,14 @@ const jsonLdOrganization = {
         addressCountry: "IT",
       },
       areaServed: ["Salerno", "Provincia di Salerno", "Campania", "Italia"],
-      openingHours: "Mo-Fr 09:00-19:00",
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          opens: "09:00",
+          closes: "19:00",
+        },
+      ],
       serviceType: [
         "Realizzazione Siti Web Salerno",
         "Sviluppo Siti Web Salerno",
@@ -146,6 +171,40 @@ const jsonLdOrganization = {
         "Siti Web ad Abbonamento",
         "SEO Locale Salerno",
       ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Piani Sviluppo Siti Web ed E-Commerce",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            name: "Vetrina Ready (Una Tantum)",
+            price: "599.99",
+            priceCurrency: "EUR",
+            url: "https://southdvstudio.eu/prezzi",
+          },
+          {
+            "@type": "Offer",
+            name: "Business Pro (Una Tantum)",
+            price: "999.99",
+            priceCurrency: "EUR",
+            url: "https://southdvstudio.eu/prezzi",
+          },
+          {
+            "@type": "Offer",
+            name: "E-Commerce Store (Una Tantum)",
+            price: "1999.99",
+            priceCurrency: "EUR",
+            url: "https://southdvstudio.eu/prezzi",
+          },
+          {
+            "@type": "Offer",
+            name: "Vetrina Smart (Abbonamento Mensile)",
+            price: "59.99",
+            priceCurrency: "EUR",
+            url: "https://southdvstudio.eu/prezzi",
+          },
+        ],
+      },
     },
   ],
 };

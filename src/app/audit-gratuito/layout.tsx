@@ -17,22 +17,42 @@ export const metadata: Metadata = {
 
 const jsonLdAudit = {
   "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Audit Gratuito Velocità Sito Web e Mobile",
-  url: "https://southdvstudio.eu/audit-gratuito",
-  description:
-    "Servizio di diagnosi gratuita delle prestazioni web e della velocità di caricamento da smartphone per attività locali e aziende.",
-  provider: {
-    "@type": "Organization",
-    name: "southdv.studio",
-    url: "https://southdvstudio.eu",
-  },
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "EUR",
-    description: "Diagnosi preliminare di velocità e usabilità smartphone 100% gratuita",
-  },
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://southdvstudio.eu",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Audit Gratuito Velocità",
+          item: "https://southdvstudio.eu/audit-gratuito",
+        },
+      ],
+    },
+    {
+      "@type": "Service",
+      name: "Audit Gratuito Velocità Sito Web e Mobile",
+      url: "https://southdvstudio.eu/audit-gratuito",
+      description:
+        "Servizio di diagnosi gratuita delle prestazioni web e della velocità di caricamento da smartphone per attività locali a Salerno e aziende.",
+      areaServed: ["Salerno", "Campania", "Italia"],
+      provider: {
+        "@id": "https://southdvstudio.eu/#organization",
+      },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "EUR",
+        description: "Diagnosi preliminare di velocità e usabilità smartphone 100% gratuita",
+      },
+    },
+  ],
 };
 
 export default function AuditGratuitoLayout({

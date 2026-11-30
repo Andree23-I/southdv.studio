@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
+  title: "Listino Prezzi Sviluppo Siti Web Salerno | southdv.studio",
   description:
-    "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+    "Listino prezzi trasparente per siti web a Salerno e online: formula una tantum da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
   alternates: {
     canonical: "/prezzi",
   },
   openGraph: {
-    title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
+    title: "Listino Prezzi Sviluppo Siti Web Salerno | southdv.studio",
     description:
-      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+      "Listino prezzi trasparente per siti web a Salerno e online: formula una tantum da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
     url: "https://southdvstudio.eu/prezzi",
     images: [
       {
@@ -23,16 +23,71 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Listino Prezzi Sviluppo Siti Web | southdv.studio",
+    title: "Listino Prezzi Sviluppo Siti Web Salerno | southdv.studio",
     description:
-      "Listino prezzi trasparente per siti web: formula una tantum a corpo unico da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
+      "Listino prezzi trasparente per siti web a Salerno e online: formula una tantum da 599,99€ o abbonamento da 59,99€/mese con hosting e assistenza inclusi.",
     images: ["https://southdvstudio.eu/images/hero_showcase_devices.jpg"],
+  },
+};
+
+const sharedShippingAndReturn = {
+  hasMerchantReturnPolicy: {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "IT",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 14,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: "https://schema.org/FreeReturn",
+  },
+  shippingDetails: {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: "0.00",
+      currency: "EUR",
+    },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "IT",
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: {
+        "@type": "QuantitativeValue",
+        minValue: 1,
+        maxValue: 2,
+        unitCode: "d",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: 2,
+        maxValue: 7,
+        unitCode: "d",
+      },
+    },
   },
 };
 
 const jsonLdFaqAndPricing = {
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://southdvstudio.eu",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Listino Prezzi",
+          item: "https://southdvstudio.eu/prezzi",
+        },
+      ],
+    },
     {
       "@type": "FAQPage",
       mainEntity: [
@@ -89,7 +144,7 @@ const jsonLdFaqAndPricing = {
     {
       "@type": "Product",
       name: "Sviluppo Sito Web Una Tantum - Vetrina Ready",
-      description: "Sito One-Page chiavi in mano con codice proprietario al 100% senza canoni mensili.",
+      description: "Sito One-Page chiavi in mano in Next.js con codice proprietario al 100% senza canoni mensili.",
       image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
       brand: {
         "@type": "Brand",
@@ -103,50 +158,15 @@ const jsonLdFaqAndPricing = {
         url: "https://southdvstudio.eu/prezzi",
         availability: "https://schema.org/InStock",
         seller: {
-          "@type": "Organization",
-          name: "southdv.studio",
+          "@id": "https://southdvstudio.eu/#organization",
         },
-        hasMerchantReturnPolicy: {
-          "@type": "MerchantReturnPolicy",
-          applicableCountry: "IT",
-          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-          merchantReturnDays: 14,
-          returnMethod: "https://schema.org/ReturnByMail",
-          returnFees: "https://schema.org/FreeReturn",
-        },
-        shippingDetails: {
-          "@type": "OfferShippingDetails",
-          shippingRate: {
-            "@type": "MonetaryAmount",
-            value: "0.00",
-            currency: "EUR",
-          },
-          shippingDestination: {
-            "@type": "DefinedRegion",
-            addressCountry: "IT",
-          },
-          deliveryTime: {
-            "@type": "ShippingDeliveryTime",
-            handlingTime: {
-              "@type": "QuantitativeValue",
-              minValue: 0,
-              maxValue: 1,
-              unitCode: "d",
-            },
-            transitTime: {
-              "@type": "QuantitativeValue",
-              minValue: 1,
-              maxValue: 3,
-              unitCode: "d",
-            },
-          },
-        },
+        ...sharedShippingAndReturn,
       },
     },
     {
       "@type": "Product",
       name: "Sviluppo Sito Web Una Tantum - Business Pro",
-      description: "Piattaforma multi-pagina completa (fino a 8 pagine), SEO locale Google e recensioni verificate.",
+      description: "Sito multi-pagina completo (fino a 7-8 pagine), SEO locale Google Maps e recensioni verificate.",
       image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
       brand: {
         "@type": "Brand",
@@ -154,51 +174,70 @@ const jsonLdFaqAndPricing = {
       },
       offers: {
         "@type": "Offer",
-        price: "1040.00",
+        price: "999.99",
         priceCurrency: "EUR",
         priceValidUntil: "2027-12-31",
         url: "https://southdvstudio.eu/prezzi",
         availability: "https://schema.org/InStock",
         seller: {
-          "@type": "Organization",
-          name: "southdv.studio",
+          "@id": "https://southdvstudio.eu/#organization",
         },
-        hasMerchantReturnPolicy: {
-          "@type": "MerchantReturnPolicy",
-          applicableCountry: "IT",
-          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-          merchantReturnDays: 14,
-          returnMethod: "https://schema.org/ReturnByMail",
-          returnFees: "https://schema.org/FreeReturn",
-        },
-        shippingDetails: {
-          "@type": "OfferShippingDetails",
-          shippingRate: {
-            "@type": "MonetaryAmount",
-            value: "0.00",
-            currency: "EUR",
-          },
-          shippingDestination: {
-            "@type": "DefinedRegion",
-            addressCountry: "IT",
-          },
-          deliveryTime: {
-            "@type": "ShippingDeliveryTime",
-            handlingTime: {
-              "@type": "QuantitativeValue",
-              minValue: 0,
-              maxValue: 1,
-              unitCode: "d",
-            },
-            transitTime: {
-              "@type": "QuantitativeValue",
-              minValue: 1,
-              maxValue: 3,
-              unitCode: "d",
-            },
-          },
-        },
+        ...sharedShippingAndReturn,
       },
+    },
+    {
+      "@type": "Product",
+      name: "Sviluppo Sito Web Una Tantum - E-Commerce Store",
+      description: "Store e-commerce completo di proprietà in Next.js con pagamenti Stripe / Apple Pay e zero commissioni sul fatturato.",
+      image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
+      brand: {
+        "@type": "Brand",
+        name: "southdv.studio",
+      },
+      offers: {
+        "@type": "Offer",
+        price: "1999.99",
+        priceCurrency: "EUR",
+        priceValidUntil: "2027-12-31",
+        url: "https://southdvstudio.eu/prezzi",
+        availability: "https://schema.org/InStock",
+        seller: {
+          "@id": "https://southdvstudio.eu/#organization",
+        },
+        ...sharedShippingAndReturn,
+      },
+    },
+    {
+      "@type": "Service",
+      name: "Siti Web in Abbonamento All-Inclusive",
+      description: "Sviluppo sito web o e-commerce in Next.js con hosting cloud, dominio, SSL e modifiche mensili incluse a zero anticipo.",
+      provider: {
+        "@id": "https://southdvstudio.eu/#organization",
+      },
+      areaServed: ["Salerno", "Campania", "Italia"],
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Vetrina Smart (Mensile)",
+          price: "59.99",
+          priceCurrency: "EUR",
+          url: "https://southdvstudio.eu/prezzi",
+        },
+        {
+          "@type": "Offer",
+          name: "Vetrina Pro (Mensile)",
+          price: "79.99",
+          priceCurrency: "EUR",
+          url: "https://southdvstudio.eu/prezzi",
+        },
+        {
+          "@type": "Offer",
+          name: "E-Commerce (Mensile)",
+          price: "109.99",
+          priceCurrency: "EUR",
+          url: "https://southdvstudio.eu/prezzi",
+        },
+      ],
     },
   ],
 };

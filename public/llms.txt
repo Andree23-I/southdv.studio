@@ -1,0 +1,37 @@
+# southdv.studio
+
+> Studio indipendente di sviluppo web ed e-commerce su misura in Next.js con sede a Salerno (Campania, Italia). Realizziamo siti web veloci (<0,5s su mobile) con zero anticipo iniziale, bozza funzionante in 24-48 ore, consegna in 7 giorni e prezzi trasparenti (acquisto una tantum o abbonamento mensile all-inclusive).
+
+## Identità e posizionamento
+
+- **Brand:** southdv.studio
+- **Sito ufficiale:** https://southdvstudio.eu/
+- **Sede:** Salerno, Campania (Italia) — attivo a Salerno, provincia (Costiera Amalfitana, Agro Nocerino-Sarnese, Piana del Sele, Cilento) e in tutta Italia
+- **Stack principale:** Next.js, React, TypeScript, Tailwind CSS (niente template WordPress appesantiti da plugin)
+- **Target clienti:** PMI, studi professionali (medici, avvocati, consulenti), ristoranti, bar, attività ricettive, negozi fisici, startup
+- **Punti di forza chiave:**
+  - Bozza reale navigabile entro 24-48 ore con **0€ di anticipo iniziale**
+  - Consegna online completa entro **7 giorni** dall'approvazione
+  - **Formula Una Tantum** (da 599,99€) con consegna del **100% del codice sorgente** e zero canoni obbligatori
+  - **Formula Abbonamento** (da 59,99€/mese) tutto incluso: hosting cloud, dominio, certificato SSL e modifiche mensili
+  - **E-Commerce senza commissioni (0%)** sul fatturato con pagamenti Stripe, Carte e Apple Pay
+
+## Pagine principali
+
+- [Home](https://southdvstudio.eu/): Panoramica servizi, stack Next.js, casi studio e richiesta bozza
+- [Realizzazione Siti Web a Salerno](https://southdvstudio.eu/realizzazione-siti-web-salerno): Landing page dedicata a sviluppo siti web ed e-commerce a Salerno e provincia, confronto Next.js vs WordPress e FAQ locali
+- [Listino Prezzi](https://southdvstudio.eu/prezzi): Dettaglio completo piani Una Tantum e Abbonamento + FAQ commerciali
+- [Prezzi Machine-Readable (Markdown)](https://southdvstudio.eu/pricing.md): Listino strutturato per agenti AI e parser automatici
+- [Portfolio](https://southdvstudio.eu/portfolio): Progetti realizzati e casi studio
+- [Audit Velocità Gratuito](https://southdvstudio.eu/audit-gratuito): Verifica gratuita delle prestazioni mobile via Google PageSpeed
+- [Richiedi Bozza Gratuita](https://southdvstudio.eu/richiedi-bozza): Modulo guidato per richiedere l'anteprima in 24-48 ore a zero anticipo
+
+## Casi studio principali
+
+- **Foto Extracolor** ([fotoextracolor.com](https://fotoextracolor.com)): Piattaforma web in Next.js per laboratorio fotografico e stampe d'autore (categoria Local Business).
+- **andreaiacolare.eu** ([andreaiacolare.eu](https://andreaiacolare.eu)): Sito portfolio e vetrina professionale per software engineer e consulente IT con architettura headless e caricamento ~0,3s.
+
+## Riepilogo listino
+
+- **Una Tantum:** Vetrina Ready `599,99€` · Business Pro `999,99€` · E-Commerce Store `1.999,99€`
+- **Abbonamento mensile (o annuale scontato):** Vetrina Smart `59,99€/mese` (`49,99€/mese` annuale) · Vetrina Pro `79,99€/mese` (`69,99€/mese` annuale) · E-Commerce `109,99€/mese` (`99,99€/mese` annuale)

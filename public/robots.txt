@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /api/
-
-Sitemap: https://southdvstudio.eu/sitemap.xml
-Host: https://southdvstudio.eu
