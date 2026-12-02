@@ -77,6 +77,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  other: {
+    "strix-verification": "strix-verify-ff958725c053aa7fe9bacdb40ba1235d",
+  },
 };
 
 const jsonLdOrganization = {
