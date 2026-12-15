@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -223,6 +224,17 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans bg-white text-black antialiased min-h-screen flex flex-col relative selection:bg-[#1c9cf0] selection:text-white">
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-P4NB8XVW"
+          strategy="afterInteractive"
+        />
+        <Script id="google-tag-manager" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
         <GlassStyleSync />
         <Preloader />
 
