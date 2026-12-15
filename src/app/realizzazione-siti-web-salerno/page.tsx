@@ -642,6 +642,35 @@ export default async function RealizzazioneSitiWebSalernoPage() {
             ))}
           </div>
 
+          <div className="mt-14 pt-10 border-t-2 border-zinc-200">
+            <h2 className="text-lg font-black text-black font-mono uppercase mb-4">
+              Approfondimenti per settore a Salerno
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
+              <Link
+                href="/siti-web-ristoranti-salerno"
+                className="p-4 border-2 border-black glass-card hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all font-bold flex items-center justify-between"
+              >
+                <span>Siti Web Ristoranti Salerno</span>
+                <ArrowUpRight className="w-4 h-4 text-[#1c9cf0] shrink-0" />
+              </Link>
+              <Link
+                href="/siti-web-studi-professionali-salerno"
+                className="p-4 border-2 border-black glass-card hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all font-bold flex items-center justify-between"
+              >
+                <span>Siti Web Studi Professionali</span>
+                <ArrowUpRight className="w-4 h-4 text-[#1c9cf0] shrink-0" />
+              </Link>
+              <Link
+                href="/ecommerce-salerno"
+                className="p-4 border-2 border-black glass-card hover:shadow-[4px_4px_0px_0px_#1c9cf0] transition-all font-bold flex items-center justify-between"
+              >
+                <span>E-Commerce Salerno 0% Comm.</span>
+                <ArrowUpRight className="w-4 h-4 text-[#1c9cf0] shrink-0" />
+              </Link>
+            </div>
+          </div>
+
           <div className="mt-14 p-8 border-2 border-black glass-card shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
               <h2 className="text-2xl font-black text-black">

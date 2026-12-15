@@ -20,6 +20,9 @@
 
 - [Home](https://southdvstudio.eu/): Panoramica servizi, stack Next.js, casi studio e richiesta bozza
 - [Realizzazione Siti Web a Salerno](https://southdvstudio.eu/realizzazione-siti-web-salerno): Landing page dedicata a sviluppo siti web ed e-commerce a Salerno e provincia, confronto Next.js vs WordPress e FAQ locali
+- [Siti Web per Ristoranti a Salerno](https://southdvstudio.eu/siti-web-ristoranti-salerno): Siti veloci in Next.js per ristoranti, pizzerie e bar a Salerno e Costiera Amalfitana con menu digitale nativo senza PDF e prenotazioni dirette
+- [Siti Web per Studi Professionali a Salerno](https://southdvstudio.eu/siti-web-studi-professionali-salerno): Siti multipagina in Next.js e SEO locale per studi medici, dentistici, avvocati, commercialisti e consulenti a Salerno
+- [E-Commerce a Salerno senza Commissioni](https://southdvstudio.eu/ecommerce-salerno): Negozi online in Next.js a Salerno con Stripe, Apple Pay, catalogo illimitato e 0% commissioni sulle vendite
 - [Listino Prezzi](https://southdvstudio.eu/prezzi): Dettaglio completo piani Una Tantum e Abbonamento + FAQ commerciali
 - [Prezzi Machine-Readable (Markdown)](https://southdvstudio.eu/pricing.md): Listino strutturato per agenti AI e parser automatici
 - [Portfolio](https://southdvstudio.eu/portfolio): Progetti realizzati e casi studio
