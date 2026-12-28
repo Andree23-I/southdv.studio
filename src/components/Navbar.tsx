@@ -30,77 +30,77 @@ export default function Navbar() {
   const [activeTab, setActiveTab] = useState<string>("home");
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
   const cancelSectionMotion = useRef<(() => void) | null>(null);
+  const navigationVersion = useRef(0);
   const english = pathname === "/en";
+  const onHome = pathname === "/" || english;
   const items = navItems.map((item) => ({
     ...item,
     label: english ? ({ home: "Home", servizi: "Services", processo: "Process", portfolio: "Portfolio", prezzi: "Pricing", "chi-siamo": "About" }[item.id] || item.label) : item.label,
-    href: english ? ({ home: "/en", servizi: "/en#servizi", processo: "/en#processo", portfolio: "/en#portfolio", prezzi: "/en#servizi", "chi-siamo": "/en#chi-siamo" }[item.id] || item.href) : item.href,
+    href: onHome
+      ? (pathname + ({ home: "", servizi: "#servizi", processo: "#processo", portfolio: "#portfolio", prezzi: "#servizi", "chi-siamo": "#chi-siamo" }[item.id] ?? ""))
+      : item.href,
   }));
 
   useEffect(() => () => cancelSectionMotion.current?.(), []);
 
   function navigateSection(event: MouseEvent<HTMLAnchorElement>, item: (typeof navItems)[number]) {
-    setActiveTab(item.id);
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || (pathname !== "/" && pathname !== "/en") || !item.href.includes("#")) return;
-    const hash = item.href.slice(item.href.indexOf("#"));
-    const target = document.getElementById(hash.slice(1));
+        event.shiftKey || event.altKey || (pathname !== "/" && pathname !== "/en")) return;
+    const home = item.id === "home";
+    if (!home && !item.href.includes("#")) return;
+    const hash = home ? "" : item.href.slice(item.href.indexOf("#"));
+    const target = home ? document.querySelector<HTMLElement>("main") : document.getElementById(hash.slice(1));
     if (!target) return;
+
     event.preventDefault();
+    const version = ++navigationVersion.current;
     cancelSectionMotion.current?.();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, "", item.href);
+    const destination = home ? pathname : item.href;
+    const start = window.scrollY;
+    const margin = home ? 0 : parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const end = home ? 0 : Math.max(0, Math.min(
+      start + target.getBoundingClientRect().top - margin,
+      document.documentElement.scrollHeight - window.innerHeight
+    ));
+    const navigate = () => {
+      if (version !== navigationVersion.current) return;
+      if (window.location.pathname + window.location.hash !== destination) {
+        window.history.pushState(null, "", destination);
+      }
+      window.scrollTo({ top: end, behavior: "instant" });
+      setActiveTab(item.id);
+    };
+
+    const doc = document as Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void>; skipTransition: () => void };
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      navigate();
+      return;
     }
-    if (reduced) {
-      target.scrollIntoView({ behavior: "instant", block: "start" });
+    if (!doc.startViewTransition) {
+      if (window.location.pathname + window.location.hash !== destination) {
+        window.history.pushState(null, "", destination);
+      }
+      setActiveTab(item.id);
+      window.scrollTo({ top: end, behavior: "smooth" });
       return;
     }
 
-    // Reveal the destination heading once scrolling settles. Repeated clicks cancel the previous reveal.
-    let timer: ReturnType<typeof setTimeout>;
-    const animations: Animation[] = [];
-    const cleanup = () => {
-      clearTimeout(timer);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("wheel", cancel, true);
-      window.removeEventListener("touchstart", cancel, true);
-      window.removeEventListener("popstate", cancel);
-    };
+    document.documentElement.dataset.sectionDirection = end >= start ? "down" : "up";
+    const transition = doc.startViewTransition(navigate);
     const cancel = () => {
-      cleanup();
-      animations.forEach((animation) => animation.cancel());
+      if (version === navigationVersion.current) navigationVersion.current++;
+      transition.skipTransition();
     };
-    const reveal = () => {
-      cleanup();
-      const heading = target.querySelector<HTMLElement>("h2");
-      if (!heading) return;
-      animations.push(heading.animate(
-        [{ opacity: 0.4, translate: "0 18px" }, { opacity: 1, translate: "0 0" }],
-        { duration: 480, easing: "cubic-bezier(.22, 1, .36, 1)" }
-      ));
-      const grid = target.querySelector<HTMLElement>(".grid");
-      if (grid) {
-        Array.from(grid.children).slice(0, 6).forEach((child, index) => {
-          if (!(child instanceof HTMLElement)) return;
-          animations.push(child.animate(
-            [{ opacity: 0.65, translate: "12px 0" }, { opacity: 1, translate: "0 0" }],
-            { duration: 420, delay: index * 45, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" }
-          ));
-        });
+    cancelSectionMotion.current = cancel;
+    const cleanup = () => {
+      if (cancelSectionMotion.current === cancel) {
+        delete document.documentElement.dataset.sectionDirection;
+        cancelSectionMotion.current = null;
       }
     };
-    function schedule() {
-      clearTimeout(timer);
-      timer = setTimeout(reveal, 140);
-    }
-    cancelSectionMotion.current = cancel;
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("wheel", cancel, { passive: true, capture: true });
-    window.addEventListener("touchstart", cancel, { passive: true, capture: true });
-    window.addEventListener("popstate", cancel);
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-    schedule();
+    void transition.finished.then(cleanup, cleanup);
   }
 
   const contactUrl = pathname === "/" || english ? "#richiedi-bozza" : "/richiedi-bozza";
@@ -180,7 +180,7 @@ export default function Navbar() {
       {/* =========================================================================
           DESKTOP HEADER & BRAND BAR
          ========================================================================= */}
-      <header className="sticky top-0 z-50 w-full glass-surface border-b-2 border-black py-3.5 px-4 sm:px-6 lg:px-8">
+      <header className="section-navigation-header sticky top-0 z-50 w-full glass-surface border-b-2 border-black py-3.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo & Agency Badge */}
           <Link
@@ -306,7 +306,7 @@ export default function Navbar() {
       {/* =========================================================================
           MOBILE FLOATING BOTTOM NAV BAR (@ARUNACHALAM SIGNATURE MOBILE BAR)
          ========================================================================= */}
-      <div className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[95%]">
+      <div className="section-navigation-mobile md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[95%]">
         <nav className="flex items-center p-1.5 rounded-full border-2 border-black glass-surface shadow-[6px_6px_0px_0px_#000000]">
           <div className="flex items-center gap-1">
             {items.map((item) => {
