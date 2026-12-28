@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, type MouseEvent } from "react";
 import Link from "next/link";
+import { slideSection } from "@/lib/slideSection";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -71,36 +72,26 @@ export default function Navbar() {
       setActiveTab(item.id);
     };
 
-    const doc = document as Document & {
-      startViewTransition?: (update: () => void) => { finished: Promise<void>; skipTransition: () => void };
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (Math.abs(end - start) < 2) {
       navigate();
       return;
     }
-    if (!doc.startViewTransition) {
-      if (window.location.pathname + window.location.hash !== destination) {
-        window.history.pushState(null, "", destination);
-      }
-      setActiveTab(item.id);
-      window.scrollTo({ top: end, behavior: "smooth" });
-      return;
-    }
-
-    document.documentElement.dataset.sectionDirection = end >= start ? "down" : "up";
-    const transition = doc.startViewTransition(navigate);
+    const cleanup = slideSection(navigate, end > start);
+    let timer: ReturnType<typeof setTimeout>;
     const cancel = () => {
-      if (version === navigationVersion.current) navigationVersion.current++;
-      transition.skipTransition();
+      clearTimeout(timer);
+      cleanup();
+      window.removeEventListener("popstate", cancel);
+      window.removeEventListener("wheel", cancel, true);
+      window.removeEventListener("touchstart", cancel, true);
+      if (cancelSectionMotion.current === cancel) cancelSectionMotion.current = null;
     };
     cancelSectionMotion.current = cancel;
-    const cleanup = () => {
-      if (cancelSectionMotion.current === cancel) {
-        delete document.documentElement.dataset.sectionDirection;
-        cancelSectionMotion.current = null;
-      }
-    };
-    void transition.finished.then(cleanup, cleanup);
+    timer = setTimeout(cancel, 800);
+    window.addEventListener("popstate", cancel);
+    window.addEventListener("wheel", cancel, { once: true, passive: true, capture: true });
+    window.addEventListener("touchstart", cancel, { once: true, passive: true, capture: true });
+
   }
 
   const contactUrl = pathname === "/" || english ? "#richiedi-bozza" : "/richiedi-bozza";
