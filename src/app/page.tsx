@@ -205,11 +205,10 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl xl:text-6xl font-black text-black tracking-tight leading-[1.08]">
-                Il sito web della tua attività,{" "}
+                Il tuo sito.{" "}
                 <span className="bg-[#1c9cf0] text-white px-2 py-0.5 inline-block my-1 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-                  chiaro da telefono
-                </span>{" "}
-                e pronto a portarti contatti.
+                  Più contatti.
+                </span>
               </h1>
 
               <p className="mt-6 text-base sm:text-lg text-zinc-700 font-mono max-w-2xl leading-relaxed">

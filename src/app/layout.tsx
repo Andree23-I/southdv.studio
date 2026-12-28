@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 import SiteChrome from "@/components/SiteChrome";
-import Preloader from "@/components/Preloader";
 import GlassStyleSync from "@/components/GlassStyleSync";
 import { GradientWave } from "@/components/ui/gradient-wave";
 import { getPricing, toSchemaPrice } from "@/lib/pricing";
@@ -229,7 +228,6 @@ export default async function RootLayout({
           `}
         </Script>
         <GlassStyleSync />
-        <Preloader />
 
         {/* Global Living Gradient Wave Background */}
         <div className="fixed inset-0 pointer-events-none -z-20 overflow-hidden">
