@@ -10,6 +10,7 @@ import {
   Zap,
   Briefcase,
   Tag,
+  User,
   ArrowUpRight,
   Mail,
   Sparkles,
@@ -21,6 +22,7 @@ const navItems = [
   { id: "processo", label: "Processo", href: "/#processo", icon: Zap },
   { id: "portfolio", label: "Portfolio", href: "/portfolio", icon: Briefcase },
   { id: "prezzi", label: "Prezzi", href: "/prezzi", icon: Tag },
+  { id: "chi-siamo", label: "Chi Siamo", href: "/chi-siamo", icon: User },
 ];
 
 export default function Navbar() {
@@ -38,6 +40,10 @@ export default function Navbar() {
     }
     if (pathname === "/prezzi") {
       setActiveTab("prezzi");
+      return;
+    }
+    if (pathname === "/chi-siamo") {
+      setActiveTab("chi-siamo");
       return;
     }
 

@@ -684,15 +684,24 @@ export default function HomePage() {
                 Bozza navigabile in 24-48 ore lavorative e sito completo online in 7 giorni dall&apos;approvazione.
               </p>
             </div>
-            <a
-              href="https://andreaiacolare.eu"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black hover:bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] transition-all"
-            >
-              <span>Portfolio Andrea Iacolare</span>
-              <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-            </a>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <Link
+                href="/chi-siamo"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white hover:bg-zinc-100 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black transition-all"
+              >
+                <span>Pagina Chi Siamo</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="https://andreaiacolare.eu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black hover:bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] transition-all"
+              >
+                <span>Portfolio Andrea Iacolare</span>
+                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+              </a>
+            </div>
           </div>
         </div>
       </section>

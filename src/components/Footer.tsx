@@ -142,6 +142,7 @@ export default function Footer() {
               <li><Link href="/audit-gratuito" className="text-[#1c9cf0] font-black hover:underline transition-colors">✦ Test Velocità Gratuito</Link></li>
               <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">Piani e Servizi Web</Link></li>
               <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">Portfolio Siti Web</Link></li>
+              <li><Link href="/chi-siamo" className="hover:text-[#1c9cf0] transition-colors">Chi Siamo</Link></li>
               <li><Link href="/prezzi" className="hover:text-[#1c9cf0] transition-colors">Listino Prezzi</Link></li>
               <li><Link href="/prezzi#faq" className="hover:text-[#1c9cf0] transition-colors">Domande Frequenti (FAQ)</Link></li>
             </ul>
