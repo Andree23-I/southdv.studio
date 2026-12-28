@@ -19,10 +19,10 @@ import {
 
 const navItems = [
   { id: "home", label: "Home", href: "/", icon: Home },
-  { id: "servizi", label: "Servizi", href: "/#servizi", icon: Layers },
-  { id: "processo", label: "Processo", href: "/#processo", icon: Zap },
   { id: "portfolio", label: "Portfolio", href: "/portfolio", icon: Briefcase },
+  { id: "servizi", label: "Servizi", href: "/#servizi", icon: Layers },
   { id: "prezzi", label: "Prezzi", href: "/prezzi", icon: Tag },
+  { id: "processo", label: "Processo", href: "/#processo", icon: Zap },
   { id: "chi-siamo", label: "Chi Siamo", href: "/chi-siamo", icon: User },
 ];
 
@@ -38,7 +38,7 @@ export default function Navbar() {
     ...item,
     label: english ? ({ home: "Home", servizi: "Services", processo: "Process", portfolio: "Portfolio", prezzi: "Pricing", "chi-siamo": "About" }[item.id] || item.label) : item.label,
     href: onHome
-      ? (pathname + ({ home: "", servizi: "#servizi", processo: "#processo", portfolio: "#portfolio", prezzi: "#servizi", "chi-siamo": "#chi-siamo" }[item.id] ?? ""))
+      ? (pathname + ({ home: "", servizi: "#servizi", processo: "#processo", portfolio: "#portfolio", prezzi: "#prezzi", "chi-siamo": "#chi-siamo" }[item.id] ?? ""))
       : item.href,
   }));
 
@@ -96,75 +96,48 @@ export default function Navbar() {
 
   const contactUrl = pathname === "/" || english ? "#richiedi-bozza" : "/richiedi-bozza";
 
-  // Scroll and route-aware active section detection
+  // Match the active item to the section currently under the sticky header.
   useEffect(() => {
-    if (pathname === "/portfolio") {
-      setActiveTab("portfolio");
+    if (!onHome) {
+      const routeItems = [
+        ["/portfolio", "portfolio"], ["/prezzi", "prezzi"], ["/chi-siamo", "chi-siamo"],
+        ["/audit-gratuito", "servizi"], ["/realizzazione-siti-web-salerno", "servizi"],
+        ["/siti-web-ristoranti-salerno", "servizi"],
+        ["/siti-web-studi-professionali-salerno", "servizi"], ["/ecommerce-salerno", "servizi"]
+      ];
+      setActiveTab(routeItems.find(([route]) => pathname === route || pathname.startsWith(route + "/"))?.[1] ?? "");
       return;
     }
-    if (pathname === "/prezzi") {
-      setActiveTab("prezzi");
-      return;
-    }
-    if (pathname === "/chi-siamo") {
-      setActiveTab("chi-siamo");
-      return;
-    }
 
-    if (pathname === "/" || pathname === "/en") {
-      let rafId: number | null = null;
-      let cachedServiziTop = 800;
-      let cachedProcessoTop = 1800;
-
-      const measurePositions = () => {
-        const offset = 220;
-        const serviziEl = document.getElementById("servizi");
-        const processoEl = document.getElementById("processo");
-        if (serviziEl) cachedServiziTop = serviziEl.offsetTop - offset;
-        if (processoEl) cachedProcessoTop = processoEl.offsetTop - offset;
-      };
-
-      measurePositions();
-
-      const handleScrollOrHash = () => {
-        if (rafId !== null) return;
-        rafId = window.requestAnimationFrame(() => {
-          rafId = null;
-          const hash = window.location.hash;
-          if (hash === "#servizi") {
-            setActiveTab((prev) => (prev !== "servizi" ? "servizi" : prev));
-            return;
-          }
-          if (hash === "#processo") {
-            setActiveTab((prev) => (prev !== "processo" ? "processo" : prev));
-            return;
-          }
-
-          const scrollY = window.scrollY;
-          let nextTab = "home";
-          if (scrollY >= cachedProcessoTop) {
-            nextTab = "processo";
-          } else if (scrollY >= cachedServiziTop) {
-            nextTab = "servizi";
-          }
-
-          setActiveTab((prev) => (prev !== nextTab ? nextTab : prev));
-        });
-      };
-
-      handleScrollOrHash();
-      window.addEventListener("scroll", handleScrollOrHash, { passive: true });
-      window.addEventListener("resize", measurePositions, { passive: true });
-      window.addEventListener("hashchange", handleScrollOrHash);
-
-      return () => {
-        if (rafId !== null) cancelAnimationFrame(rafId);
-        window.removeEventListener("scroll", handleScrollOrHash);
-        window.removeEventListener("resize", measurePositions);
-        window.removeEventListener("hashchange", handleScrollOrHash);
-      };
-    }
-  }, [pathname]);
+    const sectionIds = ["portfolio", "servizi", "prezzi", "processo", "chi-siamo"];
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const header = document.querySelector<HTMLElement>(".section-navigation-header");
+        const line = (header?.getBoundingClientRect().bottom ?? 72) + 32;
+        let active = "home";
+        for (const id of sectionIds) {
+          const section = document.getElementById(id);
+          if (section && section.getBoundingClientRect().top <= line) active = id;
+        }
+        setActiveTab(active);
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("popstate", update);
+    window.addEventListener("hashchange", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("popstate", update);
+      window.removeEventListener("hashchange", update);
+    };
+  }, [pathname, onHome]);
 
   return (
     <>

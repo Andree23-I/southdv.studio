@@ -130,7 +130,7 @@ export default function Footer() {
               <li><Link href="/siti-web-studi-professionali-salerno" className="hover:text-[#1c9cf0] transition-colors">{t("Siti Web Studi Professionali")}</Link></li>
               <li><Link href="/ecommerce-salerno" className="hover:text-[#1c9cf0] transition-colors">{t("E-Commerce Salerno")}</Link></li>
               <li><Link href="/audit-gratuito" className="text-[#1c9cf0] font-black hover:underline transition-colors">{t("✦ Test Velocità Gratuito")}</Link></li>
-              <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">{t("Piani e Servizi Web")}</Link></li>
+              <li><Link href="/#prezzi" className="hover:text-[#1c9cf0] transition-colors">{t("Piani e Servizi Web")}</Link></li>
               <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">{t("Portfolio Siti Web")}</Link></li>
               <li><Link href="/chi-siamo" className="hover:text-[#1c9cf0] transition-colors">{t("Chi Siamo")}</Link></li>
               <li><Link href="/prezzi" className="hover:text-[#1c9cf0] transition-colors">{t("Listino Prezzi")}</Link></li>

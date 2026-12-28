@@ -410,7 +410,7 @@ export default function StudioHome() {
           </div>
 
           {/* Direct paths for target sectors */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div id="servizi" className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 scroll-mt-24">
             {sectorLinks.map((sec) => {
               const Icon = sec.icon;
               return (
@@ -470,7 +470,7 @@ export default function StudioHome() {
       {/* =========================================================================
           4. PREZZI E COSTI RICORRENTI CHIARI
          ========================================================================= */}
-      <section id="servizi" className="py-16 sm:py-24 border-t-2 border-black glass-surface scroll-mt-24">
+      <section id="prezzi" className="py-16 sm:py-24 border-t-2 border-black glass-surface scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
