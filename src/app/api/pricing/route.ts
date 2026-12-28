@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getPricing, savePricing, PricingConfig, DEFAULT_PRICING } from "@/lib/pricing";
 import { isUserAdmin } from "@/lib/adminAuth";
 
@@ -34,6 +35,9 @@ export async function POST(req: Request) {
     };
 
     const res = await savePricing(pricingPayload);
+    revalidatePath("/", "layout");
+    revalidatePath("/");
+    revalidatePath("/prezzi");
     return NextResponse.json({ success: true, pricing: pricingPayload, isCloud: res.isCloud });
   } catch (error) {
     console.error("Pricing POST error:", error);

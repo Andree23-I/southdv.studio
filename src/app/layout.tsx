@@ -6,215 +6,209 @@ import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
 import GlassStyleSync from "@/components/GlassStyleSync";
 import { GradientWave } from "@/components/ui/gradient-wave";
+import { getPricing, toSchemaPrice } from "@/lib/pricing";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://southdvstudio.eu"),
-  title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
-  description:
-    "Sviluppo siti web ed e-commerce su misura a Salerno in Next.js. Bozza in 24-48 ore, consegna in 7 giorni e zero anticipo. Da 599,99€ o abbonamento.",
-  keywords: [
-    "realizzazione siti web Salerno",
-    "sviluppo siti web Salerno",
-    "creazione siti web Salerno",
-    "web agency Salerno",
-    "siti web Next.js Salerno",
-    "e-commerce Salerno",
-    "sito web una tantum",
-    "sito web abbonamento",
-    "siti web senza anticipo",
-    "southdv studio",
-  ],
-  authors: [{ name: "southdv.studio", url: "https://southdvstudio.eu" }],
-  creator: "southdv.studio",
-  publisher: "southdv.studio",
-  alternates: {
-    canonical: "./",
-  },
-  openGraph: {
-    type: "website",
-    locale: "it_IT",
-    url: "https://southdvstudio.eu",
-    siteName: "southdv.studio",
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { pricing } = await getPricing();
+  const oneTimeStart = pricing.oneTime?.[0]?.price || "299,99€";
+  const subStart = pricing.subscription?.[0]?.priceMonthly || "29,99€";
+  const description = `Sviluppo siti web ed e-commerce su misura a Salerno. Bozza in 24-48 ore lavorative, sito completo in 7 giorni e zero anticipo. Da ${oneTimeStart} o ${subStart}/mese.`;
+
+  return {
+    metadataBase: new URL("https://southdvstudio.eu"),
     title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
-    description:
-      "Sviluppo siti web ed e-commerce su misura a Salerno in Next.js. Bozza in 24-48 ore, consegna in 7 giorni e zero anticipo. Da 599,99€ o abbonamento.",
-    images: [
-      {
-        url: "/images/hero_showcase_devices.jpg",
-        width: 1200,
-        height: 630,
-        alt: "southdv.studio - Realizzazione e Sviluppo Siti Web a Salerno in Next.js",
-      },
+    description,
+    keywords: [
+      "realizzazione siti web Salerno",
+      "sviluppo siti web Salerno",
+      "creazione siti web Salerno",
+      "web agency Salerno",
+      "siti web Next.js Salerno",
+      "e-commerce Salerno",
+      "sito web una tantum",
+      "sito web abbonamento",
+      "siti web senza anticipo",
+      "southdv studio",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
-    description:
-      "Sviluppo siti web ed e-commerce su misura a Salerno in Next.js. Bozza in 24-48 ore, consegna in 7 giorni e zero anticipo. Da 599,99€ o abbonamento.",
-    images: ["/images/hero_showcase_devices.jpg"],
-  },
-  manifest: "/site.webmanifest",
-  icons: {
-    icon: [
-      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    shortcut: "/favicon.ico",
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    authors: [{ name: "Andrea Iacolare", url: "https://andreaiacolare.eu" }],
+    creator: "Andrea Iacolare — southdv.studio",
+    publisher: "southdv.studio",
+    alternates: {
+      canonical: "./",
+    },
+    openGraph: {
+      type: "website",
+      locale: "it_IT",
+      url: "https://southdvstudio.eu",
+      siteName: "southdv.studio",
+      title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
+      description,
+      images: [
+        {
+          url: "/images/hero_showcase_devices.jpg",
+          width: 1200,
+          height: 630,
+          alt: "southdv.studio - Realizzazione e Sviluppo Siti Web a Salerno",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Realizzazione e Sviluppo Siti Web Salerno | southdv.studio",
+      description,
+      images: ["/images/hero_showcase_devices.jpg"],
+    },
+    manifest: "/site.webmanifest",
+    icons: {
+      icon: [
+        { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [
+        { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      ],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-};
+  };
+}
 
-const jsonLdOrganization = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://southdvstudio.eu/#organization",
-      name: "southdv.studio",
-      url: "https://southdvstudio.eu",
-      logo: "https://southdvstudio.eu/icon-512.png",
-      image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
-      description:
-        "Studio indipendente di sviluppo web e creazione siti vetrina ed e-commerce moderni in Next.js.",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Salerno",
-        addressRegion: "Campania",
-        addressCountry: "IT",
-      },
-      areaServed: [
-        {
-          "@type": "City",
-          name: "Salerno",
-        },
-        {
-          "@type": "AdministrativeArea",
-          name: "Campania",
-        },
-        {
-          "@type": "Country",
-          name: "Italy",
-        },
-      ],
-      knowsAbout: [
-        "Next.js",
-        "React",
-        "TypeScript",
-        "Sviluppo Siti Web",
-        "Realizzazione E-Commerce",
-        "SEO Locale",
-        "Generative Engine Optimization",
-      ],
-      contactPoint: {
-        "@type": "ContactPoint",
-        contactType: "customer service",
-        url: "https://southdvstudio.eu/richiedi-bozza",
-        availableLanguage: ["Italian"],
-      },
-      sameAs: ["https://www.instagram.com/southdvstudio"],
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://southdvstudio.eu/#website",
-      url: "https://southdvstudio.eu",
-      name: "southdv.studio",
-      publisher: {
-        "@id": "https://southdvstudio.eu/#organization",
-      },
-      inLanguage: "it-IT",
-    },
-    {
-      "@type": "ProfessionalService",
-      "@id": "https://southdvstudio.eu/#service",
-      name: "southdv.studio - Realizzazione e Sviluppo Siti Web Salerno",
-      url: "https://southdvstudio.eu",
-      image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
-      priceRange: "€€",
-      parentOrganization: {
-        "@id": "https://southdvstudio.eu/#organization",
-      },
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Salerno",
-        addressRegion: "Campania",
-        addressCountry: "IT",
-      },
-      areaServed: ["Salerno", "Provincia di Salerno", "Campania", "Italia"],
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          opens: "09:00",
-          closes: "19:00",
-        },
-      ],
-      serviceType: [
-        "Realizzazione Siti Web Salerno",
-        "Sviluppo Siti Web Salerno",
-        "Realizzazione E-Commerce Salerno",
-        "Web Design Next.js",
-        "Siti Web ad Abbonamento",
-        "SEO Locale Salerno",
-      ],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Piani Sviluppo Siti Web ed E-Commerce",
-        itemListElement: [
-          {
-            "@type": "Offer",
-            name: "Vetrina Ready (Una Tantum)",
-            price: "599.99",
-            priceCurrency: "EUR",
-            url: "https://southdvstudio.eu/prezzi",
-          },
-          {
-            "@type": "Offer",
-            name: "Business Pro (Una Tantum)",
-            price: "999.99",
-            priceCurrency: "EUR",
-            url: "https://southdvstudio.eu/prezzi",
-          },
-          {
-            "@type": "Offer",
-            name: "E-Commerce Store (Una Tantum)",
-            price: "1999.99",
-            priceCurrency: "EUR",
-            url: "https://southdvstudio.eu/prezzi",
-          },
-          {
-            "@type": "Offer",
-            name: "Vetrina Smart (Abbonamento Mensile)",
-            price: "59.99",
-            priceCurrency: "EUR",
-            url: "https://southdvstudio.eu/prezzi",
-          },
-        ],
-      },
-    },
-  ],
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { pricing } = await getPricing();
+
+  const oneTimeOffers = (pricing.oneTime || []).map((p) => ({
+    "@type": "Offer",
+    name: `${p.name} (Una Tantum)`,
+    price: toSchemaPrice(p.price),
+    priceCurrency: "EUR",
+    url: "https://southdvstudio.eu/prezzi",
+  }));
+
+  const subscriptionOffers = (pricing.subscription || []).slice(0, 1).map((s) => ({
+    "@type": "Offer",
+    name: `${s.name} (Abbonamento Mensile)`,
+    price: toSchemaPrice(s.priceMonthly),
+    priceCurrency: "EUR",
+    url: "https://southdvstudio.eu/prezzi",
+  }));
+
+  const jsonLdOrganization = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://southdvstudio.eu/#organization",
+        name: "southdv.studio",
+        url: "https://southdvstudio.eu",
+        logo: "https://southdvstudio.eu/icon-512.png",
+        image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
+        description:
+          "Studio indipendente di sviluppo web e creazione siti vetrina ed e-commerce a Salerno.",
+        founder: {
+          "@type": "Person",
+          name: "Andrea Iacolare",
+          jobTitle: "Developer",
+          url: "https://andreaiacolare.eu",
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Salerno",
+          addressRegion: "Campania",
+          addressCountry: "IT",
+        },
+        areaServed: [
+          { "@type": "City", name: "Salerno" },
+          { "@type": "AdministrativeArea", name: "Campania" },
+          { "@type": "Country", name: "Italy" },
+        ],
+        knowsAbout: [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Sviluppo Siti Web",
+          "Realizzazione E-Commerce",
+          "SEO Locale",
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          url: "https://southdvstudio.eu/richiedi-bozza",
+          availableLanguage: ["Italian"],
+        },
+        sameAs: [
+          "https://www.instagram.com/southdvstudio",
+          "https://andreaiacolare.eu",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://southdvstudio.eu/#website",
+        url: "https://southdvstudio.eu",
+        name: "southdv.studio",
+        publisher: {
+          "@id": "https://southdvstudio.eu/#organization",
+        },
+        inLanguage: "it-IT",
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://southdvstudio.eu/#service",
+        name: "southdv.studio - Realizzazione e Sviluppo Siti Web Salerno",
+        url: "https://southdvstudio.eu",
+        image: "https://southdvstudio.eu/images/hero_showcase_devices.jpg",
+        priceRange: "€€",
+        parentOrganization: {
+          "@id": "https://southdvstudio.eu/#organization",
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Salerno",
+          addressRegion: "Campania",
+          addressCountry: "IT",
+        },
+        areaServed: ["Salerno", "Provincia di Salerno", "Campania", "Italia"],
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            opens: "09:00",
+            closes: "19:00",
+          },
+        ],
+        serviceType: [
+          "Realizzazione Siti Web Salerno",
+          "Sviluppo Siti Web Salerno",
+          "Realizzazione E-Commerce Salerno",
+          "Siti Web ad Abbonamento",
+          "SEO Locale Salerno",
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Piani Sviluppo Siti Web ed E-Commerce",
+          itemListElement: [...oneTimeOffers, ...subscriptionOffers],
+        },
+      },
+    ],
+  };
+
   return (
     <html lang="it" className="scroll-smooth">
       <head>

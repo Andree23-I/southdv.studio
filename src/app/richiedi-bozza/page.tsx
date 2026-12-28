@@ -11,11 +11,19 @@ function StepFormContent() {
   const requestedPlan = searchParams.get("piano");
   const requestedCategory = searchParams.get("settore");
 
-  let initialPlan = "Vetrina Pro (79,99€)";
-  if (requestedPlan?.toLowerCase().includes("smart") || requestedPlan === "59") {
-    initialPlan = "Vetrina Smart (59,99€)";
-  } else if (requestedPlan?.toLowerCase().includes("ecom") || requestedPlan === "109") {
-    initialPlan = "E-Commerce (109,99€)";
+  let initialPlan = "Business Pro (599,99€ Una Tantum)";
+  if (requestedPlan?.toLowerCase().includes("smart") || requestedPlan === "29" || requestedPlan === "59") {
+    initialPlan = "Vetrina Smart (29,99€/m)";
+  } else if (requestedPlan?.toLowerCase().includes("vetrina pro") || requestedPlan === "49" || requestedPlan === "79") {
+    initialPlan = "Vetrina Pro (49,99€/m)";
+  } else if (requestedPlan?.toLowerCase().includes("ecom") || requestedPlan === "89" || requestedPlan === "109") {
+    initialPlan = requestedPlan?.toLowerCase().includes("store")
+      ? "E-Commerce Store (899,99€ Una Tantum)"
+      : "E-Commerce (89,99€/m)";
+  } else if (requestedPlan?.toLowerCase().includes("ready")) {
+    initialPlan = "Vetrina Ready (299,99€ Una Tantum)";
+  } else if (requestedPlan) {
+    initialPlan = requestedPlan;
   }
 
   let initialCategory = "Local Business";
@@ -42,7 +50,7 @@ function StepFormContent() {
           ✦ Preventivo & Bozza Reale
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-black tracking-tight mt-3">
-          Richiedi la Bozza Gratuita del Tuo Nuovo Sito Web in 7 Giorni
+          Richiedi la Bozza Gratuita del Tuo Sito Web in 24-48 Ore
         </h1>
         <p className="mt-4 text-zinc-700 text-xs sm:text-sm leading-relaxed">
           Nessuna email complicata da scrivere e zero messaggi invasivi su WhatsApp.
@@ -66,9 +74,9 @@ function StepFormContent() {
         </div>
 
         <div className="p-5 border-2 border-black glass-card shadow-[4px_4px_0px_0px_#1c9cf0]">
-          <div className="text-2xl font-black text-black mb-1">7 Giorni</div>
+          <div className="text-2xl font-black text-black mb-1">24-48 Ore</div>
           <p className="text-xs text-zinc-600 leading-relaxed">
-            I nostri sviluppatori creano codice Next.js su misura per te e ti consegnano il link privato entro una settimana.
+            Prepariamo una bozza navigabile entro 24-48 ore lavorative. Dopo la tua approvazione il sito va online in 7 giorni.
           </p>
         </div>
 

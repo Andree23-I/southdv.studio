@@ -24,10 +24,10 @@ const projects: Project[] = [
     category: "Professionisti",
     categoryBadge: "bg-[#1c9cf0] text-white",
     image: "/images/iacolareandrea_showcase.jpg",
-    plan: "Vetrina Pro (79,99€)",
+    plan: "Vetrina Pro",
     description:
-      "Sito portfolio e vetrina professionale per software engineer e consulente IT. Architettura headless ultra-veloce, visualizzazione progetti e contatto diretto.",
-    tags: ["Personal Portfolio", "Next.js", "Ultra-Fast 0.3s"],
+      "Sito portfolio e vetrina professionale per software engineer e consulente IT. Architettura moderna, visualizzazione progetti e contatto diretto.",
+    tags: ["Personal Portfolio", "Next.js", "Mobile Ready"],
     link: "https://andreaiacolare.eu",
   },
   {
@@ -36,7 +36,7 @@ const projects: Project[] = [
     category: "Local Business",
     categoryBadge: "bg-[#1c9cf0] text-white",
     image: "/images/fotoextracolor_showcase.jpg",
-    plan: "Vetrina Pro (79,99€)",
+    plan: "Vetrina Pro",
     description:
       "Piattaforma digitale per laboratorio fotografico e stampe d'autore. Presentazione servizi per matrimoni ed eventi, catalogo fotolibri e contatto rapido via email.",
     tags: ["Studio Fotografico", "Stampa Professionale", "Contatto Rapido"],

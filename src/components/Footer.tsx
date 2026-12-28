@@ -39,10 +39,10 @@ export default function Footer() {
     };
   }, []);
 
-  const oneTimeStarting = pricing.oneTime?.[0]?.price || "599,99€";
-  const subSmart = pricing.subscription?.[0] || { name: "Vetrina Smart", priceMonthly: "59,99€" };
-  const subPro = pricing.subscription?.[1] || { name: "Vetrina Pro", priceMonthly: "79,99€" };
-  const subStore = pricing.subscription?.[2] || { name: "E-Commerce Store", priceMonthly: "109,99€" };
+  const oneTimeStarting = pricing.oneTime?.[0]?.price || "299,99€";
+  const subSmart = pricing.subscription?.[0] || { name: "Vetrina Smart", priceMonthly: "29,99€" };
+  const subPro = pricing.subscription?.[1] || { name: "Vetrina Pro", priceMonthly: "49,99€" };
+  const subStore = pricing.subscription?.[2] || { name: "E-Commerce", priceMonthly: "89,99€" };
 
   return (
     <footer className="mt-28 border-t-2 border-black glass-surface text-black font-sans">
@@ -98,6 +98,18 @@ export default function Footer() {
               <span>Salerno, Campania — Lavoriamo in tutta Italia</span>
             </div>
 
+            <div className="font-mono text-xs text-zinc-700">
+              Sviluppo a cura di{" "}
+              <a
+                href="https://andreaiacolare.eu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-black hover:text-[#1c9cf0] underline underline-offset-2 transition-colors"
+              >
+                Andrea Iacolare (Dev)
+              </a>
+            </div>
+
             <div className="pt-2">
               <a
                 href="https://www.instagram.com/southdvstudio"
@@ -124,6 +136,9 @@ export default function Footer() {
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
               <li><Link href="/" className="hover:text-[#1c9cf0] transition-colors">Home Studio Web</Link></li>
               <li><Link href="/realizzazione-siti-web-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Salerno</Link></li>
+              <li><Link href="/siti-web-ristoranti-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Ristoranti</Link></li>
+              <li><Link href="/siti-web-studi-professionali-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Studi Professionali</Link></li>
+              <li><Link href="/ecommerce-salerno" className="hover:text-[#1c9cf0] transition-colors">E-Commerce Salerno</Link></li>
               <li><Link href="/audit-gratuito" className="text-[#1c9cf0] font-black hover:underline transition-colors">✦ Test Velocità Gratuito</Link></li>
               <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">Piani e Servizi Web</Link></li>
               <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">Portfolio Siti Web</Link></li>
@@ -178,7 +193,7 @@ export default function Footer() {
               </li>
               <li>
                 <span className="text-[11px] text-zinc-500 block leading-relaxed">
-                  Bozza reale in 24-48 ore · Sito online in 3 giorni senza anticipo.
+                  Bozza reale in 24-48 ore lavorative · Consegna online in 7 giorni dall&apos;approvazione.
                 </span>
               </li>
             </ul>

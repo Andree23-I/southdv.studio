@@ -36,29 +36,29 @@ const CATEGORIES = [
 
 const SUBSCRIPTION_PLANS = [
   {
-    id: "Vetrina Smart (59,99€/m)",
+    id: "Vetrina Smart (29,99€/m)",
     name: "Vetrina Smart",
-    price: "59,99€",
+    price: "29,99€",
     subtext: "/ al mese",
-    desc: "1 pagina rapida ultra-veloce, hosting e manutenzione mensile inclusa",
+    desc: "Sito 1-3 sezioni, hosting, dominio e 1h di modifiche/mese incluse",
     badge: "Essenziale",
     highlight: false,
   },
   {
-    id: "Vetrina Pro (79,99€/m)",
+    id: "Vetrina Pro (49,99€/m)",
     name: "Vetrina Pro",
-    price: "79,99€",
+    price: "49,99€",
     subtext: "/ al mese",
     desc: "Fino a 8 pagine, SEO locale Google Maps, recensioni e 2h modifiche/mese",
     badge: "Consigliato",
     highlight: true,
   },
   {
-    id: "E-Commerce (109,99€/m)",
+    id: "E-Commerce (89,99€/m)",
     name: "E-Commerce",
-    price: "109,99€",
+    price: "89,99€",
     subtext: "/ al mese",
-    desc: "Store completo con carrello 1-step, pagamenti Stripe/Apple Pay e 0% commissioni",
+    desc: "Store con pagamenti Stripe/Apple Pay: 0% commissioni studio (escluse fee Stripe)",
     badge: "Per Vendere",
     highlight: false,
   },
@@ -75,29 +75,29 @@ const SUBSCRIPTION_PLANS = [
 
 const ONETIME_PLANS = [
   {
-    id: "Vetrina Ready (599,99€ Una Tantum)",
+    id: "Vetrina Ready (299,99€ Una Tantum)",
     name: "Vetrina Ready",
-    price: "599,99€",
+    price: "299,99€",
     subtext: "una tantum",
-    desc: "Sito One-Page chiavi in mano, codice proprietario, zero canoni mensili",
+    desc: "Sito One-Page chiavi in mano, codice proprietario (rinnovo dominio/hosting a carico cliente)",
     badge: "Senza Abbonamento",
     highlight: false,
   },
   {
-    id: "Business Pro (999,99€ Una Tantum)",
+    id: "Business Pro (599,99€ Una Tantum)",
     name: "Business Pro",
-    price: "999,99€",
+    price: "599,99€",
     subtext: "una tantum",
     desc: "Fino a 8 pagine, SEO locale, recensioni Google, codice consegnato al 100%",
     badge: "Consigliato",
     highlight: true,
   },
   {
-    id: "E-Commerce Store (1.999,99€ Una Tantum)",
+    id: "E-Commerce Store (899,99€ Una Tantum)",
     name: "E-Commerce Store",
-    price: "1.999,99€",
+    price: "899,99€",
     subtext: "una tantum",
-    desc: "Store completo di proprietà, pagamenti Stripe, 0% commissioni sul fatturato",
+    desc: "Store di proprietà, Stripe, 0% commissioni studio (escluse fee Stripe)",
     badge: "Negozio Autonomo",
     highlight: false,
   },
@@ -129,13 +129,22 @@ export default function InteractiveStepForm({
   const [hasExistingSite, setHasExistingSite] = useState<string>("Parto completamente da zero");
 
   const isSubscriptionInitial = Boolean(
-    initialPlan && (initialPlan.includes("/m") || initialPlan.includes("Smart") || initialPlan.includes("Abbonamento") || initialPlan.includes("59,99") || initialPlan.includes("79,99") || initialPlan.includes("109,99"))
+    initialPlan &&
+      (initialPlan.includes("/m") ||
+        initialPlan.includes("Smart") ||
+        initialPlan.includes("Abbonamento") ||
+        initialPlan.includes("29,99") ||
+        initialPlan.includes("49,99") ||
+        initialPlan.includes("89,99") ||
+        initialPlan.includes("59,99") ||
+        initialPlan.includes("79,99") ||
+        initialPlan.includes("109,99"))
   );
   const [planType, setPlanType] = useState<"onetime" | "subscription">(
     isSubscriptionInitial ? "subscription" : "onetime"
   );
   const [plan, setPlan] = useState<string>(
-    initialPlan || (isSubscriptionInitial ? "Vetrina Pro (79,99€/m)" : "Business Pro (1.040€ Una Tantum)")
+    initialPlan || (isSubscriptionInitial ? "Vetrina Pro (49,99€/m)" : "Business Pro (599,99€ Una Tantum)")
   );
   const [subscriptionPlansList, setSubscriptionPlansList] = useState(SUBSCRIPTION_PLANS);
   const [oneTimePlansList, setOneTimePlansList] = useState(ONETIME_PLANS);
@@ -575,7 +584,7 @@ export default function InteractiveStepForm({
                       type="button"
                       onClick={() => {
                         setPlanType("onetime");
-                        setPlan("Business Pro (1.040€ Una Tantum)");
+                        setPlan(oneTimePlansList[1]?.id || "Business Pro (599,99€ Una Tantum)");
                       }}
                       className={`px-3.5 py-2 font-bold uppercase transition-all ${
                         planType === "onetime"
@@ -589,7 +598,7 @@ export default function InteractiveStepForm({
                       type="button"
                       onClick={() => {
                         setPlanType("subscription");
-                        setPlan("Vetrina Pro (79,99€/m)");
+                        setPlan(subscriptionPlansList[1]?.id || "Vetrina Pro (49,99€/m)");
                       }}
                       className={`px-3.5 py-2 font-bold uppercase transition-all ${
                         planType === "subscription"
