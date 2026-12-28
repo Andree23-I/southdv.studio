@@ -17,6 +17,7 @@ import {
   Utensils,
   Briefcase,
   ShoppingBag,
+  Globe,
 } from "lucide-react";
 
 const marqueeItems = [
@@ -687,19 +688,27 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <Link
                 href="/chi-siamo"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white hover:bg-zinc-100 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
               >
-                <span>Pagina Chi Siamo</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Chi Siamo</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </Link>
               <a
                 href="https://andreaiacolare.eu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black hover:bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] transition-all"
+                className="group inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-white hover:bg-zinc-50 text-black border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#1c9cf0] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
               >
-                <span>Portfolio Andrea Iacolare</span>
-                <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-[#1c9cf0]/15 border border-[#1c9cf0] text-[#1c9cf0] flex items-center justify-center shrink-0">
+                    <Globe className="w-3.5 h-3.5" />
+                  </span>
+                  <div className="text-left leading-tight">
+                    <span className="block text-xs font-black tracking-tight">Vedi il portfolio</span>
+                    <span className="block text-[10px] font-mono text-zinc-500">andreaiacolare.eu</span>
+                  </div>
+                </div>
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-[#1c9cf0] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
               </a>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin, Sparkles, Clock, ShieldCheck, Code2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin, Sparkles, Clock, ShieldCheck, Code2, Globe } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Chi Siamo | Andrea Iacolare — Dev | southdv.studio",
@@ -119,23 +119,31 @@ export default function ChiSiamoPage() {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-          <a
-            href="https://andreaiacolare.eu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black hover:bg-[#1c9cf0] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] transition-all"
-          >
-            <span>Portfolio andreaiacolare.eu</span>
-            <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-          </a>
+        <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:min-w-[260px]">
           <Link
             href="/richiedi-bozza"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] transition-all"
+            className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
           >
             <Sparkles className="w-4 h-4" />
             <span>Richiedi Bozza Gratuita</span>
           </Link>
+          <a
+            href="https://andreaiacolare.eu"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center justify-between gap-4 px-5 py-3.5 bg-white hover:bg-zinc-50 text-black border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#1c9cf0] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-[#1c9cf0]/15 border border-[#1c9cf0] text-[#1c9cf0] flex items-center justify-center shrink-0">
+                <Globe className="w-4 h-4" />
+              </span>
+              <div className="text-left leading-tight">
+                <span className="block text-xs font-black tracking-tight">Vedi il portfolio</span>
+                <span className="block text-[11px] font-mono text-zinc-500">andreaiacolare.eu</span>
+              </div>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-[#1c9cf0] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+          </a>
         </div>
       </div>
 
