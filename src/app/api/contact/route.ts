@@ -7,6 +7,12 @@ import path from "path";
 
 const LOCAL_LEADS_FILE = path.join(process.cwd(), "src", "data", "leads_submissions.json");
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char] || char);
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -21,9 +27,14 @@ export async function POST(req: Request) {
       assetsReady,
       contactPreference,
       notes,
+      language,
     } = body;
 
-    if (!name || !email) {
+    if (typeof name !== "string" || !name.trim() || name.length > 100 ||
+        typeof email !== "string" || email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
+        [business, phone, category, plan, hasExistingSite, assetsReady, contactPreference, notes].some(
+          (value) => value != null && (typeof value !== "string" || value.length > 5000)
+        )) {
       return NextResponse.json(
         { error: "Nome ed Email sono obbligatori." },
         { status: 400 }
@@ -57,6 +68,7 @@ export async function POST(req: Request) {
     };
 
     let savedToCloud = false;
+    let savedLocally = false;
     const supabase = getSupabaseClient();
 
     if (supabase) {
@@ -88,6 +100,7 @@ export async function POST(req: Request) {
       }
       existing.unshift(leadRecord);
       fs.writeFileSync(LOCAL_LEADS_FILE, JSON.stringify(existing, null, 2), "utf-8");
+      savedLocally = true;
     } catch {
       // Ignored if on read-only serverless environment
     }
@@ -106,10 +119,13 @@ export async function POST(req: Request) {
       notes,
     };
 
+    const emailPayload = Object.fromEntries(
+      Object.entries(leadPayload).map(([key, value]) => [key, typeof value === "string" ? escapeHtml(value) : value])
+    ) as typeof leadPayload;
     try {
       const [emailRes, clientEmailRes, telegramRes] = await Promise.allSettled([
-        sendLeadNotification(leadPayload),
-        sendClientTrackingEmail(leadPayload),
+        sendLeadNotification(emailPayload),
+        language === "en" ? Promise.resolve({ success: true, error: undefined }) : sendClientTrackingEmail(emailPayload),
         sendTelegramNotification(leadPayload),
       ]);
 
@@ -136,6 +152,7 @@ export async function POST(req: Request) {
       id: leadId,
       trackingUrl: `https://southdvstudio.eu/stato-bozza?id=${leadId}`,
       savedToCloud,
+      savedLocally,
       emailSent,
       telegramSent,
       emailError,

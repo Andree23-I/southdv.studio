@@ -612,7 +612,7 @@ export default function HomePage() {
       {/* =========================================================================
           5. PROCESSO DI LAVORO (3 PASSAGGI)
          ========================================================================= */}
-      <section id="processo" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="processo" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <div className="max-w-2xl mb-12">
           <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
             ✦ Come Lavoriamo

@@ -8,6 +8,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Core Static Pages
   const staticRoutes: MetadataRoute.Sitemap = [
     {
+      url: `${baseUrl}/en`,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: baseUrl,
       lastModified: now,
       changeFrequency: "weekly",

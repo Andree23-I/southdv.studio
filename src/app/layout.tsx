@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SiteChrome from "@/components/SiteChrome";
 import Preloader from "@/components/Preloader";
 import GlassStyleSync from "@/components/GlassStyleSync";
 import { GradientWave } from "@/components/ui/gradient-wave";
@@ -252,9 +251,7 @@ export default async function RootLayout({
         {/* Neo-Brutalist Grid Overlay */}
         <div className="fixed inset-0 pointer-events-none -z-10 neo-grid opacity-40" />
 
-        <Navbar />
-        <main className="flex-1 relative z-10">{children}</main>
-        <Footer />
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

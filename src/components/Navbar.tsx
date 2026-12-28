@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,6 +29,72 @@ export default function Navbar() {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<string>("home");
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
+  const cancelSectionMotion = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => cancelSectionMotion.current?.(), []);
+
+  function navigateSection(event: MouseEvent<HTMLAnchorElement>, item: (typeof navItems)[number]) {
+    setActiveTab(item.id);
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || pathname !== "/" || !item.href.startsWith("/#")) return;
+    const target = document.getElementById(item.href.slice(2));
+    if (!target) return;
+    event.preventDefault();
+    cancelSectionMotion.current?.();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.location.hash !== item.href.slice(1)) {
+      window.history.pushState(null, "", item.href);
+    }
+    if (reduced) {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+      return;
+    }
+
+    // Reveal the destination heading once scrolling settles. Repeated clicks cancel the previous reveal.
+    let timer: ReturnType<typeof setTimeout>;
+    const animations: Animation[] = [];
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("wheel", cancel, true);
+      window.removeEventListener("touchstart", cancel, true);
+      window.removeEventListener("popstate", cancel);
+    };
+    const cancel = () => {
+      cleanup();
+      animations.forEach((animation) => animation.cancel());
+    };
+    const reveal = () => {
+      cleanup();
+      const heading = target.querySelector<HTMLElement>("h2");
+      if (!heading) return;
+      animations.push(heading.animate(
+        [{ opacity: 0.4, translate: "0 18px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 480, easing: "cubic-bezier(.22, 1, .36, 1)" }
+      ));
+      const grid = target.querySelector<HTMLElement>(".grid");
+      if (grid) {
+        Array.from(grid.children).slice(0, 6).forEach((child, index) => {
+          if (!(child instanceof HTMLElement)) return;
+          animations.push(child.animate(
+            [{ opacity: 0.65, translate: "12px 0" }, { opacity: 1, translate: "0 0" }],
+            { duration: 420, delay: index * 45, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" }
+          ));
+        });
+      }
+    };
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(reveal, 140);
+    }
+    cancelSectionMotion.current = cancel;
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("wheel", cancel, { passive: true, capture: true });
+    window.addEventListener("touchstart", cancel, { passive: true, capture: true });
+    window.addEventListener("popstate", cancel);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    schedule();
+  }
 
   const contactUrl = pathname === "/" ? "#richiedi-bozza" : "/richiedi-bozza";
 
@@ -136,7 +202,8 @@ export default function Navbar() {
                   <Link
                     key={item.id}
                     href={item.href}
-                    onClick={() => setActiveTab(item.id)}
+                    aria-label={item.label}
+                    onClick={(event) => navigateSection(event, item)}
                     onMouseEnter={() => setHoveredTab(item.id)}
                     onMouseLeave={() => setHoveredTab(null)}
                     className="relative flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider transition-colors outline-none select-none"
@@ -206,6 +273,9 @@ export default function Navbar() {
 
           {/* Right Action Button */}
           <div className="flex items-center gap-3">
+            <Link href="/en" lang="en" aria-label="International services in English" className="inline-flex items-center gap-1 border-2 border-black bg-white px-2 py-2 font-mono text-xs font-black hover:bg-sky-100">
+              <span aria-hidden="true">🌐</span> EN
+            </Link>
             <Link
               href="/audit-gratuito"
               className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-zinc-50 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
@@ -240,7 +310,8 @@ export default function Navbar() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  onClick={() => setActiveTab(item.id)}
+                  aria-label={item.label}
+                  onClick={(event) => navigateSection(event, item)}
                   className="relative flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-mono font-bold tracking-wider outline-none select-none"
                 >
                   {/* Active Indicator on Mobile */}
