@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/useTranslation";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -17,6 +19,7 @@ import {
 } from "lucide-react";
 
 export default function SpeedAuditLeadMagnet() {
+  const t = useTranslation();
   const [siteUrl, setSiteUrl] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [contactChannel, setContactChannel] = useState<"whatsapp" | "email">("whatsapp");
@@ -82,22 +85,15 @@ export default function SpeedAuditLeadMagnet() {
       {/* Decorative Corner Badge */}
       <div className="absolute top-0 right-0 bg-[#f4212e] text-white text-[10px] font-black uppercase px-3 py-1 border-b-2 border-l-2 border-black shadow-sm flex items-center gap-1.5">
         <Zap className="w-3 h-3 fill-current" />
-        <span>100% Gratuito</span>
+        <span>{t("100% Gratuito")}</span>
       </div>
 
       <div className="max-w-3xl">
-        <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000] mb-3">
-          ✦ Test Gratuito di Performance & Velocità
-        </span>
+        <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000] mb-3">{t("✦ Test Gratuito di Performance & Velocità")}</span>
 
-        <h3 className="text-2xl sm:text-4xl font-black text-black tracking-tight leading-tight">
-          Il tuo sito sta perdendo clienti da cellulare? Scoprilo subito.
-        </h3>
+        <h3 className="text-2xl sm:text-4xl font-black text-black tracking-tight leading-tight">{t("Il tuo sito sta perdendo clienti da cellulare? Scoprilo subito.")}</h3>
 
-        <p className="mt-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">
-          Più del <strong>53% degli utenti</strong> abbandona un sito se impiega oltre 3 secondi ad aprirsi su smartphone. 
-          Inserisci il link della tua attività: ti inviamo gratuitamente un <strong>report con i dati ufficiali di Google PageSpeed</strong> e 3 consigli immediati per velocizzarlo.
-        </p>
+        <p className="mt-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">{t("Più del")}{" "}<strong>{t("53% degli utenti")}</strong>{" "}{t("abbandona un sito se impiega oltre 3 secondi ad aprirsi su smartphone. Inserisci il link della tua attività: ti inviamo gratuitamente un")}{" "}<strong>{t("report con i dati ufficiali di Google PageSpeed")}</strong>{" "}{t("e 3 consigli immediati per velocizzarlo.")}</p>
       </div>
 
       <AnimatePresence mode="wait">
@@ -112,15 +108,13 @@ export default function SpeedAuditLeadMagnet() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Field 1: Website URL */}
               <div>
-                <label className="block text-xs font-black uppercase mb-1.5 text-black">
-                  Link del tuo sito web o pagina social *
-                </label>
+                <label className="block text-xs font-black uppercase mb-1.5 text-black">{t("Link del tuo sito web o pagina social *")}</label>
                 <div className="relative">
                   <Globe className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
                   <input
                     type="text"
                     required
-                    placeholder="es. www.tuosito.it (o link Instagram)"
+                    placeholder={t("es. www.tuosito.it (o link Instagram)")}
                     value={siteUrl}
                     onChange={(e) => setSiteUrl(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 bg-zinc-50 border-2 border-black text-sm focus:outline-none focus:bg-white focus:border-[#1c9cf0] shadow-[2px_2px_0px_0px_#000000]"
@@ -130,15 +124,13 @@ export default function SpeedAuditLeadMagnet() {
 
               {/* Field 2: Business Name */}
               <div>
-                <label className="block text-xs font-black uppercase mb-1.5 text-black">
-                  Nome della tua attività / Studio (Opzionale)
-                </label>
+                <label className="block text-xs font-black uppercase mb-1.5 text-black">{t("Nome della tua attività / Studio (Opzionale)")}</label>
                 <div className="relative">
                   <Building className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
                   <input
                     type="text"
                     autoComplete="organization"
-                    placeholder="es. Ristorante Da Mario, Studio Rossi..."
+                    placeholder={t("es. Ristorante Da Mario, Studio Rossi...")}
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 bg-zinc-50 border-2 border-black text-sm focus:outline-none focus:bg-white focus:border-[#1c9cf0] shadow-[2px_2px_0px_0px_#000000]"
@@ -149,9 +141,7 @@ export default function SpeedAuditLeadMagnet() {
 
             {/* Field 3: Channel Choice + Contact Value */}
             <div className="pt-2">
-              <label className="block text-xs font-black uppercase mb-1.5 text-black">
-                Dove preferisci ricevere il report gratuito? *
-              </label>
+              <label className="block text-xs font-black uppercase mb-1.5 text-black">{t("Dove preferisci ricevere il report gratuito? *")}</label>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="flex gap-2">
@@ -191,7 +181,7 @@ export default function SpeedAuditLeadMagnet() {
                         required
                         inputMode="tel"
                         autoComplete="tel"
-                        placeholder="Il tuo numero WhatsApp (es. +39 340 1234567)"
+                        placeholder={t("Il tuo numero WhatsApp (es. +39 340 1234567)")}
                         value={contactValue}
                         onChange={(e) => setContactValue(e.target.value)}
                         className="w-full pl-10 pr-4 py-3 bg-zinc-50 border-2 border-black text-sm focus:outline-none focus:bg-white focus:border-[#1c9cf0] shadow-[2px_2px_0px_0px_#000000]"
@@ -205,7 +195,7 @@ export default function SpeedAuditLeadMagnet() {
                         required
                         inputMode="email"
                         autoComplete="email"
-                        placeholder="La tua email ufficiale (es. info@tuosito.it)"
+                        placeholder={t("La tua email ufficiale (es. info@tuosito.it)")}
                         value={contactValue}
                         onChange={(e) => setContactValue(e.target.value)}
                         className="w-full pl-10 pr-4 py-3 bg-zinc-50 border-2 border-black text-sm focus:outline-none focus:bg-white focus:border-[#1c9cf0] shadow-[2px_2px_0px_0px_#000000]"
@@ -219,7 +209,7 @@ export default function SpeedAuditLeadMagnet() {
             {errorMessage && (
               <div className="p-3 bg-red-100 border-2 border-red-600 text-[#f4212e] text-xs font-bold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMessage}</span>
+                <span>{t(errorMessage || "")}</span>
               </div>
             )}
 
@@ -230,20 +220,17 @@ export default function SpeedAuditLeadMagnet() {
                 disabled={isSubmitting}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white text-xs sm:text-sm font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-50 transition-all cursor-pointer"
               >
-                <span>{isSubmitting ? "Invio in corso..." : "Richiedi Audit Gratuito ⚡"}</span>
+                <span>{isSubmitting ? t("Invio in corso...") : "Richiedi Audit Gratuito ⚡"}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
 
               <div className="flex items-center gap-4 text-[11px] text-zinc-600 font-mono">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Zero spam
-                </span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />{" "}{t("Zero spam")}</span>
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-[#1c9cf0]" /> Risposta in 24h
-                </span>
+                  <Clock className="w-3.5 h-3.5 text-[#1c9cf0]" />{" "}{t("Risposta in 24h")}</span>
                 <span className="flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-[#f4212e]" /> 0€ sempre
-                </span>
+                  <Sparkles className="w-3.5 h-3.5 text-[#f4212e]" />{" "}{t("0€ sempre")}</span>
               </div>
             </div>
           </motion.form>
@@ -256,12 +243,10 @@ export default function SpeedAuditLeadMagnet() {
           >
             <div className="flex items-center gap-2 text-emerald-800 font-black text-lg">
               <CheckCircle2 className="w-6 h-6 text-emerald-600" />
-              <span>Richiesta Ricevuta con Successo!</span>
+              <span>{t("Richiesta Ricevuta con Successo!")}</span>
             </div>
-            <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed font-mono">
-              Abbiamo preso in carico la verifica per <strong>{siteUrl}</strong>.
-              I nostri sviluppatori eseguiranno il test di velocità con gli standard ufficiali di Google e ti invieranno il report personalizzato su <strong>{contactChannel === "whatsapp" ? "WhatsApp" : "Email"}</strong> entro 24 ore.
-            </p>
+            <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed font-mono">{t("Abbiamo preso in carico la verifica per")}{" "}<strong>{siteUrl}</strong>.
+              I nostri sviluppatori eseguiranno il test di velocità con gli standard ufficiali di Google e ti invieranno il report personalizzato su <strong>{contactChannel === "whatsapp" ? "WhatsApp" : "Email"}</strong>{" "}{t("entro 24 ore.")}</p>
             <div className="pt-2">
               <button
                 type="button"
@@ -271,9 +256,7 @@ export default function SpeedAuditLeadMagnet() {
                   setContactValue("");
                 }}
                 className="text-xs font-bold uppercase underline text-emerald-800 hover:text-emerald-950"
-              >
-                ← Vuoi analizzare un altro sito?
-              </button>
+              >{t("← Vuoi analizzare un altro sito?")}</button>
             </div>
           </motion.div>
         )}

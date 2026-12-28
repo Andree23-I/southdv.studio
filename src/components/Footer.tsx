@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslation } from "@/lib/useTranslation";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Instagram, MapPin, Sparkles } from "lucide-react";
 import { DEFAULT_PRICING, PricingConfig } from "@/lib/pricingTypes";
 
 export default function Footer() {
+  const t = useTranslation();
   const currentYear = new Date().getFullYear();
   const [pricing, setPricing] = useState<PricingConfig>(DEFAULT_PRICING);
 
@@ -51,16 +54,9 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="p-8 sm:p-12 border-2 border-black glass-card shadow-[6px_6px_0px_0px_#1c9cf0] flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-2xl space-y-4">
-              <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">
-                ✦ Inizia un Progetto
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight leading-tight">
-                Vuoi un sito web che converte davvero?
-              </h2>
-              <p className="text-sm sm:text-base text-zinc-700 font-mono leading-relaxed">
-                Nessun costo iniziale. Prepariamo una bozza completa e
-                funzionante prima di qualsiasi pagamento.
-              </p>
+              <span className="inline-block px-2.5 py-1 text-xs font-mono font-black uppercase bg-[#1c9cf0] text-white border border-black shadow-[2px_2px_0px_0px_#000000]">{t("✦ Inizia un Progetto")}</span>
+              <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight leading-tight">{t("Vuoi un sito web che converte davvero?")}</h2>
+              <p className="text-sm sm:text-base text-zinc-700 font-mono leading-relaxed">{t("Nessun costo iniziale. Prepariamo una bozza completa e funzionante prima di qualsiasi pagamento.")}</p>
             </div>
 
             <div className="shrink-0">
@@ -69,7 +65,7 @@ export default function Footer() {
                 className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-sm font-black uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>Richiedi una Bozza</span>
+                <span>{t("Richiedi una Bozza")}</span>
                 <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
               </Link>
             </div>
@@ -88,18 +84,14 @@ export default function Footer() {
               </span>
             </Link>
 
-            <p className="text-sm text-zinc-600 max-w-sm font-mono leading-relaxed">
-              Studio indipendente di sviluppo web a Salerno. Siti web veloci ed
-              e-commerce con formula ad abbonamento tutto compreso e zero anticipo.
-            </p>
+            <p className="text-sm text-zinc-600 max-w-sm font-mono leading-relaxed">{t("Studio indipendente di sviluppo web a Salerno. Siti web veloci ed e-commerce con formula ad abbonamento tutto compreso e zero anticipo.")}</p>
 
             <div className="pt-2 flex items-center gap-2 font-mono text-xs text-zinc-600">
               <MapPin className="w-4 h-4 text-[#1c9cf0] shrink-0" />
-              <span>Salerno, Campania — Lavoriamo in tutta Italia</span>
+              <span>{t("Salerno, Campania — Lavoriamo in tutta Italia")}</span>
             </div>
 
-            <div className="font-mono text-xs text-zinc-700">
-              Sviluppo a cura di{" "}
+            <div className="font-mono text-xs text-zinc-700">{t("Sviluppo a cura di")}{" "}
               <a
                 href="https://andreaiacolare.eu"
                 target="_blank"
@@ -130,33 +122,29 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">
-              Navigazione
-            </h4>
+            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">{t("Navigazione")}</h4>
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
-              <li><Link href="/" className="hover:text-[#1c9cf0] transition-colors">Home Studio Web</Link></li>
-              <li><Link href="/realizzazione-siti-web-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Salerno</Link></li>
-              <li><Link href="/siti-web-ristoranti-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Ristoranti</Link></li>
-              <li><Link href="/siti-web-studi-professionali-salerno" className="hover:text-[#1c9cf0] transition-colors">Siti Web Studi Professionali</Link></li>
-              <li><Link href="/ecommerce-salerno" className="hover:text-[#1c9cf0] transition-colors">E-Commerce Salerno</Link></li>
-              <li><Link href="/audit-gratuito" className="text-[#1c9cf0] font-black hover:underline transition-colors">✦ Test Velocità Gratuito</Link></li>
-              <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">Piani e Servizi Web</Link></li>
-              <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">Portfolio Siti Web</Link></li>
-              <li><Link href="/chi-siamo" className="hover:text-[#1c9cf0] transition-colors">Chi Siamo</Link></li>
-              <li><Link href="/prezzi" className="hover:text-[#1c9cf0] transition-colors">Listino Prezzi</Link></li>
-              <li><Link href="/prezzi#faq" className="hover:text-[#1c9cf0] transition-colors">Domande Frequenti (FAQ)</Link></li>
+              <li><Link href="/" className="hover:text-[#1c9cf0] transition-colors">{t("Home Studio Web")}</Link></li>
+              <li><Link href="/realizzazione-siti-web-salerno" className="hover:text-[#1c9cf0] transition-colors">{t("Siti Web Salerno")}</Link></li>
+              <li><Link href="/siti-web-ristoranti-salerno" className="hover:text-[#1c9cf0] transition-colors">{t("Siti Web Ristoranti")}</Link></li>
+              <li><Link href="/siti-web-studi-professionali-salerno" className="hover:text-[#1c9cf0] transition-colors">{t("Siti Web Studi Professionali")}</Link></li>
+              <li><Link href="/ecommerce-salerno" className="hover:text-[#1c9cf0] transition-colors">{t("E-Commerce Salerno")}</Link></li>
+              <li><Link href="/audit-gratuito" className="text-[#1c9cf0] font-black hover:underline transition-colors">{t("✦ Test Velocità Gratuito")}</Link></li>
+              <li><Link href="/#servizi" className="hover:text-[#1c9cf0] transition-colors">{t("Piani e Servizi Web")}</Link></li>
+              <li><Link href="/portfolio" className="hover:text-[#1c9cf0] transition-colors">{t("Portfolio Siti Web")}</Link></li>
+              <li><Link href="/chi-siamo" className="hover:text-[#1c9cf0] transition-colors">{t("Chi Siamo")}</Link></li>
+              <li><Link href="/prezzi" className="hover:text-[#1c9cf0] transition-colors">{t("Listino Prezzi")}</Link></li>
+              <li><Link href="/prezzi#faq" className="hover:text-[#1c9cf0] transition-colors">{t("Domande Frequenti (FAQ)")}</Link></li>
             </ul>
           </div>
 
           {/* Piani */}
           <div>
-            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">
-              Piani
-            </h4>
+            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">{t("Piani")}</h4>
             <ul className="space-y-2.5 font-mono text-xs text-zinc-700">
               <li>
                 <Link href="/prezzi" className="hover:text-black font-bold text-black">
-                  ✦ Una Tantum (da {oneTimeStarting})
+                  {t("✦ Una Tantum (da")} {oneTimeStarting})
                 </Link>
               </li>
               <li>
@@ -179,9 +167,7 @@ export default function Footer() {
 
           {/* Richiesta Bozza */}
           <div>
-            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">
-              Preventivo
-            </h4>
+            <h4 className="font-mono text-xs font-black uppercase tracking-widest text-[#1c9cf0] mb-4">{t("Preventivo")}</h4>
             <ul className="space-y-3 font-mono text-xs">
               <li>
                 <Link
@@ -189,13 +175,11 @@ export default function Footer() {
                   className="inline-flex items-center gap-1.5 text-zinc-800 hover:text-[#1c9cf0] font-bold transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#1c9cf0]" />
-                  <span>Richiedi Bozza Online</span>
+                  <span>{t("Richiedi Bozza Online")}</span>
                 </Link>
               </li>
               <li>
-                <span className="text-[11px] text-zinc-500 block leading-relaxed">
-                  Bozza reale in 24-48 ore lavorative · Consegna online in 7 giorni dall&apos;approvazione.
-                </span>
+                <span className="text-[11px] text-zinc-500 block leading-relaxed">{t("Bozza reale in 24-48 ore lavorative · Consegna online in 7 giorni dall&apos;approvazione.")}</span>
               </li>
             </ul>
           </div>
@@ -204,7 +188,7 @@ export default function Footer() {
         {/* Bottom Credits */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
           <div>
-            © {currentYear} southdv.studio. Tutti i diritti riservati.
+            © {currentYear} {t("southdv.studio. Tutti i diritti riservati.")}
           </div>
           <div className="flex items-center gap-6">
             <div className="inline-flex items-center">
@@ -219,7 +203,7 @@ export default function Footer() {
               />
             </div>
             <Link href="/cookie-policy" className="hover:text-black">Cookie</Link>
-            <Link href="/termini" className="hover:text-black">Termini</Link>
+            <Link href="/termini" className="hover:text-black">{t("Termini")}</Link>
           </div>
         </div>
       </div>

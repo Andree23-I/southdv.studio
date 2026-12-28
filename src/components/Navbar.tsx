@@ -30,19 +30,26 @@ export default function Navbar() {
   const [activeTab, setActiveTab] = useState<string>("home");
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
   const cancelSectionMotion = useRef<(() => void) | null>(null);
+  const english = pathname === "/en";
+  const items = navItems.map((item) => ({
+    ...item,
+    label: english ? ({ home: "Home", servizi: "Services", processo: "Process", portfolio: "Portfolio", prezzi: "Pricing", "chi-siamo": "About" }[item.id] || item.label) : item.label,
+    href: english ? ({ home: "/en", servizi: "/en#servizi", processo: "/en#processo", portfolio: "/en#portfolio", prezzi: "/en#servizi", "chi-siamo": "/en#chi-siamo" }[item.id] || item.href) : item.href,
+  }));
 
   useEffect(() => () => cancelSectionMotion.current?.(), []);
 
   function navigateSection(event: MouseEvent<HTMLAnchorElement>, item: (typeof navItems)[number]) {
     setActiveTab(item.id);
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || pathname !== "/" || !item.href.startsWith("/#")) return;
-    const target = document.getElementById(item.href.slice(2));
+        event.shiftKey || event.altKey || (pathname !== "/" && pathname !== "/en") || !item.href.includes("#")) return;
+    const hash = item.href.slice(item.href.indexOf("#"));
+    const target = document.getElementById(hash.slice(1));
     if (!target) return;
     event.preventDefault();
     cancelSectionMotion.current?.();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (window.location.hash !== item.href.slice(1)) {
+    if (window.location.hash !== hash) {
       window.history.pushState(null, "", item.href);
     }
     if (reduced) {
@@ -96,7 +103,7 @@ export default function Navbar() {
     schedule();
   }
 
-  const contactUrl = pathname === "/" ? "#richiedi-bozza" : "/richiedi-bozza";
+  const contactUrl = pathname === "/" || english ? "#richiedi-bozza" : "/richiedi-bozza";
 
   // Scroll and route-aware active section detection
   useEffect(() => {
@@ -113,7 +120,7 @@ export default function Navbar() {
       return;
     }
 
-    if (pathname === "/") {
+    if (pathname === "/" || pathname === "/en") {
       let rafId: number | null = null;
       let cachedServiziTop = 800;
       let cachedProcessoTop = 1800;
@@ -177,7 +184,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo & Agency Badge */}
           <Link
-            href="/"
+            href={english ? "/en" : "/"}
             onClick={() => setActiveTab("home")}
             className="flex items-center gap-3 group shrink-0"
           >
@@ -194,7 +201,7 @@ export default function Navbar() {
              ========================================================================= */}
           <nav className="hidden md:flex items-center p-1.5 rounded-full border-2 border-black glass-surface shadow-[4px_4px_0px_0px_#000000]">
             <div className="flex items-center gap-1">
-              {navItems.map((item) => {
+              {items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
 
@@ -273,23 +280,23 @@ export default function Navbar() {
 
           {/* Right Action Button */}
           <div className="flex items-center gap-3">
-            <Link href="/en" lang="en" aria-label="International services in English" className="inline-flex items-center gap-1 border-2 border-black bg-white px-2 py-2 font-mono text-xs font-black hover:bg-sky-100">
-              <span aria-hidden="true">🌐</span> EN
+            <Link href={english ? "/" : "/en"} lang={english ? "it" : "en"} aria-label={english ? "Italian website" : "International services in English"} className="inline-flex items-center gap-1 border-2 border-black bg-white px-2 py-2 font-mono text-xs font-black hover:bg-sky-100">
+              <span aria-hidden="true">🌐</span> {english ? "IT" : "EN"}
             </Link>
             <Link
-              href="/audit-gratuito"
+              href={english ? "/en#audit-gratuito" : "/audit-gratuito"}
               className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-zinc-50 text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
             >
               <Zap className="w-3.5 h-3.5 text-[#f4212e] fill-current" />
-              <span>Test Velocità 0€</span>
+              <span>{english ? "Free Speed Test" : "Test Velocità 0€"}</span>
             </Link>
             <a
               href={contactUrl}
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-[#1c9cf0] hover:bg-[#1a8cd8] text-white font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_0px_#000000] hover:shadow-[1px_1px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Richiedi Bozza</span>
-              <span className="sm:hidden">Contatti</span>
+              <span className="hidden sm:inline">{english ? "Request Preview" : "Richiedi Bozza"}</span>
+              <span className="sm:hidden">{english ? "Contact" : "Contatti"}</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </a>
           </div>
@@ -302,7 +309,7 @@ export default function Navbar() {
       <div className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[95%]">
         <nav className="flex items-center p-1.5 rounded-full border-2 border-black glass-surface shadow-[6px_6px_0px_0px_#000000]">
           <div className="flex items-center gap-1">
-            {navItems.map((item) => {
+            {items.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
 
