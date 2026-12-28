@@ -704,8 +704,7 @@ export default function HomePage() {
                     <Globe className="w-3.5 h-3.5" />
                   </span>
                   <div className="text-left leading-tight">
-                    <span className="block text-xs font-black tracking-tight">Vedi il portfolio</span>
-                    <span className="block text-[10px] font-mono text-zinc-500">andreaiacolare.eu</span>
+                    <span className="block text-xs font-black tracking-tight">Vedi profilo</span>
                   </div>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-[#1c9cf0] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
